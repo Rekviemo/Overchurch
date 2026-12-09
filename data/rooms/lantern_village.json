@@ -195,7 +195,7 @@
    "y": 18,
    "dialogue": "part1_03_gash",
    "if": "!seal_order_broken",
-   "color": "#5a4a2e"
+   "sprite": "res://assets/sprites/npc/gash/gash.json"
   },
   {
    "type": "npc",
@@ -204,7 +204,7 @@
    "y": 18,
    "dialogue": "part1_10_gash_after",
    "if": "seal_order_broken",
-   "color": "#5a4a2e"
+   "sprite": "res://assets/sprites/npc/gash/gash.json"
   },
   {
    "type": "inspect",
@@ -233,7 +233,7 @@
    "x": 31,
    "y": 18,
    "dialogue": "part1_bark_woman",
-   "color": "#4a3f5c"
+   "sprite": "res://assets/sprites/npc/villager_woman/villager_woman.json"
   },
   {
    "type": "inspect",
@@ -248,7 +248,7 @@
    "x": 46,
    "y": 18,
    "dialogue": "part1_bark_child",
-   "color": "#6a5a48"
+   "sprite": "res://assets/sprites/npc/villager_child/villager_child.json"
   },
   {
    "type": "use",
@@ -312,7 +312,7 @@
    "x": 72,
    "y": 18,
    "dialogue": "part1_bark_old",
-   "color": "#3e3a36"
+   "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
   },
   {
    "type": "prop",

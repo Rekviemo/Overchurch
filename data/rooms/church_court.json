@@ -105,7 +105,7 @@
    "y": 18,
    "dialogue": "part1_04_abbot",
    "if": "!seal_order_broken",
-   "color": "#2e2a3e"
+   "sprite": "res://assets/sprites/npc/abbot/abbot.json"
   },
   {
    "type": "npc",
@@ -114,13 +114,21 @@
    "y": 18,
    "dialogue": "part1_11_abbot_after",
    "if": "seal_order_broken",
-   "color": "#2e2a3e"
+   "sprite": "res://assets/sprites/npc/abbot/abbot.json"
   },
   {
    "type": "prop",
    "x": 40,
    "y": 18,
    "prop": "res://assets/sprites/props/church_court/brazier.png"
+  },
+  {
+   "type": "prop",
+   "id": "guard",
+   "x": 47,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/court_guard/court_guard.json",
+   "flip": true
   },
   {
    "type": "inspect",
