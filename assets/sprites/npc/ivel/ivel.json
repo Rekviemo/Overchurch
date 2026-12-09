@@ -1,9 +1,9 @@
 {
-  "frame_w": 32,
-  "frame_h": 48,
+  "frame_w": 64,
+  "frame_h": 72,
   "pivot": [
-    14,
-    46
+    30,
+    70
   ],
   "facing": "right",
   "animations": {
@@ -13,22 +13,22 @@
       "fps": 3,
       "loop": true
     },
-    "idle_after": {
-      "row": 1,
-      "frames": 4,
-      "fps": 3,
-      "loop": true
-    },
     "talk": {
-      "row": 2,
+      "row": 1,
       "frames": 2,
       "fps": 4,
+      "loop": true
+    },
+    "idle_after": {
+      "row": 2,
+      "frames": 4,
+      "fps": 3,
       "loop": true
     },
     "walk": {
       "row": 3,
       "frames": 8,
-      "fps": 8,
+      "fps": 9,
       "loop": true
     }
   }

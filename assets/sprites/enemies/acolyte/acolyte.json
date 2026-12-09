@@ -1,27 +1,33 @@
 {
-  "frame_w": 32,
-  "frame_h": 40,
+  "frame_w": 64,
+  "frame_h": 72,
   "pivot": [
-    15,
-    38
+    30,
+    70
   ],
   "facing": "right",
   "animations": {
     "walk": {
       "row": 0,
-      "frames": 6,
-      "fps": 8,
+      "frames": 8,
+      "fps": 9,
       "loop": true
     },
-    "hurt": {
+    "attack": {
       "row": 1,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "hurt": {
+      "row": 2,
       "frames": 2,
       "fps": 10,
       "loop": false
     },
     "death": {
-      "row": 2,
-      "frames": 4,
+      "row": 3,
+      "frames": 5,
       "fps": 8,
       "loop": false
     }
