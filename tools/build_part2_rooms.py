@@ -38,7 +38,7 @@ def save(room):
 MEM = "seal_memory_broken"
 
 save({
- "id": "copyists_quarter", "location": "copyists_quarter", "map_pos": [0, -4], "status": "draft",
+ "id": "copyists_quarter", "location": "copyists_quarter", "map_pos": [5, 3], "status": "draft",
  "note": "Часть II, сцена 2: поселение переписчиков внутри Архива, Ноэма, место отдыха.",
  **area("copyists_quarter"),
  "map": flat(60),
@@ -60,7 +60,7 @@ save({
  ]})
 
 save({
- "id": "reading_rooms", "location": "reading_rooms", "map_pos": [0, -6], "status": "draft",
+ "id": "reading_rooms", "location": "reading_rooms", "map_pos": [5, 4], "status": "draft",
  "note": "Часть II, сцены 3 и 7-8: светлые читальни, Незнакомка до и после печати Памяти.",
  **area("reading_rooms"),
  "map": flat(50),
