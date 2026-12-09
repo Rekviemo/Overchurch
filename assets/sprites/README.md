@@ -14,7 +14,7 @@
 ## Содержимое
 | Путь | Что |
 |---|---|
-| `hero/hero.png` | Путник. idle 4 кадра @4fps, walk 8 @10fps, jump, fall, land (по 1) |
+| `hero/hero.png` | Путник, кадр **72×56** (шире ради удара посохом), pivot (33,54). idle 4, walk 8, jump, fall, land, run 8 @14fps, attack 4, attack_up 3, attack_down 3 (@16fps, дуга удара нарисована в кадре), hurt 2 (первый кадр — белая вспышка) |
 | `tiles/temple_hall/tileset.png` | Пол (3 варианта + края), стена, колонна (база/ствол/капитель), деревянный уступ (one-way), балюстрада |
 | `props/temple_hall/*.png` | banner, books, candle_stand, candles_floor, chandelier, lectern, pew |
 | `backgrounds/temple_hall/` | `far.png` (даль, параллакс медленный), `mid.png` (витраж, аркада, колонны), `light_shafts.png` (лучи света, накладывать поверх mid с полупрозрачностью как есть) |
@@ -28,6 +28,15 @@
 | `props/church/` | table, bread, bread_wrapped (утро), jug, bench_blanket, candle_single (свеча, которая не тает), door_closed, door_open (утренний свет за дверью) |
 | `backgrounds/church/` | `room_evening.png`, `room_night.png` (в комнате 4 окна, снаружи у церкви 3: ночная странность из сценария) |
 
+| `enemies/acolyte/acolyte.png` | Служка-патрульный (черновик без лора), кадр 32×40, pivot (15,38): walk 6, hurt 2, death 4 |
+| `props/common/spikes.png` | Шипы 16×16 (для `^`) |
+| `props/common/gate.png` | Железная решётка 32×64 (преграда `gate`), растягивать/повторять по высоте |
+| `props/common/relic.png`, `scripture_page.png` | Подбираемые: реликвия-колокольчик и страница писания, кадр 16×16, idle 4 |
+| `ui/dialogue_frame.png` | Рамка окна диалога 48×48, nine-slice с полями 16 px |
+| `ui/portrait_traveler/keeper/tessa.png` | Портреты 64×64 для окна диалога |
+| `ui/health_full.png`, `health_empty.png` | Здоровье: горящая / погасшая свеча 12×16 |
+| `ui/interact_prompt.png` | Стрелка-подсказка над объектом 9×7 |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -38,5 +47,6 @@ python3 temple.py <out>/sprites    # зал Храма
 python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
 python3 npc.py <out>/sprites       # служитель и Тесса
+python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.

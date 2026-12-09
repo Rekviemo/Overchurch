@@ -45,8 +45,8 @@ BODY = [
     "...12.233.....3.45",
 ]
 GW, GH = 24, 48          # grid
-FW, FH = 40, 56          # frame cell
-OX, OY = 10, FH - GH - 2  # grid offset inside frame; feet land on row FH-3 (pivot row FH-2 incl. outline)
+FW, FH = 72, 56          # frame cell
+OX, OY = 22, FH - GH - 2  # grid offset inside frame; feet land on row FH-3 (pivot row FH-2 incl. outline)
 
 def body_layer(breathe=0):
     a = np.zeros((GH, GW, 4), np.uint8)
@@ -78,32 +78,58 @@ def leg(d, hip, foot, knee_fwd, col, boot):
     d.rectangle([fx - 1, fy - 3, fx + 2, fy], fill=PAL[boot])
     d.point((fx + 3, fy), fill=PAL[boot]); d.point((fx, fy - 3), fill=PAL['G'])
 
-def frame(front=0.0, back=0.0, lift_f=0, lift_b=0, bob=0, breathe=0, staff_dx=0, arm_dy=0, hem_flare=0):
+def frame(front=0.0, back=0.0, lift_f=0, lift_b=0, bob=0, breathe=0, staff_dx=0, arm_dy=0, hem_flare=0,
+          staff=None, lean=0, shift=0, flash=False, slash=None):
+    """staff=None: walking-stick pose. staff=(deg, hdx, hdy): long end of the staff points at deg
+    (0 = forward, 90 = up, 270 = down), hand offset from its rest spot. slash: (start_deg, end_deg) arc fx."""
     im = Image.new('RGBA', (FW, FH))
     d = ImageDraw.Draw(im)
     top = OY - bob
     ground = OY + GH - 1
     hipy = top + 31
-    # back leg, then (body), then front leg so the cloak hem overlaps both thighs
-    leg(d, (OX + 9, hipy), (OX + 9 + back, ground - lift_b), 1 + lift_b // 2, 'D', 'K')
-    leg(d, (OX + 11, hipy), (OX + 11 + front, ground - lift_f), 1 + lift_f // 2, 'G', 'K')
-    # staff (behind hand, in front of body)
-    sx = OX + 20 + staff_dx
-    d.line([sx, top + 3, sx + staff_dx // 2, ground], fill=PAL['Y1'], width=2)
-    d.line([sx, top + 3, sx, top + 4], fill=PAL['Y2'])
-    d.rectangle([sx - 1, top + 2, sx + 2, top + 3], fill=PAL['Y2'])  # worn knob
-    b = Image.fromarray(body_layer(breathe))
+    ox = OX + shift
+    leg(d, (ox + 9, hipy), (ox + 9 + back, ground - lift_b), 1 + lift_b // 2, 'D', 'K')
+    leg(d, (ox + 11, hipy), (ox + 11 + front, ground - lift_f), 1 + lift_f // 2, 'G', 'K')
+    sx = ox + 20 + staff_dx
+    hx_, hy = sx, top + 19 + arm_dy
+    def draw_staff_free():
+        ang = np.radians(staff[0]); dx, dy = np.cos(ang), -np.sin(ang)
+        knob = (hx_ - 15 * dx, hy - 15 * dy); tip = (hx_ + 30 * dx, hy + 30 * dy)
+        d.line([knob, tip], fill=PAL['Y1'], width=2)
+        d.rectangle([knob[0] - 1, knob[1] - 1, knob[0] + 1, knob[1] + 1], fill=PAL['Y2'])
+        d.point(tip, fill=PAL['Y3'])
+    if staff is None:
+        d.line([sx, top + 3, sx + staff_dx // 2, ground], fill=PAL['Y1'], width=2)
+        d.line([sx, top + 3, sx, top + 4], fill=PAL['Y2'])
+        d.rectangle([sx - 1, top + 2, sx + 2, top + 3], fill=PAL['Y2'])
+    else:
+        hx_, hy = ox + 18 + staff[1], top + 19 + staff[2]
+    b = body_layer(breathe)
+    if lean:
+        b[0:22] = np.roll(b[0:22], lean, axis=1)
     if hem_flare:
-        ba = np.array(b); ba[30:34] = np.roll(ba[30:34], -hem_flare, axis=0)[:4]; b = Image.fromarray(ba)
-    im.alpha_composite(b, (OX, top))
-    # sleeve + hand on the staff
-    hy = top + 19 + arm_dy
-    d.line([OX + 14, top + 14, sx - 2, hy], fill=PAL['H1'], width=3)
-    d.line([OX + 14, top + 13, sx - 3, hy - 2], fill=PAL['H3'], width=1)
-    d.point((sx - 3, hy), fill=PAL['H0'])
-    d.rectangle([sx - 1, hy - 1, sx + 1, hy + 1], fill=PAL['S2'])
-    d.point((sx - 1, hy - 1), fill=PAL['S3'])
-    return outline(im)
+        b[30:34] = np.roll(b[30:34], -hem_flare, axis=0)[:4]
+    im.alpha_composite(Image.fromarray(b), (ox, top))
+    if staff is not None:
+        draw_staff_free()
+    # sleeve + hand
+    sh = (ox + 14 + lean, top + 14)
+    d.line([sh, (hx_ - 2, hy)], fill=PAL['H1'], width=3)
+    d.line([(sh[0], sh[1] - 1), (hx_ - 3, hy - 2)], fill=PAL['H3'], width=1)
+    d.rectangle([hx_ - 1, hy - 1, hx_ + 1, hy + 1], fill=PAL['S2'])
+    d.point((hx_ - 1, hy - 1), fill=PAL['S3'])
+    im = outline(im)
+    if slash:
+        fx = Image.new('RGBA', (FW, FH)); fd = ImageDraw.Draw(fx)
+        a0, a1 = slash
+        for r, c in ((31, PAL['B5']), (29, PAL['W']), (27, PAL['B4'])):
+            fd.arc([hx_ - r, hy - r, hx_ + r, hy + r], -a1, -a0, fill=c, width=1)
+        im.alpha_composite(fx)
+    if flash:
+        a = np.array(im).astype(np.float32); m = a[..., 3] > 0
+        a[m, :3] = a[m, :3] * 0.35 + np.array([214, 207, 194]) * 0.65
+        im = Image.fromarray(a.astype(np.uint8))
+    return im
 
 # walk cycle: foot offsets (front, back), foot lift, body bob, staff sway
 WALK = [(5, -5, 0, 0, 0), (3, -3, 0, 2, 0), (0, 0, 0, 4, 1), (-3, 3, 0, 2, 0),
@@ -115,6 +141,20 @@ ANIMS = {
     'jump': ([frame(3, -2, 6, 3, hem_flare=0, arm_dy=-2)], 1, False),
     'fall': ([frame(1, -2, 1, 0, hem_flare=1, arm_dy=-1)], 1, False),
     'land': ([frame(2, -3, 0, 0, bob=-1, breathe=1)], 1, False),
+    'run': ([frame(f * 7 // 5, b * 7 // 5, lf + (2 if lf else 0), lb + (2 if lb else 0), bob, lean=1, staff=(235, -1, 1 + bob))
+             for f, b, lf, lb, bob in WALK], 14, True),
+    'attack': ([frame(1, -3, staff=(125, -3, -5), lean=-1),
+                frame(5, -5, staff=(5, 3, -2), lean=1, slash=(5, 125)),
+                frame(5, -5, staff=(-35, 3, 0), lean=1),
+                frame(2, -3, staff=(60, 0, -1))], 16, False),
+    'attack_up': ([frame(1, -2, staff=(200, 0, -2)),
+                   frame(1, -2, staff=(88, 0, -8), slash=(30, 150)),
+                   frame(1, -2, staff=(95, 0, -5))], 16, False),
+    'attack_down': ([frame(3, -2, 6, 3, staff=(60, 0, -4)),
+                     frame(3, -2, 6, 3, staff=(272, 0, 2), slash=(210, 330)),
+                     frame(3, -2, 6, 3, staff=(268, 0, 1))], 16, False),
+    'hurt': ([frame(-2, -6, shift=-2, lean=-1, staff=(110, -2, -3), flash=True),
+              frame(-2, -6, shift=-2, lean=-1, staff=(110, -2, -3))], 10, False),
 }
 
 def sheet(png, js):
