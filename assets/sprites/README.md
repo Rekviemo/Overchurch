@@ -89,3 +89,16 @@ python3 lower.py <out>/sprites           # нижние галереи
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
+
+### Часть II: Архив (`tools/art/archive.py`)
+
+| Файл | Что это |
+|---|---|
+| `backgrounds/copyists_quarter/` | Квартал переписчиков: `far.png` (колодец стеллажей уходит вниз, огоньки чужих ниш), `mid.png` (две башни-стеллажа с жилыми нишами, мостки, лестницы), `near.png` (верёвки с сохнущими листами, фонари), `fg.png` (стопки книг, край стеллажа) |
+| `backgrounds/reading_rooms/` | Читальни, самое светлое место: `far.png` (высокие окна со светом без источника), `mid.png` (светлая аркада, галерея с балюстрадой, позолоченные капители), `light_shafts.png` (лучи, поверх mid), `near.png` (пылинки, люстры), `fg.png` (силуэты кресла и фолиантов) |
+| `tiles/copyists_quarter/`, `tiles/reading_rooms/` | Тайлсеты с теми же именами, что у `temple_hall`: пол-паркет, `wall_*` — корешки книг, `pillar_*` — деревянные стойки, `ledge_wood` (one-way), `balustrade` |
+| `props/copyists_quarter/` | `copy_desk`, `book_pile`, `rolling_ladder`, `scroll_basket`, `stool`, `ink_shelf` |
+| `props/reading_rooms/` | `armchair`, `reading_table`, `lectern`, `book_cart`, `window_seat` |
+| `npc/noema/` | Переписчица Ноэма, кадр 32×48, pivot (15,46): `idle` (поправляет лупу), `idle_pages` (листает воздух), `talk`, `walk` |
+| `npc/stranger/` | Незнакомка Ла **сидит в кресле** (кресло в спрайте), кадр 40×48, pivot (20,46): `idle`/`talk` до печати Памяти (тёплый свет, расслаблена), `idle_after`/`talk_after` после (руки сжаты, взгляд к двери) |
+| `ui/portrait_noema.png`, `ui/portrait_stranger.png`, `ui/portrait_stranger_after.png` | Портреты 64×64 |
