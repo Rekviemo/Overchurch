@@ -1,0 +1,31 @@
+{
+  "id": "prologue_03_supper",
+  "status": "draft",
+  "note": "Ужин со служителем. Первый мелкий выбор (молитва) — только флаг, на сюжет пока не влияет. Хаб вопросов: каждый можно задать один раз.",
+  "lines": [
+    {"speaker": "keeper", "text": "Хлеб вчерашний, вода из цистерны. Не пир, но и не камни."},
+    {"speaker": "keeper", "text": "Перед едой я говорю несколько слов. Можешь сказать со мной. Можешь просто помолчать — хлеб от этого не зачерствеет."},
+    {"speaker": "", "text": "", "choices": [{"text": "Скажу с тобой.", "goto": "pray1", "set_flag": "prayed_at_supper"}, {"text": "Я помолчу.", "goto": "silent1", "set_flag": "silent_at_supper"}]},
+    {"label": "pray1", "speaker": "keeper", "text": "Да пребудет дом, и да не оскудеет в нём свет.\nДа будет дверь открыта входящему."},
+    {"speaker": "traveler_thought", "text": "Странная молитва. Ни слова о дороге. Ни слова о тех, кто уходит.", "goto": "eat"},
+    {"label": "silent1", "speaker": "traveler_thought", "text": "Старик шепчет что-то о доме и о двери. Слов не разобрать."},
+    {"speaker": "keeper", "text": "Молчание — тоже ответ. Ешь."},
+    {"label": "eat", "speaker": "", "text": "", "events": [{"type": "give_item", "id": "bread"}, {"type": "take_item", "id": "bread"}]},
+    {"speaker": "keeper", "text": "Спрашивай, если хочешь. Я давно ни с кем не говорил."},
+    {"label": "hub", "speaker": "", "text": "", "choices": [{"text": "Давно здесь стоит эта церковь?", "goto": "q_church", "set_flag": "asked_church", "if_not_flag": "asked_church"}, {"text": "Ты здесь один?", "goto": "q_alone", "set_flag": "asked_alone", "if_not_flag": "asked_alone"}, {"text": "Куда ведёт дорога дальше?", "goto": "q_road", "set_flag": "asked_road", "if_not_flag": "asked_road"}, {"text": "А ты не ешь?", "goto": "q_eat", "set_flag": "asked_eat", "if_not_flag": "asked_eat"}, {"text": "Спасибо. Пора спать.", "goto": "bye1"}]},
+    {"label": "q_church", "speaker": "keeper", "text": "Дольше, чем я помню. А я помню немало."},
+    {"speaker": "keeper", "text": "Я её не строил. Я в ней только живу. Как и все."},
+    {"speaker": "traveler", "text": "Все?"},
+    {"speaker": "keeper", "text": "Старики так говорят. Не обращай внимания.", "goto": "hub"},
+    {"label": "q_alone", "speaker": "keeper", "text": "Один — не то слово. Здесь редко бывает пусто."},
+    {"speaker": "keeper", "text": "Но гостей — нет, давно не было. Ты первый за... долго.", "goto": "hub"},
+    {"label": "q_road", "speaker": "keeper", "text": "Дорога? Куда ты сам её поведёшь."},
+    {"speaker": "traveler", "text": "Я про настоящую дорогу. Где ближайший колодец, город?"},
+    {"speaker": "keeper", "text": "Колодец во дворе пересох раньше, чем я сюда пришёл. А города... Утром посмотришь сам. Утром всё виднее.", "goto": "hub"},
+    {"label": "q_eat", "speaker": "keeper", "text": "Я своё уже съел. Давно."},
+    {"speaker": "keeper", "text": "Шучу. Старикам много не надо. Бери ещё.", "goto": "hub"},
+    {"label": "bye1", "speaker": "keeper", "text": "Скамья у стены, одеяло на ней."},
+    {"speaker": "keeper", "text": "Свечу можешь не гасить. Она не помешает."},
+    {"speaker": "keeper", "text": "Спи, путник. Здесь тебя никто не тронет.", "set_flag": "supper_done"}
+  ]
+}

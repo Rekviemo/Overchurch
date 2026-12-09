@@ -1,0 +1,18 @@
+{
+  "wasteland": {
+    "name": "Пустошь",
+    "subtitle": ""
+  },
+  "little_church": {
+    "name": "Маленькая церковь",
+    "subtitle": ""
+  },
+  "threshold": {
+    "name": "Преддверие",
+    "subtitle": "Первая галерея Храма"
+  },
+  "lantern_village": {
+    "name": "Посёлок фонарщиков",
+    "subtitle": "ПРЕДЛОЖЕНИЕ: первое поселение жителей"
+  }
+}

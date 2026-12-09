@@ -1,0 +1,15 @@
+{
+  "id": "prologue_02_door",
+  "status": "draft",
+  "note": "Герой стучит в дверь церкви.",
+  "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_knock"}, {"type": "wait", "seconds": 1.5}]},
+    {"speaker": "keeper", "text": "Кто там, в такой час?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Путник. Ищу ночлега.", "goto": "n3"}, {"text": "Прохожий. Мне бы переждать ночь. И хлеба, если найдётся.", "goto": "n3", "set_flag": "asked_for_bread"}]},
+    {"label": "n3", "speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_unbolt"}, {"type": "scene", "id": "church_door_open_slow"}]},
+    {"speaker": "keeper", "text": "Путник..."},
+    {"speaker": "keeper", "text": "Давно никто не стучал в эту дверь."},
+    {"speaker": "keeper", "text": "Входи. Ночью в пустоши не место живым."},
+    {"speaker": "keeper", "text": "Только ноги вытри. Пол здесь старше нас обоих.", "set_flag": "entered_church"}
+  ]
+}

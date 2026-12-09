@@ -1,0 +1,11 @@
+{
+  "id": "prologue_05c_reveal",
+  "status": "draft",
+  "note": "Герой открывает входную дверь. Сцена Sacred Space. Реплика в конце — предварительная (GDD 3.3).",
+  "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_open_heavy"}, {"type": "hide_ui"}, {"type": "camera", "id": "reveal_pan"}, {"type": "play_music", "id": "sacred_space"}]},
+    {"speaker": "", "text": "", "events": [{"type": "wait", "until": "reveal_pan_done"}]},
+    {"speaker": "traveler", "text": "...Это всё находится внутри?"},
+    {"speaker": "", "text": "", "events": [{"type": "show_ui"}], "set_flag": "saw_inner_world"}
+  ]
+}

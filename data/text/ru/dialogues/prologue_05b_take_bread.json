@@ -1,0 +1,12 @@
+{
+  "id": "prologue_05b_take_bread",
+  "status": "draft",
+  "note": "Когда игрок берёт хлеб со стола.",
+  "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "give_item", "id": "travel_bread"}]},
+    {"speaker": "traveler_thought", "text": "Надо бы поблагодарить. Но ждать его — неизвестно сколько."},
+    {"speaker": "", "text": "", "choices": [{"text": "Нацарапать углём на столе: «Спасибо».", "goto": "t4", "set_flag": "left_thanks"}, {"text": "Просто уйти.", "goto": "t5"}]},
+    {"label": "t4", "speaker": "traveler_thought", "text": "Вот так. Хоть что-то."},
+    {"label": "t5", "speaker": "traveler_thought", "text": "Ну что ж. Дорога ждёт."}
+  ]
+}

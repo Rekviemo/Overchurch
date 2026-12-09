@@ -1,0 +1,11 @@
+{
+  "id": "scr_blank_morning",
+  "status": "draft",
+  "category": "blank",
+  "title": "Пустая книга",
+  "text": "Страницы пусты.\nТолько на последней — одна строка, чернила ещё не высохли:\n«Утром он открыл дверь».",
+  "location": "threshold",
+  "tags": [
+    "prologue"
+  ]
+}
