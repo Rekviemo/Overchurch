@@ -7,7 +7,7 @@ extends RoomEntity
 ##
 ## {"type":"final_trial","x":..,"y":.. (клетка у пола в центре площадки),
 ##  "arena":[x0,x1], "ceiling": клеток до потолка (16), "duration": 45,
-##  "door_x": клетка двери (рисуется у края), "start_event":"final_trial_start",
+##  "door_x": клетка двери (рисуется у края), "draw_door": false — не рисовать свою дверь (есть prop), только трещины, "start_event":"final_trial_start",
 ##  "dialogue_after":"part4_02_keeper_after_trial"}
 ## Флаги: final_trial_active на время испытания (им закрывают площадку:
 ## gate с "open_if": "!final_trial_active"), final_trial_done после.
@@ -29,6 +29,7 @@ var _x1 := 0.0
 var _ceiling := 0.0
 var _door := Vector2.ZERO
 var _door_broken := false
+var _draw_door := true
 var _bar: CanvasLayer
 var _bar_ctrl: Control
 
@@ -41,6 +42,7 @@ func setup() -> void:
 	_duration = float(data.get("duration", 45.0))
 	_door = Vector2(float(data.get("door_x", arena[1])) * T + T * 0.5, position.y)
 	_door_broken = Game.has_flag(&"door_broken")
+	_draw_door = bool(data.get("draw_door", true))
 	Game.set_flag(&"final_trial_active", false)
 	if Game.has_flag(&"final_trial_done"):
 		st = St.DONE
@@ -225,10 +227,12 @@ func _draw() -> void:
 	var w := 40.0
 	var h := 88.0
 	if _door_broken:
-		draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color(1.0, 0.97, 0.85, 0.9))
+		if _draw_door:
+			draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color(1.0, 0.97, 0.85, 0.9))
 		return
-	draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color("#2a211a"))
-	draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color("#8a7346"), false, 2.0)
+	if _draw_door:
+		draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color("#2a211a"))
+		draw_rect(Rect2(d.x - w * 0.5, d.y - h, w, h), Color("#8a7346"), false, 2.0)
 	var cracks := int(clampf(_t / _duration, 0.0, 1.0) * 6.0) if st == St.RUN else (6 if st == St.DONE else 0)
 	for i in cracks:
 		var y0 := d.y - h + 10 + i * 12
