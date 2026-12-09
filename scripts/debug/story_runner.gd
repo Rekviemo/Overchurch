@@ -56,6 +56,7 @@ func _run_all() -> void:
 	await _boss_tests()
 	await _ending_tests()
 	await _save_load()
+	await _enemy_tests()
 	print("STORY DONE ok=%d fail=%d (%.0f s)" % [ok, fail, (Time.get_ticks_msec() - t0) / 1000.0])
 	_speed(1.0)
 	get_tree().quit()
@@ -401,3 +402,58 @@ func _save_load() -> void:
 	_check(Game.is_seal_broken(&"order"), "загрузка: печать на месте")
 	_check(Game.has_item(&"bread"), "загрузка: предмет на месте")
 	_check(Game.respawn_room == "church_court", "загрузка: комната возрождения")
+
+
+# ------------------------------------------------------------------ 6. рядовые враги
+
+const ENEMY_TYPES := ["enemy_walker", "enemy_floater", "acolyte", "drowned", "bell_bearer", "candle_wisp"]
+
+
+## Каждый враг каждой комнаты: путник рядом 2 с (враг замечает и атакует), затем удары до смерти.
+func _enemy_tests() -> void:
+	Game.new_game()
+	var w := await _world()
+	var ids: Array[String] = []
+	for f in DirAccess.get_files_at(Room.ROOMS_DIR):
+		if f.ends_with(".json"):
+			ids.append(f.get_basename())
+	ids.sort()
+	for rid in ids:
+		var d := Room.load_data(rid)
+		var enemies: Array = []
+		for e in d.get("entities", []):
+			if String(e.get("type", "")) in ENEMY_TYPES:
+				enemies.append(e)
+		if enemies.is_empty():
+			continue
+		w._load_room(rid, _first_spawn(rid))
+		await _frames(10)
+		for e in enemies:
+			var n := _find(w, String(e["id"]))
+			if n == null:
+				_check(false, "%s/%s: враг не создан" % [rid, e["id"]])
+				continue
+			var at: Vector2 = n.body.global_position if "body" in n and n.body else n.global_position
+			w.player.global_position = at + Vector2(-40, 0)
+			w.player.velocity = Vector2.ZERO
+			for i in 20:
+				await _secs(0.1)
+				_god(true)
+			var hits := 0
+			while hits < 20 and is_instance_valid(n) and not _enemy_dead(n):
+				var pos: Vector2 = n.body.global_position if "body" in n and n.body else n.global_position
+				n.take_hit(1, pos + Vector2(-20, 0))
+				hits += 1
+				for i in 4:
+					await _secs(0.1)
+					_god(true)
+			_check(not is_instance_valid(n) or _enemy_dead(n),
+				"%s/%s (%s): побеждён за %d ударов" % [rid, e["id"], e["type"], hits])
+
+
+func _enemy_dead(n: Node) -> bool:
+	if "_dead" in n:
+		return bool(n._dead)
+	if "hp" in n:
+		return int(n.hp) <= 0
+	return false
