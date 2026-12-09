@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from pix import PAL, outline
 
-C = {'1': 'M4', '2': 'M3', '3': 'M2', '4': 'M1', '5': 'M0', 'D': 'D', 's': 'S2', 't': 'S3', 'u': 'S1',
+C = {'1': 'H4', '2': 'H3', '3': 'H2', '4': 'H1', '5': 'H0', 'D': 'D', 's': 'S2', 't': 'S3', 'u': 'S1',
      'r': 'R2', 'R': 'R3', 'q': 'R1', 'Q': 'R0', 'A': 'S1', 'B': 'Y0', 'c': 'Y3'}
 
 BODY = [
@@ -60,7 +60,7 @@ def body_layer(breathe=0):
         a[1:15] = a[0:14].copy(); a[0] = 0
     # satchel strap across chest (only over cloak pixels)
     cloak = np.isin(a[..., :3].reshape(-1, 3).view([('', np.uint8)] * 3).ravel(),
-                    np.array([PAL[k][:3] for k in ('M4', 'M3', 'M2', 'M1')], np.uint8).view([('', np.uint8)] * 3).ravel()).reshape(GH, GW)
+                    np.array([PAL[k][:3] for k in ('H4', 'H3', 'H2', 'H1')], np.uint8).view([('', np.uint8)] * 3).ravel()).reshape(GH, GW)
     for i in range(13):
         x, y = 5 + i, 21 - round(i * 6 / 12)
         if cloak[y, x]:
@@ -82,8 +82,8 @@ def frame(front=0.0, back=0.0, lift_f=0, lift_b=0, bob=0, breathe=0, staff_dx=0,
     ground = OY + GH - 1
     hipy = top + 35
     # back leg, then (body), then front leg so the cloak hem overlaps both thighs
-    leg(d, (OX + 9, hipy), (OX + 9 + back, ground - lift_b), 1 + lift_b // 2, 'M0', 'D')
-    leg(d, (OX + 13, hipy), (OX + 13 + front, ground - lift_f), 1 + lift_f // 2, 'G', 'D')
+    leg(d, (OX + 9, hipy), (OX + 9 + back, ground - lift_b), 1 + lift_b // 2, 'H0', 'K')
+    leg(d, (OX + 13, hipy), (OX + 13 + front, ground - lift_f), 1 + lift_f // 2, 'D', 'K')
     # staff (behind hand, in front of body)
     sx = OX + 24 + staff_dx
     d.line([sx, top + 3, sx + staff_dx // 2, ground], fill=PAL['Y1'], width=2)
@@ -95,8 +95,8 @@ def frame(front=0.0, back=0.0, lift_f=0, lift_b=0, bob=0, breathe=0, staff_dx=0,
     im.alpha_composite(b, (OX, top))
     # sleeve + hand on the staff
     hy = top + 21 + arm_dy
-    d.line([OX + 17, top + 18, sx - 2, hy], fill=PAL['M1'], width=4)
-    d.line([OX + 17, top + 17, sx - 3, hy - 2], fill=PAL['M3'], width=1)
+    d.line([OX + 17, top + 18, sx - 2, hy], fill=PAL['H1'], width=4)
+    d.line([OX + 17, top + 17, sx - 3, hy - 2], fill=PAL['H3'], width=1)
     d.rectangle([sx - 1, hy - 1, sx + 1, hy + 1], fill=PAL['S2'])
     d.point((sx - 1, hy - 1), fill=PAL['S3'])
     return outline(im)

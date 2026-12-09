@@ -1,0 +1,199 @@
+{
+ "id": "threshold",
+ "status": "draft",
+ "note": "Пролог, этапы 6-7: первая область Храма, дверь назад, встреча с Тессой (GDD 12.6-12.7).",
+ "background": "#1b1d26",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ],
+ "map": [
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "default",
+   "x": 7,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "door_back",
+   "x": 4,
+   "y": 18,
+   "prompt": "prompt_open",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "dialogue": "prologue_06_no_way_back",
+   "if": "!learned_no_way_back"
+  },
+  {
+   "type": "inspect",
+   "id": "door_back_after",
+   "x": 4,
+   "y": 18,
+   "inspect": "threshold_door_back",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "if": "learned_no_way_back"
+  },
+  {
+   "type": "inspect",
+   "id": "view",
+   "x": 12,
+   "y": 18,
+   "inspect": "threshold_view"
+  },
+  {
+   "type": "inspect",
+   "id": "names_wall",
+   "x": 18,
+   "y": 18,
+   "inspect": "threshold_names_wall"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_blank",
+   "x": 25,
+   "y": 18,
+   "scripture": "scr_blank_morning",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "inspect",
+   "id": "fountain",
+   "x": 30,
+   "y": 18,
+   "inspect": "threshold_fountain"
+  },
+  {
+   "type": "rest_point",
+   "id": "pew",
+   "x": 34,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+  },
+  {
+   "type": "inspect",
+   "id": "lantern",
+   "x": 38,
+   "y": 18,
+   "inspect": "threshold_lantern",
+   "prop": "res://assets/sprites/props/temple_hall/candles_floor.png"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_chronicle",
+   "x": 42,
+   "y": 18,
+   "scripture": "scr_chronicle_thirty_one",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "inspect",
+   "id": "shrine",
+   "x": 46,
+   "y": 18,
+   "inspect": "threshold_shrine",
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_revelation",
+   "x": 50,
+   "y": 18,
+   "scripture": "scr_revelation_preserved",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "trigger",
+   "id": "tessa_meet",
+   "x": 56,
+   "y": 18,
+   "w": 2,
+   "h": 6,
+   "dialogue": "prologue_07_tessa",
+   "if": "learned_no_way_back"
+  },
+  {
+   "type": "npc",
+   "id": "tessa",
+   "x": 62,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json",
+   "dialogue": "prologue_07_tessa",
+   "if": "learned_no_way_back !tessa_guides"
+  },
+  {
+   "type": "inspect",
+   "id": "far_tower",
+   "x": 66,
+   "y": 18,
+   "inspect": "threshold_far_tower"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_apocrypha",
+   "x": 70,
+   "y": 18,
+   "scripture": "scr_apocrypha_first_guests",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "use",
+   "id": "to_village",
+   "x": 76,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "then_flow": true,
+   "if": "tessa_guides"
+  }
+ ]
+}

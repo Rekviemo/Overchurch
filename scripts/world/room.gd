@@ -31,6 +31,8 @@ const ENTITY_SCRIPTS := {
 	"trigger": preload("res://scripts/world/entities/trigger.gd"),
 	"enemy_walker": preload("res://scripts/world/entities/enemy_walker.gd"),
 	"inspect": preload("res://scripts/world/entities/inspect.gd"),
+	"prop": preload("res://scripts/world/entities/prop.gd"),
+	"use": preload("res://scripts/world/entities/use.gd"),
 }
 
 var room_id := ""
@@ -257,6 +259,11 @@ func _build_parallax(layers: Array) -> void:
 
 
 func _tile(name_key: String, fallback: String = "") -> int:
+	# "tile_prefix" в JSON комнаты: тайлсеты пустоши (ground_*) и церкви (wood_*).
+	var prefix := String(data.get("tile_prefix", ""))
+	if prefix != "":
+		name_key = name_key.replace("floor_", prefix + "_")
+		fallback = fallback.replace("floor_", prefix + "_")
 	if _tiles_idx.has(name_key):
 		return int(_tiles_idx[name_key])
 	if fallback != "" and _tiles_idx.has(fallback):

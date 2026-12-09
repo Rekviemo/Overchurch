@@ -152,6 +152,7 @@ func give_item(id: StringName, count: int = 1) -> void:
 	inventory[id] = int(inventory.get(id, 0)) + count
 	item_received.emit(id)
 	inventory_changed.emit()
+	flags_changed.emit()  # условия item:x у сущностей
 
 
 func take_item(id: StringName, count: int = 1) -> void:
@@ -161,6 +162,7 @@ func take_item(id: StringName, count: int = 1) -> void:
 	else:
 		inventory.erase(id)
 	inventory_changed.emit()
+	flags_changed.emit()
 
 
 func has_item(id: StringName) -> bool:
