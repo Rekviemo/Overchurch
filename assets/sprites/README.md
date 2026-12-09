@@ -14,7 +14,7 @@
 ## Содержимое
 | Путь | Что |
 |---|---|
-| `hero/hero.png` | Путник, кадр **72×56** (шире ради удара посохом), pivot (33,54). idle 4, walk 8, jump, fall, land, run 8 @14fps, attack 4, attack_up 3, attack_down 3 (@16fps, дуга удара нарисована в кадре), hurt 2 (первый кадр — белая вспышка) |
+| `hero/hero.png` | Путник v3 (пропорции: маленькая голова, широкие плечи, длинные ноги), кадр **80×72**, pivot (36,70). idle 4, walk 8, jump, fall, land, run 8 @14fps, attack 4, attack_up 3, attack_down 3 (@16fps, дуга удара нарисована в кадре), hurt 2 (первый кадр — белая вспышка) |
 | `tiles/temple_hall/tileset.png` | Пол (3 варианта + края), стена, колонна (база/ствол/капитель), деревянный уступ (one-way), балюстрада |
 | `props/temple_hall/*.png` | banner, books, candle_stand, candles_floor, chandelier, lectern, pew |
 | `backgrounds/temple_hall/` | `far.png` (даль, параллакс медленный), `mid.png` (витраж, аркада, колонны), `light_shafts.png` (лучи света, накладывать поверх mid с полупрозрачностью как есть) |
@@ -64,7 +64,7 @@
 ## Пересборка
 ```
 cd tools/art
-python3 hero48.py <out>            # лист героя
+python3 hero_rig.py <out>          # лист героя (v3; hero48.py — прошлая версия)
 python3 temple.py <out>/sprites    # зал Храма
 python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
