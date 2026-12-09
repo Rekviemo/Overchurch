@@ -50,6 +50,11 @@
 | `npc/<id>/<id>.png` | Жители части I, кадр 32×48, pivot (13,46): abbot (Настоятель Сабин), vedran, gash, court_guard (idle/talk), villager_woman, villager_child, villager_old. idle 4 + talk 2; у vedran, gash, villager_child ещё walk 8 |
 | `ui/portrait_<speaker>.png` | Портреты 64×64 для всех говорящих из `speakers.json`: traveler, keeper, tessa, abbot, vedran, gash, court_guard, villager_woman, villager_child, villager_old |
 
+| `enemies/bell_warden/bell_warden.png` | Босс «Хранитель колокольни», кадр 128×112, pivot (56,110): idle 4, strike 6 (удар об пол в кадре 4 с волной), hurt 2, death 6 (цепи провисают, рассыпается). Цепи уходят за верх кадра: дотянуть линиями в движке |
+| `ui/portrait_bell_warden.png` | Портрет Хранителя |
+| `backgrounds/bell_tower/` | Шахта колокольни **640×1080** (три экрана в высоту, для вертикального подъёма): `far.png` кладка с окнами-бойницами и лучами, `mid.png` балки, канаты, шестерни |
+| `props/bell_tower/` | great_bell (Колокол 140×130, без языка, с трещиной и тремя кольцами); листы gear_small (36×36), gear_big (68×68), анимация spin |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -64,6 +69,7 @@ python3 lantern_village.py <out>/sprites  # посёлок фонарщиков
 python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
 python3 npc2.py <out>/sprites            # жители части I
 python3 npc2.py <out>/sprites portraits  # все портреты
+python3 bell.py <out>/sprites            # колокольня и Хранитель
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
