@@ -13,12 +13,15 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Settings="*res://scripts/autoload/settings.gd"
 Game="*res://scripts/autoload/game.gd"
 Audio="*res://scripts/autoload/audio.gd"
 Dialogue="*res://scripts/autoload/dialogue.gd"
 Screen="*res://scripts/autoload/screen.gd"
 Flow="*res://scripts/autoload/flow.gd"
 DialogueBox="*res://scenes/ui/dialogue_box.tscn"
+AreaTitle="*res://scripts/ui/area_title.gd"
+PauseMenu="*res://scripts/ui/pause_menu.gd"
 
 [display]
 

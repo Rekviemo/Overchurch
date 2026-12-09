@@ -73,6 +73,7 @@ func _load_room(id: String, spawn: String) -> void:
 	room = r
 	add_child(room)
 	move_child(room, 0)
+	Game.room_entered.emit(id, String(room.data.get("location", "")))
 	player.room = room
 	player.reset_state(room.get_spawn(spawn))
 	var rect := room.get_rect_px()
