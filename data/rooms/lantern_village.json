@@ -131,21 +131,41 @@
    "x": 14,
    "y": 18,
    "dialogue": "part1_02_tessa_workshop",
-   "if": "water_quest_started",
+   "if": "water_quest_started !seal_memory_broken",
    "sprite": "res://assets/sprites/npc/tessa/tessa.json"
   },
   {
-   "type": "prop",
-   "x": 10,
+   "type": "npc",
+   "id": "tessa_remembers",
+   "x": 14,
    "y": 18,
-   "prop": "res://assets/sprites/props/lantern_village/house.png",
-   "z": -2
+   "dialogue": "part2_09_tessa_remembers",
+   "if": "water_quest_started seal_memory_broken !tessa_remembered",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
   },
   {
-   "type": "prop",
-   "x": 17,
+   "type": "npc",
+   "id": "tessa_workshop_d",
+   "x": 14,
    "y": 18,
-   "prop": "res://assets/sprites/props/lantern_village/workbench.png"
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "water_quest_started tessa_remembered",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "scripture",
+   "id": "ansel",
+   "x": 22,
+   "y": 18,
+   "scripture": "scr_chronicle_ansel",
+   "if": "seal_memory_broken"
+  },
+  {
+   "type": "scripture",
+   "id": "silent_hour_village",
+   "x": 54,
+   "y": 18,
+   "scripture": "scr_chronicle_silent_hour_village"
   },
   {
    "type": "rest_point",

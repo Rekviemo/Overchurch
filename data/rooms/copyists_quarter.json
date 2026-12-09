@@ -1,0 +1,130 @@
+{
+ "id": "copyists_quarter",
+ "location": "copyists_quarter",
+ "map_pos": [
+  0,
+  -4
+ ],
+ "status": "draft",
+ "note": "Часть II, сцена 2: поселение переписчиков внутри Архива, Ноэма, место отдыха.",
+ "background": "#16151c",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ],
+ "map": [
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "############################################################",
+  "############################################################",
+  "############################################################",
+  "############################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_halls",
+   "x": 55,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_halls",
+   "x": 57,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "archive_halls",
+   "then_spawn": "from_quarter"
+  },
+  {
+   "type": "inspect",
+   "id": "desk",
+   "x": 12,
+   "y": 18,
+   "inspect": "copyists_desk",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "rest_point",
+   "id": "bench",
+   "x": 18,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+  },
+  {
+   "type": "npc",
+   "id": "noema",
+   "x": 26,
+   "y": 18,
+   "dialogue": "part2_02_noema",
+   "color": "#4b4a3a"
+  },
+  {
+   "type": "inspect",
+   "id": "empty_shelf",
+   "x": 33,
+   "y": 18,
+   "inspect": "archive_empty_shelf",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "scripture",
+   "id": "vedran_record",
+   "x": 39,
+   "y": 18,
+   "scripture": "scr_chronicle_vedran_record",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "scripture",
+   "id": "forgetting",
+   "x": 45,
+   "y": 18,
+   "scripture": "scr_revelation_forgetting",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "prop",
+   "x": 8,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  },
+  {
+   "type": "prop",
+   "x": 50,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  }
+ ]
+}
