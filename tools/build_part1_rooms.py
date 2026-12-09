@@ -26,6 +26,19 @@ def flat(w, open_left=False, open_right=False):
     return rows
 
 
+def area(name, tiles="temple_hall"):
+    return {"tileset": S + f"tiles/{tiles}/tileset.json",
+            "parallax": [{"texture": S + f"backgrounds/{name}/far.png", "scroll": [0.0, 0.0]},
+                         {"texture": S + f"backgrounds/{name}/mid.png", "scroll": [0.3, 0.0]}]}
+
+
+def prop(x, path, **kw):
+    e = {"type": "prop", "x": x, "y": F}
+    e["sprite" if path.endswith(".json") else "prop"] = path
+    e.update(kw)
+    return e
+
+
 def save(room):
     room = {**room, **{k: v for k, v in TEMPLE.items() if k not in room}}
     with open(f"{root}/data/rooms/{room['id']}.json", "w", encoding="utf-8") as f:
@@ -44,8 +57,8 @@ def npc(id, x, dialogue, cond=None, sprite=None, color=None):
     return e
 
 
-def insp(id, x, key, prop=None, cond=None):
-    e = {"type": "inspect", "id": id, "x": x, "y": F, "inspect": key}
+def insp(id, x, key, prop=None, cond=None, **kw):
+    e = {"type": "inspect", "id": id, "x": x, "y": F, "inspect": key, **kw}
     if prop:
         e["prop"] = prop
     if cond:
@@ -54,12 +67,16 @@ def insp(id, x, key, prop=None, cond=None):
 
 
 TESSA = S + "npc/tessa/tessa.json"
+LV = S + "props/lantern_village/"
+CC = S + "props/church_court/"
+CH = S + "props/cistern_halls/"
 BROKEN = "seal_order_broken"
 
 # --- Посёлок фонарщиков (хаб) ----------------------------------------------
 save({
  "id": "lantern_village", "location": "lantern_village", "map_pos": [0, 0], "status": "draft",
  "note": "Часть I, хаб. Сцены 1, 5, 8-10 из docs/story/PART1_ORDER.md. Фоны пока temple_hall.",
+ **area("lantern_village", "lantern_village"),
  "map": flat(90, open_right=True),
  "exits": {"right": {"room": "church_court", "spawn": "from_village"}},
  "entities": [
@@ -74,13 +91,20 @@ save({
   npc("tessa_workshop_b", 14, "part1_02_tessa_workshop", "got_tessa_lantern !" + BROKEN, TESSA),
   npc("tessa_after", 14, "part1_13_tessa_after", BROKEN + " !water_quest_started", TESSA),
   npc("tessa_workshop_c", 14, "part1_02_tessa_workshop", "water_quest_started", TESSA),
-  {"type": "rest_point", "id": "workshop_bench", "x": 19, "y": F, "prop": T + "pew.png"},
-  {"type": "prop", "x": 10, "y": F, "prop": T + "candle_stand.png"},
-  insp("laundry", 24, "village_laundry", T + "banner.png"),
+  prop(10, LV + "house.png", z=-2),
+  prop(17, LV + "workbench.png"),
+  {"type": "rest_point", "id": "workshop_bench", "x": 21, "y": F, "prop": LV + "crate.png"},
+  prop(14, LV + "lantern_big.json", oy=-120),
+  insp("laundry", 25, "village_laundry"),
+  prop(25, LV + "chimes.json", oy=-150),
+  prop(33, LV + "house.png", z=-2),
+  prop(36, LV + "barrel.png"),
   npc("gash", 29, "part1_03_gash", "!" + BROKEN, color="#5a4a2e"),
   npc("gash_after", 29, "part1_10_gash_after", BROKEN, color="#5a4a2e"),
-  insp("lanterns", 34, "village_lanterns", T + "candles_floor.png"),
-  npc("villager_woman", 38, "part1_bark_woman", color="#4a3f5c"),
+  insp("lanterns", 40, "village_lanterns"),
+  prop(40, LV + "lantern_small.json", oy=-100),
+  prop(48, LV + "lantern_small.json", oy=-130),
+  npc("villager_woman", 31, "part1_bark_woman", color="#4a3f5c"),
   insp("well", 43, "village_well"),
   npc("villager_child", 46, "part1_bark_child", color="#6a5a48"),
   # Цистерны: до Колокола обычный путь, после — обрушен; новый проход открывается с поиском воды.
@@ -93,28 +117,30 @@ save({
   # Спуск в Нижние галереи (комнаты делает тред механик).
   {"type": "use", "id": "to_galleries", "x": 62, "y": F, "prompt": "prompt_enter", "prop": S + "props/common/gate.png",
    "then_room": "lower_galleries", "then_spawn": "from_village"},
-  npc("villager_old", 70, "part1_bark_old", color="#3e3a36"),
-  {"type": "prop", "x": 78, "y": F, "prop": T + "candle_stand.png"},
+  prop(68, LV + "house.png", z=-2),
+  npc("villager_old", 72, "part1_bark_old", color="#3e3a36"),
+  prop(76, LV + "crate.png"), prop(77, LV + "barrel.png"),
+  prop(82, LV + "lantern_big.json", oy=-110),
  ]})
 
 # --- Подворье --------------------------------------------------------------
 save({
  "id": "church_court", "location": "church_court", "map_pos": [3, 0], "status": "draft",
  "note": "Часть I, сцены 2 и 9: настоятель, книга пришедших, ворота к колокольне.",
+ **area("church_court"),
  "map": flat(60, open_left=True),
  "exits": {"left": {"room": "lantern_village", "spawn": "from_court"}},
  "entities": [
   {"type": "spawn", "id": "from_village", "x": 4, "y": F},
-  {"type": "prop", "x": 10, "y": F, "prop": T + "banner.png", "oy": -60},
-  insp("choir", 16, "court_choir", T + "candles_floor.png"),
-  {"type": "prop", "x": 22, "y": F, "prop": T + "pew.png"},
-  {"type": "prop", "x": 26, "y": F, "prop": T + "pew.png"},
-  insp("book", 31, "court_book", T + "lectern.png"),
+  prop(9, CC + "brazier.png"),
+  insp("choir", 16, "court_choir", CC + "choir_bench.png"),
+  prop(21, CC + "choir_bench.png"),
+  insp("names_wall", 26, "threshold_names_wall", CC + "names_wall.png"),
+  insp("book", 31, "court_book", CC + "book_of_arrivals.png"),
   npc("abbot", 35, "part1_04_abbot", "!" + BROKEN, color="#2e2a3e"),
   npc("abbot_after", 35, "part1_11_abbot_after", BROKEN, color="#2e2a3e"),
-  {"type": "prop", "x": 40, "y": F, "prop": T + "candle_stand.png"},
-  {"type": "prop", "x": 46, "y": F, "prop": T + "chandelier.png", "oy": -170},
-  insp("gate", 54, "court_gate", S + "props/common/gate.png"),
+  prop(40, CC + "brazier.png"),
+  insp("gate", 51, "court_gate", CC + "court_gates.png"),
  ]})
 
 # --- Цистерны --------------------------------------------------------------
@@ -124,6 +150,7 @@ save({
  "id": "cistern_halls", "location": "cistern_halls", "map_pos": [-2, 1], "status": "draft",
  "note": "Часть I, сцены 3 и 10: тихий разговор у воды; позже — новый источник через открывшийся проход.",
  "background": "#14202a",
+ **area("cistern_halls"),
  "map": m,
  "entities": [
   {"type": "spawn", "id": "from_village", "x": 5, "y": F},
@@ -132,8 +159,11 @@ save({
    "then_room": "lantern_village", "then_spawn": "from_cisterns", "if": "!" + BROKEN},
   {"type": "use", "id": "back_new", "x": 56, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_open.png",
    "then_room": "lantern_village", "then_spawn": "from_cisterns", "if": BROKEN},
-  insp("water", 20, "cisterns_water", T + "candles_floor.png"),
-  insp("boat", 28, "cisterns_boat"),
+  prop(12, CH + "mooring_post.png"),
+  insp("water", 20, "cisterns_water", CH + "steps_into_water.png"),
+  insp("boat", 30, "cisterns_boat", CH + "boat.png", oy=-40),
+  prop(36, CH + "floating_candle.json", oy=-45, z=-1),
+  prop(42, CH + "floating_candle.json", oy=-45, z=-1),
   {"type": "trigger", "id": "tessa_talk", "x": 16, "y": F, "w": 3, "h": 4, "dialogue": "part1_05_cisterns", "if": "!" + BROKEN},
   npc("tessa", 24, "part1_02_tessa_workshop", "!" + BROKEN, TESSA),
   {"type": "trigger", "id": "new_water", "x": 50, "y": F, "w": 3, "h": 4, "dialogue": "part1_14_new_water",

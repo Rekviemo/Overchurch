@@ -8,6 +8,23 @@
  "status": "draft",
  "note": "Часть I, сцены 3 и 10: тихий разговор у воды; позже — новый источник через открывшийся проход.",
  "background": "#14202a",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ],
  "map": [
   "##........................................................##",
   "##........................................................##",
@@ -69,19 +86,43 @@
    "if": "seal_order_broken"
   },
   {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/cistern_halls/mooring_post.png"
+  },
+  {
    "type": "inspect",
    "id": "water",
    "x": 20,
    "y": 18,
    "inspect": "cisterns_water",
-   "prop": "res://assets/sprites/props/temple_hall/candles_floor.png"
+   "prop": "res://assets/sprites/props/cistern_halls/steps_into_water.png"
   },
   {
    "type": "inspect",
    "id": "boat",
-   "x": 28,
+   "x": 30,
    "y": 18,
-   "inspect": "cisterns_boat"
+   "inspect": "cisterns_boat",
+   "oy": -40,
+   "prop": "res://assets/sprites/props/cistern_halls/boat.png"
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/cistern_halls/floating_candle.json",
+   "oy": -45,
+   "z": -1
+  },
+  {
+   "type": "prop",
+   "x": 42,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/cistern_halls/floating_candle.json",
+   "oy": -45,
+   "z": -1
   },
   {
    "type": "trigger",
@@ -120,30 +161,6 @@
    "dialogue": "part1_02_tessa_workshop",
    "if": "water_quest_started",
    "sprite": "res://assets/sprites/npc/tessa/tessa.json"
-  }
- ],
- "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
- "parallax": [
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
-   "scroll": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
   }
  ]
 }

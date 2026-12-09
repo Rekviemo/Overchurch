@@ -7,6 +7,23 @@
  ],
  "status": "draft",
  "note": "Часть I, сцены 2 и 9: настоятель, книга пришедших, ворота к колокольне.",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/church_court/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/church_court/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ],
  "map": [
   "##........................................................##",
   "##........................................................##",
@@ -47,10 +64,9 @@
   },
   {
    "type": "prop",
-   "x": 10,
+   "x": 9,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/banner.png",
-   "oy": -60
+   "prop": "res://assets/sprites/props/church_court/brazier.png"
   },
   {
    "type": "inspect",
@@ -58,19 +74,21 @@
    "x": 16,
    "y": 18,
    "inspect": "court_choir",
-   "prop": "res://assets/sprites/props/temple_hall/candles_floor.png"
+   "prop": "res://assets/sprites/props/church_court/choir_bench.png"
   },
   {
    "type": "prop",
-   "x": 22,
+   "x": 21,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/church_court/choir_bench.png"
   },
   {
-   "type": "prop",
+   "type": "inspect",
+   "id": "names_wall",
    "x": 26,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "inspect": "threshold_names_wall",
+   "prop": "res://assets/sprites/props/church_court/names_wall.png"
   },
   {
    "type": "inspect",
@@ -78,7 +96,7 @@
    "x": 31,
    "y": 18,
    "inspect": "court_book",
-   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+   "prop": "res://assets/sprites/props/church_court/book_of_arrivals.png"
   },
   {
    "type": "npc",
@@ -102,47 +120,16 @@
    "type": "prop",
    "x": 40,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
-  },
-  {
-   "type": "prop",
-   "x": 46,
-   "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/chandelier.png",
-   "oy": -170
+   "prop": "res://assets/sprites/props/church_court/brazier.png"
   },
   {
    "type": "inspect",
    "id": "gate",
-   "x": 54,
+   "x": 51,
    "y": 18,
    "inspect": "court_gate",
-   "prop": "res://assets/sprites/props/common/gate.png"
+   "prop": "res://assets/sprites/props/church_court/court_gates.png"
   }
  ],
- "background": "#1b1d26",
- "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
- "parallax": [
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
-   "scroll": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  }
- ]
+ "background": "#1b1d26"
 }

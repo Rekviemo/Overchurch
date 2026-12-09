@@ -7,6 +7,23 @@
  ],
  "status": "draft",
  "note": "Часть I, хаб. Сцены 1, 5, 8-10 из docs/story/PART1_ORDER.md. Фоны пока temple_hall.",
+ "tileset": "res://assets/sprites/tiles/lantern_village/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ],
  "map": [
   "##......................................................................................##",
   "##......................................................................................##",
@@ -118,25 +135,58 @@
    "sprite": "res://assets/sprites/npc/tessa/tessa.json"
   },
   {
-   "type": "rest_point",
-   "id": "workshop_bench",
-   "x": 19,
-   "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
-  },
-  {
    "type": "prop",
    "x": 10,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+   "prop": "res://assets/sprites/props/lantern_village/house.png",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "x": 17,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/workbench.png"
+  },
+  {
+   "type": "rest_point",
+   "id": "workshop_bench",
+   "x": 21,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/crate.png"
+  },
+  {
+   "type": "prop",
+   "x": 14,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
+   "oy": -120
   },
   {
    "type": "inspect",
    "id": "laundry",
-   "x": 24,
+   "x": 25,
    "y": 18,
-   "inspect": "village_laundry",
-   "prop": "res://assets/sprites/props/temple_hall/banner.png"
+   "inspect": "village_laundry"
+  },
+  {
+   "type": "prop",
+   "x": 25,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/chimes.json",
+   "oy": -150
+  },
+  {
+   "type": "prop",
+   "x": 33,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/house.png",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/barrel.png"
   },
   {
    "type": "npc",
@@ -159,15 +209,28 @@
   {
    "type": "inspect",
    "id": "lanterns",
-   "x": 34,
+   "x": 40,
    "y": 18,
-   "inspect": "village_lanterns",
-   "prop": "res://assets/sprites/props/temple_hall/candles_floor.png"
+   "inspect": "village_lanterns"
+  },
+  {
+   "type": "prop",
+   "x": 40,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
+   "oy": -100
+  },
+  {
+   "type": "prop",
+   "x": 48,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
+   "oy": -130
   },
   {
    "type": "npc",
    "id": "villager_woman",
-   "x": 38,
+   "x": 31,
    "y": 18,
    "dialogue": "part1_bark_woman",
    "color": "#4a3f5c"
@@ -237,43 +300,39 @@
    "then_spawn": "from_village"
   },
   {
+   "type": "prop",
+   "x": 68,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/house.png",
+   "z": -2
+  },
+  {
    "type": "npc",
    "id": "villager_old",
-   "x": 70,
+   "x": 72,
    "y": 18,
    "dialogue": "part1_bark_old",
    "color": "#3e3a36"
   },
   {
    "type": "prop",
-   "x": 78,
+   "x": 76,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+   "prop": "res://assets/sprites/props/lantern_village/crate.png"
+  },
+  {
+   "type": "prop",
+   "x": 77,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/barrel.png"
+  },
+  {
+   "type": "prop",
+   "x": 82,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
+   "oy": -110
   }
  ],
- "background": "#1b1d26",
- "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
- "parallax": [
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
-   "scroll": [
-    0.0,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  }
- ]
+ "background": "#1b1d26"
 }
