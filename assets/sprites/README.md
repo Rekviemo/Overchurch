@@ -47,6 +47,9 @@
 | `backgrounds/cistern_halls/` | Цистерны: `far.png` (лес колонн и отражения, линия воды на y=259), `mid.png` (ближние колонны в воде) |
 | `props/cistern_halls/` | boat (72×22), mooring_post, steps_into_water; листы water_surface (64×12, тайлить по горизонтали на линии воды), floating_candle (10×30, со своим отражением, pivot на линии воды) |
 
+| `npc/<id>/<id>.png` | Жители части I, кадр 32×48, pivot (13,46): abbot (Настоятель Сабин), vedran, gash, court_guard (idle/talk), villager_woman, villager_child, villager_old. idle 4 + talk 2; у vedran, gash, villager_child ещё walk 8 |
+| `ui/portrait_<speaker>.png` | Портреты 64×64 для всех говорящих из `speakers.json`: traveler, keeper, tessa, abbot, vedran, gash, court_guard, villager_woman, villager_child, villager_old |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -59,6 +62,8 @@ python3 church.py <out>/sprites    # церковь изнутри
 python3 npc.py <out>/sprites       # служитель и Тесса
 python3 lantern_village.py <out>/sprites  # посёлок фонарщиков
 python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
+python3 npc2.py <out>/sprites            # жители части I
+python3 npc2.py <out>/sprites portraits  # все портреты
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
