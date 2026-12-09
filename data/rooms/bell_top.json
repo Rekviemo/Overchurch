@@ -23,6 +23,21 @@
     0.3,
     0.45
    ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/near.png",
+   "scroll": [
+    0.85,
+    0.6
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/fg.png",
+   "scroll": [
+    1.25,
+    0.7
+   ],
+   "z": 10
   }
  ],
  "map": [

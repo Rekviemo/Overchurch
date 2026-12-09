@@ -1,6 +1,7 @@
 extends RoomEntity
 ## Твёрдая преграда, исчезающая по условию.
 ## {"type":"gate","x":..,"y":..,"w":клеток,"h":клеток,"open_if":"seal:order"}
+## "style":"phase"? — плита «до/после» вместо решётки (см. _draw_phase).
 ## "solve_flag":"name"? — при первом открытии ставит флаг и дальше открыта всегда.
 ## x,y — ЛЕВАЯ ВЕРХНЯЯ клетка. Так печати и способности открывают новые
 ## маршруты в уже посещённых комнатах (GDD §4.3, §8.3).
@@ -41,6 +42,9 @@ func _refresh() -> void:
 
 
 func _draw() -> void:
+	if String(data.get("style", "")) == "phase":
+		_draw_phase()
+		return
 	if _open:
 		draw_rect(Rect2(Vector2.ZERO, _size), Color(0.6, 0.55, 0.4, 0.12), false, 1.0)
 		return
@@ -57,3 +61,20 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, _size), Color("#8a7346"), false, 2.0)
 	var c := _size * 0.5
 	draw_arc(c, minf(_size.x, _size.y) * 0.3, 0, TAU, 16, Color("#b89b5e"), 1.5)
+
+
+## "style": "phase" — плита «до/после» (Галерея без часов): каменная плита
+## с циферблатом, в другом состоянии видна только призрачным контуром.
+func _draw_phase() -> void:
+	var r := Rect2(Vector2.ZERO, _size)
+	var dial_c := Color("#b89b5e")
+	if _open:
+		draw_rect(r, Color(0.7, 0.65, 0.5, 0.10))
+		draw_rect(r, Color(0.7, 0.65, 0.5, 0.35), false, 1.0)
+		return
+	draw_rect(r, Color("#4a4652"))
+	draw_rect(Rect2(r.position, Vector2(_size.x, 3)), Color("#6a6672"))
+	var c := r.get_center()
+	var rad := minf(_size.y, 16.0) * 0.35
+	draw_arc(c, rad, 0, TAU, 12, dial_c, 1.0)
+	draw_line(c, c + Vector2(0, -rad), dial_c, 1.0)

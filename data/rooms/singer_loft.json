@@ -1,0 +1,125 @@
+{
+ "id": "singer_loft",
+ "status": "draft",
+ "note": "Хоры: Последний певчий на кафедре. Дослушать (без боя) или прервать (бой). После печати Времени появляется пустое писание о пыли.",
+ "location": "singer_loft",
+ "map_pos": [
+  -4,
+  -4
+ ],
+ "background": "#1a1820",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "alpha": 0.8
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "########################################",
+  "########################################",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##.........======.........######..====##",
+  "##........................######......##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "exits": {},
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_nave",
+   "x": 4,
+   "y": 18
+  },
+  {
+   "type": "door",
+   "id": "to_nave",
+   "x": 2,
+   "y": 18,
+   "target_room": "eternal_nave",
+   "target_spawn": "from_loft"
+  },
+  {
+   "type": "gate",
+   "id": "arena_gate",
+   "x": 7,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!singer_fight"
+  },
+  {
+   "type": "boss_singer",
+   "id": "singer",
+   "x": 28,
+   "y": 12,
+   "flag": "singer",
+   "hp": 20,
+   "speaker": "singer",
+   "arena": [
+    8,
+    37
+   ],
+   "start_x": 10,
+   "floor_dy": 6,
+   "song_seconds": 8,
+   "start_event": "boss_singer_start",
+   "dialogue_before": "part3_03_singer",
+   "dialogue_after": "part3_04_singer_after_fight"
+  },
+  {
+   "type": "scripture",
+   "id": "blank_dust",
+   "x": 5,
+   "y": 18,
+   "scripture": "scr_blank_dust",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png",
+   "if": "seal:time"
+  }
+ ]
+}

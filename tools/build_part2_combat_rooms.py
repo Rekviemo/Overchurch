@@ -14,6 +14,8 @@ from build_part1_combat_rooms import Room, save, walker, LECTERN, PEW  # noqa: E
 ARCHIVE_BG = [
     {"texture": "res://assets/sprites/backgrounds/temple_hall/far.png", "scroll": [0.0, 0.0], "alpha": 0.6},
     {"texture": "res://assets/sprites/backgrounds/temple_hall/mid.png", "scroll": [0.3, 0.0], "alpha": 0.6},
+    {"texture": "res://assets/sprites/backgrounds/temple_hall/near.png", "scroll": [0.85, 0.0], "alpha": 0.8},
+    {"texture": "res://assets/sprites/backgrounds/temple_hall/fg.png", "scroll": [1.25, 0.0], "z": 10},
 ]
 
 

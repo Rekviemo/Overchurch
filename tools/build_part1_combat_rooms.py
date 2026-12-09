@@ -29,10 +29,14 @@ GAL_TILES = "res://assets/sprites/tiles/lower_galleries/tileset.json"
 GAL_BG = [
     {"texture": "res://assets/sprites/backgrounds/lower_galleries/far.png", "scroll": [0.0, 0.0]},
     {"texture": "res://assets/sprites/backgrounds/lower_galleries/mid.png", "scroll": [0.3, 0.0]},
+    {"texture": "res://assets/sprites/backgrounds/lower_galleries/near.png", "scroll": [0.85, 0.0]},
+    {"texture": "res://assets/sprites/backgrounds/lower_galleries/fg.png", "scroll": [1.25, 0.0], "z": 10},
 ]
 TOWER_BG = [
     {"texture": "res://assets/sprites/backgrounds/bell_tower/far.png", "scroll": [0.1, 0.4]},
     {"texture": "res://assets/sprites/backgrounds/bell_tower/mid.png", "scroll": [0.3, 0.45]},
+    {"texture": "res://assets/sprites/backgrounds/bell_tower/near.png", "scroll": [0.85, 0.6]},
+    {"texture": "res://assets/sprites/backgrounds/bell_tower/fg.png", "scroll": [1.25, 0.7], "z": 10},
 ]
 
 

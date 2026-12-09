@@ -14,7 +14,8 @@ extends Node2D
 ##       '#' и '=' (формат треда спрайтов). Без него — плоская заглушка.
 ##   "ledge_tile": "ledge_broken" — каким тайлом рисовать '=' (по умолчанию ledge_wood)
 ##   "parallax": [{"texture": "res://...png", "scroll": [x, y], "alpha": 1.0}]
-##       — слои фона от дальнего к ближнему; scroll 0 = неподвижен на экране.
+##       — слои фона от дальнего к ближнему; scroll 0 = неподвижен на экране;
+##       "z": 10 у слоя fg кладёт его поверх героя.
 ##
 ## Коллизии строятся слиянием клеток в горизонтальные полосы. Если позже
 ## комнаты начнут рисовать в редакторе (TileMapLayer), логика не меняется:
@@ -42,6 +43,8 @@ const ENTITY_SCRIPTS := {
 	"switch": preload("res://scripts/world/entities/switch.gd"),
 	"plate": preload("res://scripts/world/entities/plate.gd"),
 	"boss_archivist": preload("res://scripts/world/entities/boss_archivist.gd"),
+	"boss_singer": preload("res://scripts/world/entities/boss_singer.gd"),
+	"final_trial": preload("res://scripts/world/entities/final_trial.gd"),
 }
 
 const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")
