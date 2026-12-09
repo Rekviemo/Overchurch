@@ -1,0 +1,35 @@
+{
+  "frame_w": 32,
+  "frame_h": 48,
+  "pivot": [
+    15,
+    46
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 3,
+      "loop": true
+    },
+    "idle_pages": {
+      "row": 1,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "talk": {
+      "row": 2,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "row": 3,
+      "frames": 8,
+      "fps": 8,
+      "loop": true
+    }
+  }
+}
