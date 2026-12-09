@@ -79,10 +79,6 @@ class Room:
         return ["".join(r) for r in self.g]
 
 
-DROWNED = "res://assets/sprites/enemies/drowned/drowned.json"
-BELL_BEARER = "res://assets/sprites/enemies/bell_bearer/bell_bearer.json"
-
-
 def walker(id_, x, y, hp=None, speed=None, kind="acolyte", **kw):
     """Наземный враг (enemy_foe.gd): acolyte, drowned, bell_bearer. Без hp/speed — по виду."""
     e = {"type": kind, "id": id_, "x": x, "y": y}
@@ -148,7 +144,7 @@ def lower_galleries():
          "then_room": "lantern_village", "then_spawn": "from_galleries"},
         {"type": "rest_point", "id": "bench", "x": 13, "y": 23, "prop": PEW},
         walker("acolyte_1", 34, 41),
-        walker("drowned_1", 58, 41, kind="drowned", lurk=True),
+        walker("acolyte_2", 58, 41),
         walker("bearer_1", 84, 41, kind="bell_bearer"),
         {"type": "pickup", "id": "vessel", "x": 5, "y": 41, "max_health": 1, "message": "toast_health_up"},
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
@@ -248,7 +244,7 @@ def bell_tower():
         {"type": "scripture", "id": "tongueless", "x": 34, "y": 73, "scripture": "scr_paradox_tongueless_bell",
          "prop": LECTERN},
         walker("acolyte_1", 20, 61, hp=3, speed=1.2),
-        walker("bearer_1", 34, 43, hp=5, kind="bell_bearer"),
+        walker("acolyte_2", 34, 43, hp=3, speed=1.4),
         walker("acolyte_3", 22, 97, hp=3, speed=1.4),
         wisp("wisp_1", 24, 80), wisp("wisp_2", 26, 32),
         {"type": "scripture", "id": "notes", "x": 14, "y": 13, "scripture": "scr_cipher_bell_notes", "prop": LECTERN},

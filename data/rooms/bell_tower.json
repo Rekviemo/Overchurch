@@ -226,11 +226,12 @@
    "speed": 1.2
   },
   {
-   "type": "bell_bearer",
-   "id": "bearer_1",
+   "type": "acolyte",
+   "id": "acolyte_2",
    "x": 34,
    "y": 43,
-   "hp": 5
+   "hp": 3,
+   "speed": 1.4
   },
   {
    "type": "acolyte",
