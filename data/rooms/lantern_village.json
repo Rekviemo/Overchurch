@@ -149,7 +149,16 @@
    "x": 14,
    "y": 18,
    "dialogue": "part1_02_tessa_workshop",
-   "if": "water_quest_started tessa_remembered",
+   "if": "water_quest_started tessa_remembered !seal_time_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_time",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part3_06_tessa_lantern",
+   "if": "water_quest_started tessa_remembered seal_time_broken",
    "sprite": "res://assets/sprites/npc/tessa/tessa.json"
   },
   {
@@ -336,6 +345,16 @@
    "x": 72,
    "y": 18,
    "dialogue": "part1_bark_old",
+   "if": "!seal_time_broken",
+   "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
+  },
+  {
+   "type": "npc",
+   "id": "villager_old_after",
+   "x": 72,
+   "y": 18,
+   "dialogue": "part3_08_bark_old_after",
+   "if": "seal_time_broken",
    "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
   },
   {

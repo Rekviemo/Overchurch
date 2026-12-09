@@ -75,6 +75,23 @@
    "inspect": "reading_room_window"
   },
   {
+   "type": "spawn",
+   "id": "from_gardens",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_gardens",
+   "x": 3,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "still_gardens",
+   "then_spawn": "from_reading",
+   "if": "seal:memory"
+  },
+  {
    "type": "prop",
    "x": 16,
    "y": 18,
