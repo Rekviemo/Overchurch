@@ -41,6 +41,12 @@
 | `props/lantern_village/` | house (жилище в арке, 96×112), workbench (мастерская Тессы), crate, barrel; листы lantern_small (8×14), lantern_big (12×20), chimes (колокольчики 32×18), у листов pivot сверху: вешать за крюк |
 | `backgrounds/lantern_village/` | `far.png` (ярусы жилищ с огнями), `mid.png` (огромные арки-опоры) |
 
+| `backgrounds/church_court/` | Подворье: `far.png` (своды, органные трубы), `mid.png` (фасад с воротами, ниши со статуями, роза) |
+| `props/church_court/` | court_gates (120×100, вставляются в арку фасада на x=260, y=190), book_of_arrivals, names_wall (стена имён), brazier, choir_bench |
+| `backgrounds/church_court/` и тайлы | Пол бери из `tiles/temple_hall` |
+| `backgrounds/cistern_halls/` | Цистерны: `far.png` (лес колонн и отражения, линия воды на y=259), `mid.png` (ближние колонны в воде) |
+| `props/cistern_halls/` | boat (72×22), mooring_post, steps_into_water; листы water_surface (64×12, тайлить по горизонтали на линии воды), floating_candle (10×30, со своим отражением, pivot на линии воды) |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -52,6 +58,7 @@ python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
 python3 npc.py <out>/sprites       # служитель и Тесса
 python3 lantern_village.py <out>/sprites  # посёлок фонарщиков
+python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
