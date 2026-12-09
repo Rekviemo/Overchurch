@@ -1,8 +1,8 @@
 {
-  "frame_w": 40,
+  "frame_w": 72,
   "frame_h": 56,
   "pivot": [
-    21,
+    33,
     54
   ],
   "facing": "right",
@@ -36,6 +36,36 @@
       "row": 4,
       "frames": 1,
       "fps": 1,
+      "loop": false
+    },
+    "run": {
+      "row": 5,
+      "frames": 8,
+      "fps": 14,
+      "loop": true
+    },
+    "attack": {
+      "row": 6,
+      "frames": 4,
+      "fps": 16,
+      "loop": false
+    },
+    "attack_up": {
+      "row": 7,
+      "frames": 3,
+      "fps": 16,
+      "loop": false
+    },
+    "attack_down": {
+      "row": 8,
+      "frames": 3,
+      "fps": 16,
+      "loop": false
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 2,
+      "fps": 10,
       "loop": false
     }
   }
