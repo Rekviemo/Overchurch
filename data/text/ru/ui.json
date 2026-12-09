@@ -47,5 +47,6 @@
   "prompt_enter": "Войти",
   "prompt_interact": "Осмотреть",
   "toast_rested": "Силы восстановлены. Игра сохранена.",
-  "toast_test_artifact": "[ЗАГЛУШКА] Найден тестовый артефакт"
+  "toast_test_artifact": "[ЗАГЛУШКА] Найден тестовый артефакт",
+  "toast_path_closed": "Путь пока закрыт."
 }

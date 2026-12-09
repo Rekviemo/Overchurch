@@ -7,12 +7,15 @@ extends Node
 ##                         church_evening, church_morning); дверь утром вызывает Flow.next()
 ##   sacred_space_reveal — раскрытие Храма под Sacred Space
 ##   first_area.tscn     — порог Храма (комната threshold): дверь назад, Тесса
+## Часть I (docs/story/PART1_ORDER.md):
+##   part1.tscn          — посёлок фонарщиков и всё, что от него (хабы — интеграция, бой и босс — механики)
 ## Пока сцены нет, этап пропускается. После последнего этапа — тестовая комната механик.
 
 const INTRO: Array[String] = [
 	"res://scenes/rooms/prologue.tscn",
 	"res://scenes/cutscenes/sacred_space_reveal.tscn",
 	"res://scenes/rooms/first_area.tscn",
+	"res://scenes/rooms/part1.tscn",
 ]
 const FALLBACK_ROOM := "res://scenes/rooms/test_room.tscn"
 
