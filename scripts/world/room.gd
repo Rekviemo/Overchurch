@@ -1,0 +1,332 @@
+class_name Room
+extends Node2D
+## Комната, собранная из data/rooms/<id>.json.
+##
+## Формат (подробно в docs/MECHANICS.md):
+##   "map": строки одинаковой длины, символ = клетка размером WorldConst.TILE
+##       '#' стена/пол   '=' односторонняя платформа   '^' шипы
+##       'P' точка появления "default"   '.' или ' ' пусто
+##   "exits": {"left"|"right"|"up"|"down": {"room": id, "spawn": id}}
+##   "entities": [{"type": ..., "x": клетка, "y": клетка, ...}]
+##   "background": "#rrggbb" — цвет фона, если нет параллакса
+##   "tileset": "res://assets/sprites/tiles/<область>/tileset.json" — чем рисовать
+##       '#' и '=' (формат треда спрайтов). Без него — плоская заглушка.
+##   "parallax": [{"texture": "res://...png", "scroll": [x, y], "alpha": 1.0}]
+##       — слои фона от дальнего к ближнему; scroll 0 = неподвижен на экране.
+##
+## Коллизии строятся слиянием клеток в горизонтальные полосы. Если позже
+## комнаты начнут рисовать в редакторе (TileMapLayer), логика не меняется:
+## is_solid_at и spawns остаются.
+
+const T := WorldConst.TILE
+const ROOMS_DIR := "res://data/rooms/"
+
+const ENTITY_SCRIPTS := {
+	"npc": preload("res://scripts/world/entities/npc.gd"),
+	"scripture": preload("res://scripts/world/entities/scripture.gd"),
+	"door": preload("res://scripts/world/entities/door.gd"),
+	"rest_point": preload("res://scripts/world/entities/rest_point.gd"),
+	"gate": preload("res://scripts/world/entities/gate.gd"),
+	"pickup": preload("res://scripts/world/entities/pickup.gd"),
+	"trigger": preload("res://scripts/world/entities/trigger.gd"),
+	"enemy_walker": preload("res://scripts/world/entities/enemy_walker.gd"),
+	"inspect": preload("res://scripts/world/entities/inspect.gd"),
+}
+
+var room_id := ""
+var data: Dictionary = {}
+var grid: PackedStringArray = []
+var width := 0    # в клетках
+var height := 0
+var spawns: Dictionary = {}   # id -> Vector2 (ноги)
+var exits: Dictionary = {}
+var _conditional: Array[RoomEntity] = []
+var _bg_color := Color("#1b1d26")
+var _tiles_tex: Texture2D
+var _tiles_size := 16
+var _tiles_cols := 8
+var _tiles_idx: Dictionary = {}
+var _has_parallax := false
+
+
+static func load_data(id: String) -> Dictionary:
+	var path := ROOMS_DIR + id + ".json"
+	if not FileAccess.file_exists(path):
+		push_error("Room: нет файла " + path)
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Room: не удалось разобрать " + path)
+		return {}
+	return parsed
+
+
+func build(id: String) -> bool:
+	room_id = id
+	name = "Room_" + id
+	data = load_data(id)
+	if data.is_empty():
+		return false
+	for line in data.get("map", []):
+		grid.append(String(line))
+	height = grid.size()
+	for line in grid:
+		width = maxi(width, line.length())
+	exits = data.get("exits", {})
+	if data.has("background"):
+		_bg_color = Color(String(data["background"]))
+	_load_tileset(String(data.get("tileset", "")))
+	_build_parallax(data.get("parallax", []))
+	_build_terrain()
+	_build_entities()
+	Game.flags_changed.connect(_refresh_conditions)
+	queue_redraw()
+	return true
+
+
+func get_rect_px() -> Rect2:
+	return Rect2(0, 0, width * T, height * T)
+
+
+func cell(x: int, y: int) -> String:
+	if y < 0 or y >= height or x < 0:
+		return "#"
+	var line := grid[y]
+	if x >= line.length():
+		return "."
+	return line[x]
+
+
+func cell_at(p: Vector2) -> String:
+	return cell(floori(p.x / T), floori(p.y / T))
+
+
+## Стоять можно на '#' и '='.
+func is_solid_at(p: Vector2) -> bool:
+	var c := cell_at(p)
+	return c == "#" or c == "="
+
+
+func is_hazard_near(p: Vector2, radius: float) -> bool:
+	var r := ceili(radius / T)
+	var cx := floori(p.x / T)
+	var cy := floori((p.y - 1.0) / T)
+	for y in range(cy - r, cy + r + 1):
+		for x in range(cx - r, cx + r + 1):
+			if cell(x, y) == "^":
+				return true
+	return false
+
+
+func get_spawn(id: String) -> Vector2:
+	if spawns.has(id):
+		return spawns[id]
+	if spawns.has("default"):
+		return spawns["default"]
+	push_warning("Room %s: нет точки появления '%s'" % [room_id, id])
+	return Vector2(T * 2, T * 2)
+
+
+# ---------------------------------------------------------------- построение
+
+func _build_terrain() -> void:
+	var solid := StaticBody2D.new()
+	solid.name = "Solid"
+	solid.collision_layer = WorldConst.LAYER_WORLD
+	solid.collision_mask = 0
+	add_child(solid)
+
+	for y in height:
+		var x := 0
+		while x < width:
+			var c := cell(x, y)
+			if c == "P":
+				spawns["default"] = WorldConst.tile_feet(x, y)
+				x += 1
+				continue
+			if c != "#" and c != "=" and c != "^":
+				x += 1
+				continue
+			var start := x
+			while x < width and cell(x, y) == c:
+				x += 1
+			var run := x - start
+			match c:
+				"#":
+					_add_rect(solid, Rect2(start * T, y * T, run * T, T), false)
+				"=":
+					var plat := StaticBody2D.new()
+					plat.collision_layer = WorldConst.LAYER_WORLD
+					plat.collision_mask = 0
+					plat.add_to_group("one_way")
+					add_child(plat)
+					_add_rect(plat, Rect2(start * T, y * T, run * T, T * 0.25), true)
+				"^":
+					var spikes := Area2D.new()
+					spikes.collision_layer = WorldConst.LAYER_HAZARDS
+					spikes.collision_mask = 0
+					spikes.monitoring = false
+					spikes.set_meta("hazard", true)
+					spikes.set_meta("pogo", true)
+					add_child(spikes)
+					_add_rect(spikes, Rect2(start * T + 2, y * T + T * 0.5, run * T - 4, T * 0.5), false)
+
+
+func _add_rect(owner_node: CollisionObject2D, r: Rect2, one_way: bool) -> void:
+	var shape := RectangleShape2D.new()
+	shape.size = r.size
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	col.position = r.get_center()
+	col.one_way_collision = one_way
+	owner_node.add_child(col)
+
+
+func _build_entities() -> void:
+	var counter := 0
+	for raw in data.get("entities", []):
+		var d: Dictionary = raw
+		var type := String(d.get("type", ""))
+		if not d.has("id"):
+			d["id"] = "%s_%d" % [type, counter]
+		counter += 1
+		var pos := WorldConst.tile_feet(int(d.get("x", 0)), int(d.get("y", 0)))
+		if type == "spawn":
+			spawns[String(d["id"])] = pos
+			continue
+		if not ENTITY_SCRIPTS.has(type):
+			push_warning("Room %s: неизвестный тип сущности '%s'" % [room_id, type])
+			continue
+		var e: RoomEntity = ENTITY_SCRIPTS[type].new()
+		e.position = pos
+		e.name = String(d["id"])
+		e.room = self
+		e.data = d
+		add_child(e)
+		e.setup()
+		if d.has("if"):
+			_conditional.append(e)
+	_refresh_conditions()
+
+
+func _refresh_conditions() -> void:
+	for e in _conditional:
+		if is_instance_valid(e):
+			e.set_active(Game.check_condition(String(e.data["if"])))
+
+
+# ---------------------------------------------------------------- графика
+
+func _load_tileset(path: String) -> void:
+	if path == "" or not FileAccess.file_exists(path):
+		return
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not d is Dictionary:
+		return
+	var png := path.get_base_dir().path_join(String(d.get("image", "tileset.png")))
+	if not ResourceLoader.exists(png):
+		return
+	_tiles_tex = load(png)
+	_tiles_size = int(d.get("tile_size", 16))
+	_tiles_cols = int(d.get("columns", 8))
+	_tiles_idx = d.get("tiles", {})
+
+
+func _build_parallax(layers: Array) -> void:
+	var z := -100
+	for raw in layers:
+		var l: Dictionary = raw
+		var path := String(l.get("texture", ""))
+		if not ResourceLoader.exists(path):
+			continue
+		var tex: Texture2D = load(path)
+		var px := Parallax2D.new()
+		var sc: Array = l.get("scroll", [0.2, 0.0])
+		px.scroll_scale = Vector2(float(sc[0]), float(sc[1]))
+		px.repeat_size = Vector2(tex.get_width(), 0)
+		px.repeat_times = 3
+		px.z_index = z
+		z += 1
+		var spr := Sprite2D.new()
+		spr.texture = tex
+		spr.centered = false
+		spr.modulate.a = float(l.get("alpha", 1.0))
+		px.add_child(spr)
+		add_child(px)
+		_has_parallax = true
+
+
+func _tile(name_key: String, fallback: String = "") -> int:
+	if _tiles_idx.has(name_key):
+		return int(_tiles_idx[name_key])
+	if fallback != "" and _tiles_idx.has(fallback):
+		return int(_tiles_idx[fallback])
+	return -1
+
+
+func _draw_tile(idx: int, p: Vector2) -> void:
+	if idx < 0:
+		return
+	var src := Rect2((idx % _tiles_cols) * _tiles_size, (idx / _tiles_cols) * _tiles_size, _tiles_size, _tiles_size)
+	draw_texture_rect_region(_tiles_tex, Rect2(p, Vector2(T, T)), src)
+
+
+func _draw() -> void:
+	var r := get_rect_px()
+	if not _has_parallax:
+		draw_rect(r, _bg_color)
+	if _tiles_tex:
+		_draw_tiled()
+		return
+
+	var wall := Color("#3a3d4a")
+	var wall_top := Color("#5a5d6e")
+	var plat := Color("#8a7346")
+	var spike := Color("#b9b4a8")
+	for y in height:
+		for x in width:
+			var c := cell(x, y)
+			var p := Vector2(x * T, y * T)
+			match c:
+				"#":
+					draw_rect(Rect2(p, Vector2(T, T)), wall)
+					if cell(x, y - 1) != "#":
+						draw_rect(Rect2(p, Vector2(T, 3)), wall_top)
+				"=":
+					draw_rect(Rect2(p, Vector2(T, T * 0.25)), plat)
+				"^":
+					var n := 3
+					var w := float(T) / n
+					for i in n:
+						var bx := p.x + i * w
+						draw_colored_polygon(PackedVector2Array([
+							Vector2(bx, p.y + T), Vector2(bx + w * 0.5, p.y + T * 0.45), Vector2(bx + w, p.y + T)
+						]), spike)
+
+
+func _draw_tiled() -> void:
+	var spike := Color("#b9b4a8")
+	for y in height:
+		for x in width:
+			var c := cell(x, y)
+			var p := Vector2(x * T, y * T)
+			match c:
+				"#":
+					var open_top := cell(x, y - 1) != "#"
+					if open_top:
+						var l := cell(x - 1, y) != "#"
+						var rr := cell(x + 1, y) != "#"
+						var key := "floor_top_left" if l and not rr else ("floor_top_right" if rr and not l else "floor_top_%d" % ((x * 7 + y * 3) % 3))
+						_draw_tile(_tile(key, "floor_top_0"), p)
+					else:
+						_draw_tile(_tile("floor_fill_%d" % ((x * 5 + y * 11) % 3), "floor_fill_0"), p)
+				"=":
+					_draw_tile(_tile("ledge_wood"), p)
+				"^":
+					var n := 2
+					var w := float(T) / n
+					for i in n:
+						var bx := p.x + i * w
+						draw_colored_polygon(PackedVector2Array([
+							Vector2(bx, p.y + T), Vector2(bx + w * 0.5, p.y + T * 0.3), Vector2(bx + w, p.y + T)
+						]), spike)

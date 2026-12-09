@@ -1,0 +1,28 @@
+{
+  "id": "test_keeper",
+  "status": "placeholder",
+  "note": "Тестовый текст треда механик для комнат test_*. Не канон, заменить или удалить.",
+  "lines": [
+    {
+      "speaker": "keeper",
+      "text": "[ЗАГЛУШКА] Реплика после разрушения печати Памяти.",
+      "if": "seal:memory"
+    },
+    {
+      "speaker": "keeper",
+      "text": "[ЗАГЛУШКА] Первая встреча.",
+      "if_not_flag": "test_met_keeper",
+      "set_flag": "test_met_keeper"
+    },
+    {
+      "speaker": "traveler",
+      "text": "[ЗАГЛУШКА] Ответ путника.",
+      "if": "!seal:memory"
+    },
+    {
+      "speaker": "keeper",
+      "text": "[ЗАГЛУШКА] Повторный разговор.",
+      "if_flag": "test_met_keeper"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "test_chronicle",
+  "status": "placeholder",
+  "note": "Тестовый текст треда механик для комнат test_*. Не канон, заменить или удалить.",
+  "category": "chronicle",
+  "title": "[ЗАГЛУШКА] test_chronicle",
+  "text": "[ЗАГЛУШКА] Текст писания для проверки окна чтения. Закрыть: E, Пробел или J.",
+  "location": "test",
+  "tags": [
+    "test"
+  ]
+}

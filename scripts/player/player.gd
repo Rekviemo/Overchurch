@@ -1,0 +1,432 @@
+class_name Player
+extends CharacterBody2D
+## Путник. Движение платформера: бег с разгоном, прыжок переменной высоты,
+## койот-тайм, буфер прыжка, мягкая вершина прыжка, спрыгивание с
+## односторонних платформ, удар в трёх направлениях (вниз — в воздухе,
+## с отскоком), урон с отбрасыванием и неуязвимостью, возврат после ловушки.
+##
+## Расстояния и скорости — в единицах движения U (WorldConst.MOVE_UNIT = 32 px),
+## поэтому размер тайла карты можно менять, не трогая физику героя.
+##
+## Графика: первый найденный лист из SPRITE_SHEETS (формат треда спрайтов,
+## SpriteFramesLoader) подключается автоматически. Ожидаемые анимации:
+## idle, run (или walk), jump, fall, attack, attack_up, attack_down, hurt
+## (недостающие заменяются ближайшими или не проигрываются). Пока листа нет — рисуется заглушка.
+
+signal died
+signal hazard_respawned
+
+const U := WorldConst.MOVE_UNIT
+const SPRITE_SHEETS: Array[String] = [
+	"res://assets/sprites/hero/hero.json",
+	"res://assets/sprites/hero/hero_b.json",
+	"res://assets/sprites/hero/hero_a.json",
+]
+
+# --- Параметры движения (в единицах U и секундах) ---
+@export var run_speed_tiles := 7.0         # макс. скорость бега, U/с
+@export var ground_accel_time := 0.08      # сек до полной скорости на земле
+@export var ground_decel_time := 0.06
+@export var air_accel_time := 0.12
+@export var jump_height_tiles := 3.6       # высота полного прыжка
+@export var jump_time_to_apex := 0.38      # сек до вершины
+@export var fall_gravity_mult := 1.6       # падение быстрее подъёма
+@export var jump_cut_mult := 0.45          # отпустил кнопку — прыжок ниже
+@export var apex_gravity_mult := 0.55      # «зависание» на вершине
+@export var apex_threshold_tiles := 2.5    # |vy| ниже этого — вершина
+@export var max_fall_tiles := 20.0         # U/с
+@export var coyote_time := 0.10
+@export var jump_buffer_time := 0.12
+
+# --- Бой ---
+@export var attack_damage := 1
+@export var attack_cooldown := 0.32
+@export var attack_active_time := 0.10
+@export var pogo_height_tiles := 2.4
+@export var invuln_time := 1.0
+@export var hurt_stun_time := 0.22
+
+# Размер коллизии (пиксели). Ноги героя = позиция узла.
+@export var body_size := Vector2(18, 50)  # лист hero.json 40×56, опора у ног
+
+var facing := 1
+var gravity := 0.0
+var jump_velocity := 0.0
+
+var _coyote := 0.0
+var _jump_buffer := 0.0
+var _jumping := false
+var _attack_cd := 0.0
+var _attack_show := 0.0
+var _attack_dir := Vector2.RIGHT
+var _invuln := 0.0
+var _stun := 0.0
+var _was_locked := false
+var _drop_timer := 0.0
+var _dropping_through: Array[Node] = []
+
+var last_safe_position := Vector2.ZERO
+var room: Room = null   # текущая комната, выставляет WorldController
+
+var _interactables: Array[InteractableEntity] = []
+var _sprite: AnimatedSprite2D = null
+var _sprite_faces_left := false
+var _hurtbox: Area2D
+
+
+func _ready() -> void:
+	add_to_group("player")
+	collision_layer = WorldConst.LAYER_PLAYER
+	collision_mask = WorldConst.LAYER_WORLD
+	floor_snap_length = 4.0
+	floor_constant_speed = true
+
+	var shape := RectangleShape2D.new()
+	shape.size = body_size
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	col.position = Vector2(0, -body_size.y * 0.5)
+	add_child(col)
+
+	# Хёртбокс: опрашиваем каждый кадр, чтобы урон проходил и при долгом контакте.
+	_hurtbox = Area2D.new()
+	_hurtbox.collision_layer = 0
+	_hurtbox.collision_mask = WorldConst.LAYER_ENEMIES | WorldConst.LAYER_HAZARDS
+	_hurtbox.monitorable = false
+	var hshape := RectangleShape2D.new()
+	hshape.size = body_size - Vector2(2, 4)
+	var hcol := CollisionShape2D.new()
+	hcol.shape = hshape
+	hcol.position = Vector2(0, -body_size.y * 0.5)
+	_hurtbox.add_child(hcol)
+	add_child(_hurtbox)
+
+	for sheet_path in SPRITE_SHEETS:
+		if not FileAccess.file_exists(sheet_path):
+			continue
+		var sheet := SpriteFramesLoader.load_sheet(sheet_path)
+		if sheet.is_empty():
+			continue
+		_sprite = AnimatedSprite2D.new()
+		_sprite.sprite_frames = sheet["frames"]
+		_sprite.centered = false
+		_sprite.offset = sheet["offset"]
+		_sprite_faces_left = sheet["facing"] == "left"
+		add_child(_sprite)
+		break
+
+	_recalc_jump()
+	last_safe_position = position
+
+
+func _recalc_jump() -> void:
+	var h := jump_height_tiles * U
+	gravity = 2.0 * h / (jump_time_to_apex * jump_time_to_apex)
+	jump_velocity = -2.0 * h / jump_time_to_apex
+
+
+func _physics_process(delta: float) -> void:
+	var locked: bool = Game.is_input_locked()
+	var fresh_unlock := _was_locked and not locked
+	_was_locked = locked
+
+	_tick_timers(delta)
+
+	var input_x := 0.0
+	var want_jump := false
+	var hold_jump := false
+	var want_attack := false
+	var want_interact := false
+	var hold_down := false
+	var hold_up := false
+	if not locked and _stun <= 0.0:
+		input_x = Input.get_axis("move_left", "move_right")
+		hold_jump = Input.is_action_pressed("jump")
+		hold_down = Input.is_action_pressed("move_down")
+		hold_up = Input.is_action_pressed("move_up")
+		# Нажатие, закрывшее диалог, не должно сразу стать прыжком.
+		if not fresh_unlock:
+			want_jump = Input.is_action_just_pressed("jump")
+			want_attack = Input.is_action_just_pressed("attack")
+			want_interact = Input.is_action_just_pressed("interact")
+
+	if want_jump:
+		_jump_buffer = jump_buffer_time
+
+	# --- Горизонталь ---
+	var target := input_x * run_speed_tiles * U
+	var accel_time := ground_accel_time
+	if not is_on_floor():
+		accel_time = air_accel_time
+	elif absf(target) < 0.01:
+		accel_time = ground_decel_time
+	if _stun <= 0.0:
+		var rate := run_speed_tiles * U / maxf(accel_time, 0.001)
+		velocity.x = move_toward(velocity.x, target, rate * delta)
+	if absf(input_x) > 0.1 and _attack_show <= 0.0:
+		facing = 1 if input_x > 0.0 else -1
+
+	# --- Вертикаль ---
+	if is_on_floor():
+		_coyote = coyote_time
+		_jumping = false
+	var g := gravity
+	if velocity.y > 0.0:
+		g *= fall_gravity_mult
+	elif _jumping and absf(velocity.y) < apex_threshold_tiles * U and hold_jump:
+		g *= apex_gravity_mult
+	velocity.y = minf(velocity.y + g * delta, max_fall_tiles * U)
+
+	if _jump_buffer > 0.0:
+		if hold_down and is_on_floor() and _standing_on_one_way():
+			_drop_through()
+			_jump_buffer = 0.0
+		elif _coyote > 0.0:
+			velocity.y = jump_velocity
+			_jumping = true
+			_coyote = 0.0
+			_jump_buffer = 0.0
+	if _jumping and not hold_jump and velocity.y < 0.0:
+		velocity.y *= jump_cut_mult
+		_jumping = false
+
+	# --- Действия ---
+	if want_attack and _attack_cd <= 0.0:
+		_attack(hold_up, hold_down)
+	if want_interact and is_on_floor():
+		var target_node := get_current_interactable()
+		if target_node:
+			target_node.interact(self)
+
+	move_and_slide()
+
+	_update_safe_position()
+	_check_hurtbox()
+	_update_visual()
+
+
+func _tick_timers(delta: float) -> void:
+	_coyote = maxf(_coyote - delta, 0.0)
+	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	_attack_cd = maxf(_attack_cd - delta, 0.0)
+	_attack_show = maxf(_attack_show - delta, 0.0)
+	_invuln = maxf(_invuln - delta, 0.0)
+	_stun = maxf(_stun - delta, 0.0)
+	if _drop_timer > 0.0:
+		_drop_timer -= delta
+		if _drop_timer <= 0.0:
+			for b in _dropping_through:
+				if is_instance_valid(b):
+					remove_collision_exception_with(b)
+			_dropping_through.clear()
+
+
+# ---------------------------------------------------------------- платформы
+
+func _standing_on_one_way() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y < -0.5 and c.get_collider() is Node and (c.get_collider() as Node).is_in_group("one_way"):
+			return true
+	return false
+
+
+func _drop_through() -> void:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var body := c.get_collider() as Node
+		if body and body.is_in_group("one_way") and not _dropping_through.has(body):
+			add_collision_exception_with(body)
+			_dropping_through.append(body)
+	_drop_timer = 0.25
+	position.y += 1.0
+
+
+# ---------------------------------------------------------------- бой
+
+func _attack(hold_up: bool, hold_down: bool) -> void:
+	_attack_cd = attack_cooldown
+	_attack_show = attack_active_time
+	var size := Vector2(1.6 * U, 1.2 * U)
+	var offset := Vector2(facing * (body_size.x * 0.5 + size.x * 0.5), -body_size.y * 0.55)
+	_attack_dir = Vector2(facing, 0)
+	if hold_up:
+		_attack_dir = Vector2.UP
+		size = Vector2(1.2 * U, 1.6 * U)
+		offset = Vector2(0, -body_size.y - size.y * 0.5)
+	elif hold_down and not is_on_floor():
+		_attack_dir = Vector2.DOWN
+		size = Vector2(1.2 * U, 1.6 * U)
+		offset = Vector2(0, size.y * 0.5)
+
+	var params := PhysicsShapeQueryParameters2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	params.shape = shape
+	params.transform = Transform2D(0.0, global_position + offset)
+	params.collision_mask = WorldConst.LAYER_ENEMIES | WorldConst.LAYER_HAZARDS
+	params.collide_with_areas = true
+	params.collide_with_bodies = true
+	var hits := get_world_2d().direct_space_state.intersect_shape(params, 16)
+
+	var pogo := false
+	var damaged: Array = []
+	for h in hits:
+		var col: Object = h["collider"]
+		if col == null:
+			continue
+		var target: Variant = col.get_meta("hit_target") if col.has_meta("hit_target") else null
+		if target and not damaged.has(target) and target.has_method("take_hit"):
+			damaged.append(target)
+			target.take_hit(attack_damage, global_position)
+			pogo = true
+		elif col.has_meta("pogo"):
+			pogo = true
+	if pogo and _attack_dir == Vector2.DOWN:
+		velocity.y = -sqrt(2.0 * gravity * pogo_height_tiles * U)
+		_jumping = false
+	elif pogo and _attack_dir.x != 0.0 and is_on_floor():
+		velocity.x = -facing * 2.0 * U   # лёгкая отдача
+
+
+func _check_hurtbox() -> void:
+	if _invuln > 0.0:
+		return
+	for a in _hurtbox.get_overlapping_areas():
+		if a.has_meta("hazard"):
+			hit_hazard()
+			return
+		if a.has_meta("damage"):
+			take_damage(int(a.get_meta("damage")), a.global_position)
+			return
+
+
+func take_damage(amount: int, from_pos: Vector2) -> void:
+	if _invuln > 0.0:
+		return
+	_invuln = invuln_time
+	_stun = hurt_stun_time
+	var dir := signf(global_position.x - from_pos.x)
+	if dir == 0.0:
+		dir = -facing
+	velocity = Vector2(dir * 8.0 * U, -9.0 * U)
+	_jumping = false
+	Game.damage(amount)
+	if Game.health <= 0:
+		died.emit()
+
+
+## Шипы и пропасти: урон и возврат на последнюю безопасную опору.
+func hit_hazard() -> void:
+	_invuln = invuln_time
+	Game.damage(1)
+	if Game.health <= 0:
+		died.emit()
+		return
+	position = last_safe_position
+	velocity = Vector2.ZERO
+	_stun = 0.35
+	hazard_respawned.emit()
+
+
+func _update_safe_position() -> void:
+	if not is_on_floor() or room == null or _invuln > 0.0:
+		return
+	var half := body_size.x * 0.5
+	var below := 2.0
+	if room.is_solid_at(position + Vector2(-half, below)) \
+			and room.is_solid_at(position + Vector2(half, below)) \
+			and not room.is_hazard_near(position, U):
+		last_safe_position = position
+
+
+func reset_state(at: Vector2) -> void:
+	position = at
+	velocity = Vector2.ZERO
+	last_safe_position = at
+	_stun = 0.0
+	_jumping = false
+	_interactables.clear()
+
+
+func is_invulnerable() -> bool:
+	return _invuln > 0.0
+
+
+# ---------------------------------------------------------------- взаимодействие
+
+func register_interactable(n: InteractableEntity) -> void:
+	if not _interactables.has(n):
+		_interactables.append(n)
+
+
+func unregister_interactable(n: InteractableEntity) -> void:
+	_interactables.erase(n)
+
+
+func get_current_interactable() -> InteractableEntity:
+	var best: InteractableEntity = null
+	var best_d := INF
+	for n in _interactables:
+		if not is_instance_valid(n) or not n.is_visible_in_tree():
+			continue
+		var d := n.global_position.distance_squared_to(global_position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+# ---------------------------------------------------------------- визуал
+
+func _update_visual() -> void:
+	if _sprite:
+		# Зеркалим через scale, а не flip_h: так опора (у ног) остаётся на месте.
+		var flipped := (facing < 0) != _sprite_faces_left
+		_sprite.scale.x = -1.0 if flipped else 1.0
+		var anim := "idle"
+		if _stun > 0.0 and _invuln > 0.0:
+			anim = "hurt"
+		elif _attack_show > 0.0:
+			anim = "attack_up" if _attack_dir == Vector2.UP else ("attack_down" if _attack_dir == Vector2.DOWN else "attack")
+		elif not is_on_floor():
+			anim = "jump" if velocity.y < 0.0 else "fall"
+		elif absf(velocity.x) > 5.0:
+			anim = "run"
+		var fallback := {"run": "walk", "attack_up": "attack", "attack_down": "attack", "hurt": "fall"}
+		if not _sprite.sprite_frames.has_animation(anim) and fallback.has(anim):
+			anim = fallback[anim]
+		if _sprite.sprite_frames.has_animation(anim) and _sprite.animation != anim:
+			_sprite.play(anim)
+		_sprite.visible = not (_invuln > 0.0 and int(_invuln * 20.0) % 2 == 0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not _sprite:
+		_draw_placeholder()
+	if _attack_show > 0.0:
+		var c := Color(0.95, 0.88, 0.62, 0.8)
+		var center := Vector2(0, -body_size.y * 0.55)
+		if _attack_dir == Vector2.UP:
+			draw_arc(Vector2(0, -body_size.y), U * 0.9, PI * 1.15, PI * 1.85, 8, c, 2.0)
+		elif _attack_dir == Vector2.DOWN:
+			draw_arc(Vector2(0, 0), U * 0.9, PI * 0.15, PI * 0.85, 8, c, 2.0)
+		elif facing > 0:
+			draw_arc(center, U * 1.1, -PI * 0.35, PI * 0.35, 8, c, 2.0)
+		else:
+			draw_arc(center, U * 1.1, PI * 0.65, PI * 1.35, 8, c, 2.0)
+
+
+## Заглушка: путник в плаще. Удалится сама, когда появится SpriteFrames.
+func _draw_placeholder() -> void:
+	if _invuln > 0.0 and int(_invuln * 20.0) % 2 == 0:
+		return
+	var w := body_size.x
+	var h := body_size.y
+	var cloak := Color(0.36, 0.30, 0.26)
+	draw_rect(Rect2(-w * 0.5, -h * 0.75, w, h * 0.75), cloak)
+	draw_circle(Vector2(0, -h * 0.82), w * 0.38, Color(0.82, 0.72, 0.60))
+	draw_rect(Rect2(-w * 0.5, -h * 0.98, w, h * 0.12), Color(0.25, 0.21, 0.18))  # капюшон
+	draw_rect(Rect2(facing * w * 0.15 - 1.0, -h * 0.84, 2, 2), Color(0.1, 0.1, 0.12))  # взгляд
+	draw_rect(Rect2(-facing * w * 0.6 - 2.0, -h * 0.7, 4, h * 0.4), Color(0.45, 0.38, 0.28))  # заплечный мешок

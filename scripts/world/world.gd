@@ -1,0 +1,285 @@
+class_name World
+extends Node2D
+## Игровой мир: держит текущую комнату, путника, камеру и временный HUD.
+## Отвечает за переходы между комнатами (по краям и через двери), смерть и
+## возрождение у точки отдыха, показ писаний.
+##
+## Комнаты — data/rooms/<id>.json (см. Room). Сцена-обёртка:
+## scenes/rooms/test_room.tscn (её грузит Flow после вступления).
+##
+## Отладка (только в debug-сборке): F1/F2/F3 — разрушить печать Порядка/
+## Памяти/Времени, F4 — полное здоровье, F5 — показать/скрыть сведения.
+
+const T := WorldConst.TILE
+
+@export var start_room := "test_hall"
+@export var start_spawn := "default"
+@export var fade_time := 0.25
+
+var room: Room
+var player: Player
+var camera: Camera2D
+var _busy := false
+
+var _ui: CanvasLayer
+var _fade: ColorRect
+var _toast: Label
+var _toast_tween: Tween
+var _pips: Control
+var _reader: PanelContainer
+var _reader_title: Label
+var _reader_text: Label
+var _debug: Label
+
+
+func _ready() -> void:
+	add_to_group("world")
+	_build_ui()
+
+	player = Player.new()
+	player.name = "Player"
+	add_child(player)
+	player.died.connect(_on_player_died)
+
+	camera = Camera2D.new()
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 7.0
+	camera.offset = Vector2(0, -T)
+	player.add_child(camera)
+	camera.make_current()
+
+	var id := start_room
+	var spawn := start_spawn
+	if Game.respawn_room != "" and FileAccess.file_exists(Room.ROOMS_DIR + Game.respawn_room + ".json"):
+		id = Game.respawn_room
+		spawn = String(Game.respawn_spawn)
+	_load_room(id, spawn)
+	_fade.color.a = 1.0
+	_fade_to(0.0)
+
+
+# ---------------------------------------------------------------- комнаты
+
+func _load_room(id: String, spawn: String) -> void:
+	if room:
+		room.queue_free()
+		remove_child(room)
+		room = null
+	var r := Room.new()
+	if not r.build(id):
+		push_error("World: не удалось загрузить комнату " + id)
+		r.free()
+		return
+	room = r
+	add_child(room)
+	move_child(room, 0)
+	player.room = room
+	player.reset_state(room.get_spawn(spawn))
+	var rect := room.get_rect_px()
+	camera.limit_left = int(rect.position.x)
+	camera.limit_top = int(rect.position.y)
+	camera.limit_right = int(rect.end.x)
+	camera.limit_bottom = int(rect.end.y)
+	camera.reset_smoothing.call_deferred()
+	Game.set_flag(StringName("visited_" + id))
+
+
+## Переход с затемнением. Используется дверями и выходами по краям.
+func change_room(id: String, spawn: String = "default") -> void:
+	if _busy or id == "":
+		return
+	_busy = true
+	Game.lock_input(&"room_transition")
+	await _fade_to(1.0)
+	_load_room(id, spawn)
+	await get_tree().physics_frame
+	await _fade_to(0.0)
+	Game.unlock_input(&"room_transition")
+	_busy = false
+
+
+func _physics_process(_delta: float) -> void:
+	if _busy or room == null:
+		return
+	var rect := room.get_rect_px()
+	var p := player.position
+	var side := ""
+	if p.x < rect.position.x:
+		side = "left"
+	elif p.x > rect.end.x:
+		side = "right"
+	elif p.y > rect.end.y + T:
+		side = "down"
+	elif p.y < rect.position.y - player.body_size.y:
+		side = "up"
+	if side == "":
+		return
+	var exit: Variant = room.exits.get(side)
+	if exit is Dictionary:
+		change_room(String(exit.get("room", "")), String(exit.get("spawn", "default")))
+	elif side == "down":
+		player.hit_hazard()   # пропасть без выхода
+	else:
+		player.position = p.clamp(rect.position, rect.end)
+
+
+func _on_player_died() -> void:
+	if _busy:
+		return
+	_busy = true
+	Game.lock_input(&"death")
+	await _fade_to(1.0, 0.8)
+	Game.set_health(Game.max_health)
+	var id := Game.respawn_room if Game.respawn_room != "" else start_room
+	var spawn := String(Game.respawn_spawn) if Game.respawn_room != "" else start_spawn
+	_load_room(id, spawn)
+	await get_tree().create_timer(0.3).timeout
+	await _fade_to(0.0, 0.6)
+	Game.unlock_input(&"death")
+	_busy = false
+
+
+# ---------------------------------------------------------------- писания и подписи
+
+func show_scripture(s: Dictionary) -> void:
+	_reader_title.text = String(s.get("title", ""))
+	_reader_text.text = String(s.get("text", ""))
+	_reader.visible = true
+	Game.lock_input(&"scripture")
+
+
+func _close_scripture() -> void:
+	_reader.visible = false
+	Game.unlock_input(&"scripture")
+
+
+func toast(text: String) -> void:
+	if text == "":
+		return
+	_toast.text = text
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast.modulate.a = 1.0
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(1.8)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _reader.visible:
+		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump") \
+				or event.is_action_pressed(&"attack") or event.is_action_pressed(&"pause"):
+			_close_scripture()
+			get_viewport().set_input_as_handled()
+		return
+	if not OS.is_debug_build() or not (event is InputEventKey) or not event.is_pressed() or event.is_echo():
+		return
+	match (event as InputEventKey).physical_keycode:
+		KEY_F1:
+			Game.break_seal(&"order")
+		KEY_F2:
+			Game.break_seal(&"memory")
+		KEY_F3:
+			Game.break_seal(&"time")
+		KEY_F4:
+			Game.set_health(Game.max_health)
+		KEY_F5:
+			_debug.visible = not _debug.visible
+
+
+func _process(_delta: float) -> void:
+	if _debug.visible and room:
+		_debug.text = "room: %s  pos: %s\nseals: %s\nabilities: %s\nhp: %d/%d  locked: %s" % [
+			room.room_id, (player.position / T).floor(), Game.broken_seals, Game.abilities,
+			Game.health, Game.max_health, Game.is_input_locked()]
+
+
+# ---------------------------------------------------------------- временный интерфейс
+# Оформление — работа интеграции/спрайтов; здесь только функциональная заглушка.
+
+func _fade_to(alpha: float, time: float = -1.0) -> Signal:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", alpha, fade_time if time < 0.0 else time)
+	return tw.finished
+
+
+func _build_ui() -> void:
+	_ui = CanvasLayer.new()
+	_ui.layer = 5
+	add_child(_ui)
+	# Катсцены (например Sacred Space) прячут интерфейс через Game.set_ui_hidden.
+	Game.ui_visibility_changed.connect(func(hidden: bool) -> void: _ui.visible = not hidden)
+
+	_pips = HealthPips.new()
+	_pips.position = Vector2(12, 10)
+	_ui.add_child(_pips)
+
+	_toast = Label.new()
+	_toast.add_theme_font_size_override("font_size", 10)
+	_toast.add_theme_color_override("font_color", Color("e8d9a8"))
+	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
+	_toast.add_theme_constant_override("outline_size", 3)
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toast.position = Vector2(-160, 24)
+	_toast.size = Vector2(320, 16)
+	_toast.modulate.a = 0.0
+	_ui.add_child(_toast)
+
+	_reader = PanelContainer.new()
+	_reader.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_reader.offset_left = 96
+	_reader.offset_right = -96
+	_reader.offset_top = 40
+	_reader.offset_bottom = -40
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#d8cba6")
+	style.border_color = Color("#5b4630")
+	style.set_border_width_all(2)
+	style.set_content_margin_all(14)
+	_reader.add_theme_stylebox_override("panel", style)
+	var v := VBoxContainer.new()
+	_reader.add_child(v)
+	_reader_title = Label.new()
+	_reader_title.add_theme_font_size_override("font_size", 12)
+	_reader_title.add_theme_color_override("font_color", Color("#3a2a1c"))
+	_reader_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_reader_title)
+	_reader_text = Label.new()
+	_reader_text.add_theme_font_size_override("font_size", 10)
+	_reader_text.add_theme_color_override("font_color", Color("#2a1f16"))
+	_reader_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reader_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(_reader_text)
+	_reader.visible = false
+	_ui.add_child(_reader)
+
+	_debug = Label.new()
+	_debug.add_theme_font_size_override("font_size", 8)
+	_debug.position = Vector2(8, 300)
+	_debug.visible = false
+	_ui.add_child(_debug)
+
+	var fade_layer := CanvasLayer.new()
+	fade_layer.layer = 50
+	add_child(fade_layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fade_layer.add_child(_fade)
+
+
+class HealthPips extends Control:
+	func _ready() -> void:
+		Game.health_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
+
+	func _draw() -> void:
+		for i in Game.max_health:
+			var c := Vector2(i * 14 + 6, 6)
+			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
+			if i < Game.health:
+				draw_colored_polygon(pts, Color("#c9a85a"))
+			else:
+				pts.append(pts[0])
+				draw_polyline(pts, Color("#6b5a3a"), 1.0)

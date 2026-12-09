@@ -1,0 +1,12 @@
+{
+  "id": "test_prophecy",
+  "status": "placeholder",
+  "note": "Тестовый текст треда механик для комнат test_*. Не канон, заменить или удалить.",
+  "category": "prophecy",
+  "title": "[ЗАГЛУШКА] test_prophecy",
+  "text": "[ЗАГЛУШКА] Текст писания для проверки окна чтения. Закрыть: E, Пробел или J.",
+  "location": "test",
+  "tags": [
+    "test"
+  ]
+}

@@ -1,0 +1,81 @@
+class_name RoomEntity
+extends Node2D
+## Базовый класс сущности комнаты. Room создаёт её из записи в "entities",
+## выставляет position (ноги в клетке x,y), room и data, затем зовёт setup().
+## Необязательное поле "if" — условие Game.check_condition: пока ложно,
+## сущность скрыта и не участвует в физике.
+
+const T := WorldConst.TILE
+const U := WorldConst.MOVE_UNIT
+
+var room: Room
+var data: Dictionary = {}
+
+
+func setup() -> void:
+	pass
+
+
+func set_active(active: bool) -> void:
+	visible = active
+	# Отложенно: условие может смениться внутри физического колбэка.
+	set_deferred("process_mode", Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED)
+
+
+func world() -> World:
+	return get_tree().get_first_node_in_group("world") as World
+
+
+func entity_id() -> String:
+	return String(data.get("id", name))
+
+
+## Уникальный ключ для флагов «уже подобрано/сработало».
+func persistent_key(prefix: String) -> StringName:
+	return StringName("%s_%s_%s" % [prefix, room.room_id if room else "", entity_id()])
+
+
+## Прямоугольная зона в пикселях с низом-центром в начале координат узла.
+func make_area(size: Vector2, layer: int, mask: int) -> Area2D:
+	var a := Area2D.new()
+	a.collision_layer = layer
+	a.collision_mask = mask
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var col := CollisionShape2D.new()
+	col.shape = shape
+	col.position = Vector2(0, -size.y * 0.5)
+	a.add_child(col)
+	add_child(a)
+	return a
+
+
+## Картинка-пропс из data["prop"] (PNG), низом-центром в точке опоры.
+func try_prop() -> Sprite2D:
+	var path := String(data.get("prop", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var s := Sprite2D.new()
+	s.texture = load(path)
+	s.centered = false
+	s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height())
+	add_child(s)
+	return s
+
+
+## Подключает лист спрайтов, если в data есть "sprite" и файл существует.
+func try_sprite(default_anim: String = "idle") -> AnimatedSprite2D:
+	var path := String(data.get("sprite", ""))
+	if path == "" or not FileAccess.file_exists(path):
+		return null
+	var sheet := SpriteFramesLoader.load_sheet(path)
+	if sheet.is_empty():
+		return null
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = sheet["frames"]
+	s.centered = false
+	s.offset = sheet["offset"]
+	add_child(s)
+	if s.sprite_frames.has_animation(default_anim):
+		s.play(default_anim)
+	return s

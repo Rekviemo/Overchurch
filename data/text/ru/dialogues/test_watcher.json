@@ -1,0 +1,16 @@
+{
+  "id": "test_watcher",
+  "status": "placeholder",
+  "note": "Тестовый текст треда механик для комнат test_*. Не канон, заменить или удалить.",
+  "lines": [
+    {
+      "speaker": "test_watcher",
+      "text": "[ЗАГЛУШКА] Реплика наверху башни."
+    },
+    {
+      "speaker": "test_watcher",
+      "text": "[ЗАГЛУШКА] Видна, только если найден тестовый артефакт.",
+      "if_flag": "test_artifact_found"
+    }
+  ]
+}
