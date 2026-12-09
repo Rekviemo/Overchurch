@@ -1,11 +1,12 @@
 {
-  "frame_w": 24,
-  "frame_h": 32,
+  "frame_w": 40,
+  "frame_h": 56,
   "pivot": [
-    12,
-    31
+    19,
+    54
   ],
   "facing": "right",
+  "note": "pivot = point between the feet on the ground",
   "animations": {
     "idle": {
       "row": 0,
@@ -27,6 +28,12 @@
     },
     "fall": {
       "row": 3,
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "land": {
+      "row": 4,
       "frames": 1,
       "fps": 1,
       "loop": false
