@@ -113,14 +113,6 @@
    "inspect": "garden_tree"
   },
   {
-   "type": "scripture",
-   "id": "scr_apocrypha_gods_time",
-   "x": 48,
-   "y": 18,
-   "scripture": "scr_apocrypha_gods_time",
-   "prop": "res://assets/sprites/props/temple_hall/books.png"
-  },
-  {
    "type": "inspect",
    "id": "tree3",
    "x": 56,
