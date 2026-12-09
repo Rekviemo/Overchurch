@@ -16,7 +16,9 @@ func _ready() -> void:
 	var n := 0
 	for id in ids:
 		var data := Room.load_data(id)
-		var spawns: Array[String] = ["default"]
+		var spawns: Array[String] = []
+		if "P" in "".join(PackedStringArray(data.get("map", []))):
+			spawns.append("default")
 		for e in data.get("entities", []):
 			if str(e.get("type", "")) == "spawn":
 				spawns.append(str(e.get("id")))
@@ -31,7 +33,13 @@ func _ready() -> void:
 	Game.break_seal(&"memory")
 	Game.break_seal(&"time")
 	for id in ids:
-		world._load_room(id, "default")
+		var d := Room.load_data(id)
+		var sp := "default"
+		for e in d.get("entities", []):
+			if str(e.get("type", "")) == "spawn":
+				sp = str(e.get("id"))
+				break
+		world._load_room(id, sp)
 		for i in 5:
 			await get_tree().physics_frame
 		n += 1
