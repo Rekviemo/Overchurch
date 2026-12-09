@@ -23,6 +23,6 @@
     {"speaker": "", "text": "", "choices": [{"text": "Я пока сам не знаю, что собираюсь.", "goto": "honest", "set_flag": "honest_with_tessa"}, {"text": "Нет.", "goto": "calm", "set_flag": "reassured_tessa"}]},
     {"speaker": "tessa", "text": "Хоть честно. Это уже больше, чем говорят обычно.", "label": "honest", "goto": "end"},
     {"speaker": "tessa", "text": "Хорошо. Я тебе почти верю.", "label": "calm"},
-    {"speaker": "tessa", "text": "Пошли назад. Масло само себя не разольёт.", "label": "end", "set_flag": "cisterns_talk_done"}
+    {"speaker": "tessa", "text": "Пошли назад. Фонари сами себя не зажгут.", "label": "end", "set_flag": "cisterns_talk_done"}
   ]
 }

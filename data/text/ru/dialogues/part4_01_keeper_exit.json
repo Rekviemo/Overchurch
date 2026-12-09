@@ -31,7 +31,7 @@
     {"speaker": "", "text": "", "events": [{"type": "scene", "id": "final_trial_start"}], "end": true},
     {"speaker": "keeper", "text": "...", "label": "keeper"},
     {"speaker": "keeper", "text": "Спасибо. Я не буду говорить, что это легко. Ты сам узнаешь."},
-    {"speaker": "keeper", "text": "Хлеб в шкафу слева. Свечи не гасни, они теперь всё равно прогорают.", "set_flag": "ending_keeper_chosen", "end": true},
+    {"speaker": "keeper", "text": "Хлеб в шкафу слева. Свечи можешь не гасить. Они теперь всё равно прогорят сами.", "set_flag": "ending_keeper_chosen", "end": true},
     {"speaker": "keeper", "text": "Ну что ж.", "label": "liberation"},
     {"speaker": "keeper", "text": "Тогда я наконец могу встать.", "set_flag": "ending_liberation_chosen", "end": true},
     {"speaker": "keeper", "text": "Перо на столе. Чернила, правда, выцветают. Теперь всё выцветает.", "label": "lastpage", "set_flag": "ending_last_page_chosen"}

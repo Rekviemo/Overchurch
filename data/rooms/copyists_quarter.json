@@ -88,6 +88,16 @@
    "x": 26,
    "y": 18,
    "dialogue": "part2_02_noema",
+   "if": "!seal:time",
+   "color": "#4b4a3a"
+  },
+  {
+   "type": "npc",
+   "id": "noema_after",
+   "x": 26,
+   "y": 18,
+   "dialogue": "part3_07_noema_after",
+   "if": "seal:time",
    "color": "#4b4a3a"
   },
   {
