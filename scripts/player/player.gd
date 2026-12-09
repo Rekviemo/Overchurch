@@ -288,6 +288,14 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 		size = Vector2(1.2 * U, 1.6 * U)
 		offset = Vector2(0, size.y * 0.5)
 
+	# С листом спрайтов держим состояние удара, пока идёт анимация.
+	if _sprite:
+		var an := "attack_up" if _attack_dir == Vector2.UP else ("attack_down" if _attack_dir == Vector2.DOWN else "attack")
+		var fr := _sprite.sprite_frames
+		if fr.has_animation(an) and fr.get_animation_speed(an) > 0.0:
+			_attack_show = maxf(attack_active_time, fr.get_frame_count(an) / fr.get_animation_speed(an))
+			_sprite.stop()   # перезапуск, даже если та же анимация
+
 	var params := PhysicsShapeQueryParameters2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = size
@@ -430,8 +438,9 @@ func _update_visual() -> void:
 		var fallback := {"run": "walk", "attack_up": "attack", "attack_down": "attack", "hurt": "fall"}
 		if not _sprite.sprite_frames.has_animation(anim) and fallback.has(anim):
 			anim = fallback[anim]
-		if _sprite.sprite_frames.has_animation(anim) and _sprite.animation != anim:
-			_sprite.play(anim)
+		if _sprite.sprite_frames.has_animation(anim) and (_sprite.animation != anim or not _sprite.is_playing()):
+			if not (_sprite.animation == anim and not _sprite.sprite_frames.get_animation_loop(anim) and _sprite.frame_progress >= 1.0 and _sprite.frame == _sprite.sprite_frames.get_frame_count(anim) - 1):
+				_sprite.play(anim)
 		_sprite.visible = not (_invuln > 0.0 and int(_invuln * 20.0) % 2 == 0)
 	queue_redraw()
 
@@ -439,7 +448,7 @@ func _update_visual() -> void:
 func _draw() -> void:
 	if not _sprite:
 		_draw_placeholder()
-	if _attack_show > 0.0:
+	if _attack_show > 0.0 and not _sprite:
 		var c := Color(0.95, 0.88, 0.62, 0.8)
 		var center := Vector2(0, -body_size.y * 0.55)
 		if _attack_dir == Vector2.UP:

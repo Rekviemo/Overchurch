@@ -42,7 +42,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.died.connect(_on_player_died)
-	player.damaged.connect(func() -> void: _shake = 0.18)
+	player.damaged.connect(func() -> void: shake(0.18))
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -155,6 +155,11 @@ func show_scripture(s: Dictionary) -> void:
 func _close_scripture() -> void:
 	_reader.visible = false
 	Game.unlock_input(&"scripture")
+
+
+## Тряска камеры на seconds секунд (урон, удары босса, обрушения).
+func shake(seconds: float) -> void:
+	_shake = maxf(_shake, seconds)
 
 
 func toast(text: String) -> void:
@@ -300,11 +305,22 @@ func _build_ui() -> void:
 
 
 class HealthPips extends Control:
+	## Свечи здоровья (ui/health_full.png и health_empty.png); без них — ромбы.
+	var _full: Texture2D
+	var _empty: Texture2D
+
 	func _ready() -> void:
+		if ResourceLoader.exists("res://assets/sprites/ui/health_full.png"):
+			_full = load("res://assets/sprites/ui/health_full.png")
+		if ResourceLoader.exists("res://assets/sprites/ui/health_empty.png"):
+			_empty = load("res://assets/sprites/ui/health_empty.png")
 		Game.health_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
 
 	func _draw() -> void:
 		for i in Game.max_health:
+			if _full and _empty:
+				draw_texture(_full if i < Game.health else _empty, Vector2(i * 14, 0))
+				continue
 			var c := Vector2(i * 14 + 6, 6)
 			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
 			if i < Game.health:

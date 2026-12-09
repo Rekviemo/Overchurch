@@ -50,5 +50,6 @@
   "toast_test_artifact": "[ЗАГЛУШКА] Найден тестовый артефакт",
   "toast_path_closed": "Путь пока закрыт.",
   "toast_locked_other_side": "Заперто с другой стороны.",
-  "toast_test_health": "[ЗАГЛУШКА] Запас сил увеличен"
+  "toast_test_health": "[ЗАГЛУШКА] Запас сил увеличен",
+  "toast_health_up": "Запас сил увеличен"
 }

@@ -36,6 +36,7 @@ const ENTITY_SCRIPTS := {
 	"use": preload("res://scripts/world/entities/use.gd"),
 	"shortcut": preload("res://scripts/world/entities/shortcut.gd"),
 	"lift": preload("res://scripts/world/entities/lift.gd"),
+	"bell_warden": preload("res://scripts/world/entities/bell_warden.gd"),
 }
 
 const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")
@@ -55,6 +56,8 @@ var _tiles_size := 16
 var _tiles_cols := 8
 var _tiles_idx: Dictionary = {}
 var _has_parallax := false
+var _spikes_tex: Texture2D
+const SPIKES_PATH := "res://assets/sprites/props/common/spikes.png"
 
 
 static func load_data(id: String) -> Dictionary:
@@ -84,6 +87,8 @@ func build(id: String) -> bool:
 	if data.has("background"):
 		_bg_color = Color(String(data["background"]))
 	_load_tileset(String(data.get("tileset", "")))
+	if ResourceLoader.exists(SPIKES_PATH):
+		_spikes_tex = load(SPIKES_PATH)
 	_build_parallax(data.get("parallax", []))
 	_build_terrain()
 	_build_breakables()
@@ -377,6 +382,9 @@ func _draw_tiled() -> void:
 				"=":
 					_draw_tile(_tile("ledge_wood"), p)
 				"^":
+					if _spikes_tex:
+						draw_texture_rect(_spikes_tex, Rect2(p, Vector2(T, T)), false)
+						continue
 					var n := 2
 					var w := float(T) / n
 					for i in n:
