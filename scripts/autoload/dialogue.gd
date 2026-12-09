@@ -58,7 +58,7 @@ func start(id: String) -> void:
 	_active_id = id
 	_lines = data.get("lines", [])
 	_index = -1
-	Game.input_locked = true
+	Game.lock_input(&"dialogue")
 	dialogue_started.emit(id)
 	advance()
 
@@ -97,10 +97,12 @@ func _jump_to(label: String) -> void:
 
 
 func _condition_ok(line: Dictionary) -> bool:
-	if line.has("if_flag"):
-		return bool(Game.get_flag(StringName(line["if_flag"])))
-	if line.has("if_not_flag"):
-		return not bool(Game.get_flag(StringName(line["if_not_flag"])))
+	if line.has("if_flag") and not Game.has_flag(StringName(line["if_flag"])):
+		return false
+	if line.has("if_not_flag") and Game.has_flag(StringName(line["if_not_flag"])):
+		return false
+	if line.has("if") and not Game.check_condition(str(line["if"])):
+		return false
 	return true
 
 
@@ -114,7 +116,7 @@ func _finish() -> void:
 	_active_id = ""
 	_lines = []
 	_index = -1
-	Game.input_locked = false
+	Game.unlock_input(&"dialogue")
 	dialogue_finished.emit(id)
 
 

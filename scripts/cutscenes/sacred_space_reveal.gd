@@ -26,7 +26,7 @@ var _done := false
 
 
 func _ready() -> void:
-	Game.input_locked = true
+	Game.lock_input(&"cutscene")
 	cam.position = Vector2(0, -180)
 	var t := create_tween()
 	t.tween_interval(1.0)
@@ -57,7 +57,7 @@ func _finish() -> void:
 	if _done or not is_inside_tree():
 		return
 	_done = true
-	Game.input_locked = false
+	Game.unlock_input(&"cutscene")
 	Game.set_flag(&"saw_sacred_space")
 	Flow.next()
 

@@ -18,6 +18,7 @@ var _step: int = -1
 
 
 func start_intro() -> void:
+	Game.new_game()
 	_step = -1
 	next()
 

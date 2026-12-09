@@ -18,7 +18,7 @@
 |---|---|---|
 | Движок | Godot 4.7, GDScript | рабочее (ждёт подтверждения автора) |
 | Рендер | GL Compatibility (работает на слабых ПК) | рабочее |
-| Внутреннее разрешение | 640×360, окно 1280×720, масштаб целым числом | рабочее, зависит от стиля графики |
+| Внутреннее разрешение | 640×360, окно 1280×720, масштаб целым числом | ждёт выбора стиля: вариант A = 320×180, B = 640×360 |
 | Фильтрация текстур | Nearest (пиксель-арт) | рабочее, зависит от стиля графики |
 | Язык текстов | русский (`data/text/ru/`), структура готова к другим языкам | рабочее |
 
@@ -31,7 +31,7 @@ project.godot
 docs/                     GDD и проектные документы
 assets/
   sprites/                PNG-спрайты (тред спрайтов)
-    player/ npc/ enemies/ tiles/ backgrounds/ props/ ui/ fx/
+    hero/ npc/ enemies/ tiles/ backgrounds/ props/ ui/ fx/
   audio/
     music/                музыка (Sacred Space.mp3 — не изменять)
     sfx/ ambience/
@@ -42,7 +42,7 @@ data/
     speakers.json         имена говорящих
     dialogues/<id>.json   диалоги
     scriptures/<id>.json  писания архива
-  sprites/<name>.json     манифесты анимаций (тред спрайтов)
+  rooms/<id>.json         раскладки комнат (тред механик)
 scenes/                   .tscn
   main/ cutscenes/ ui/    интеграция
   player/ enemies/        механики
@@ -60,8 +60,8 @@ scripts/                  .gd, зеркалят scenes/
 | Тред | Папки | Не трогает без согласования |
 |---|---|---|
 | Сюжет, тексты, диалоги | `data/text/`, `docs/` (лор, карточки областей) | код |
-| Спрайты | `assets/sprites/`, `data/sprites/` | код, сцены |
-| Механики | `scenes/player/`, `scenes/enemies/`, `scenes/rooms/test_*`, `scripts/player/`, `scripts/world/` | автозагрузки (только добавлять действия ввода) |
+| Спрайты | `assets/sprites/`, `docs/art/`, `tools/art/` | код, сцены |
+| Механики | `data/rooms/`, `scenes/player/`, `scenes/enemies/`, `scenes/rooms/test_*`, `scripts/player/`, `scripts/world/` | автозагрузки: можно добавлять действия ввода и функции в `Game`, остальное согласовать с интеграцией |
 | Интеграция | `project.godot`, `scenes/main/`, `scenes/cutscenes/`, `scenes/ui/`, `scripts/autoload/`, сюжетные комнаты | — |
 
 Ветки: каждый тред работает в своей ветке и открывает PR в `main`. Интеграция собирает PR вместе.
@@ -78,13 +78,13 @@ scripts/                  .gd, зеркалят scenes/
 
 | Имя | Что делает |
 |---|---|
-| `Game` | флаги сюжета (`set_flag`, `get_flag`), печати (`break_seal(&"order"/&"memory"/&"time")`), `input_locked`, `change_scene`, регистрация ввода |
+| `Game` | флаги (`set_flag`, `has_flag`, `check_condition("flag !flag ability:x seal:order")`), печати (`break_seal(&"order"/&"memory"/&"time")` → флаги `seal_order/…`), способности (`grant_ability`, `has_ability`), здоровье (`health`, `max_health`, `damage`, `heal`, сигнал `health_changed`), `respawn_room/respawn_spawn`, `save_game/load_game/new_game`, блокировка ввода (`lock_input(reason)`, `unlock_input(reason)`, `is_input_locked()`), `change_scene` |
 | `Audio` | `play_music(path, fade_in, from)`, `stop_music(fade)`, `play_sfx(path)` |
 | `Dialogue` | `start(id)`, `ui(key)`, `scripture(id)`, сигналы `dialogue_started/line_shown/dialogue_finished` |
 | `Flow` | порядок сцен вступления (GDD §12); сцена этапа в конце вызывает `Flow.next()` |
 | `DialogueBox` | временное окно диалога |
 
-Игрок обязан не двигаться, пока `Game.input_locked == true` (диалоги, катсцены).
+Игрок обязан не двигаться, пока `Game.is_input_locked()` (диалоги, катсцены).
 
 ### Ввод
 
@@ -124,7 +124,7 @@ scripts/                  .gd, зеркалят scenes/
 ```
 
 - `speaker` — ключ из `speakers.json`.
-- Необязательные поля реплики: `label`, `set_flag`, `if_flag`, `if_not_flag`, `choices`.
+- Необязательные поля реплики: `label`, `set_flag`, `if_flag`, `if_not_flag`, `if` (условие `Game.check_condition`), `choices`.
 - `status`: `placeholder` / `draft` / `approved` (утверждено автором).
 - Заглушки помечать `[ЗАГЛУШКА]` в тексте.
 
@@ -134,23 +134,9 @@ scripts/                  .gd, зеркалят scenes/
 
 ## Формат спрайтов (для треда спрайтов)
 
-- PNG с прозрачностью, без сглаживания краёв для пиксель-арта.
-- Анимация — горизонтальная полоска кадров одинакового размера: `assets/sprites/player/player_run.png`.
-- Для каждого персонажа манифест `data/sprites/<name>.json` (пример: `data/sprites/_example.json`):
+Правила ведёт тред спрайтов в [assets/sprites/README.md](assets/sprites/README.md). Коротко: лист `name.png` + `name.json` рядом (`frame_w`, `frame_h`, `pivot` у ног, `facing`, анимации по строкам `row` с `frames`, `fps`, `loop`), персонажи смотрят вправо, тайлы 16×16.
 
-```json
-{
-  "folder": "res://assets/sprites/player",
-  "frame_width": 32, "frame_height": 32,
-  "animations": {
-    "idle": { "file": "player_idle.png", "frames": 4, "fps": 6, "loop": true }
-  }
-}
-```
-
-В коде: `SpriteFramesLoader.load_manifest("res://data/sprites/player.json")` → `SpriteFrames` для `AnimatedSprite2D`.
-- Тайлы: `assets/sprites/tiles/<область>/`, сетка 16×16 (рабочее значение).
-- Фоны для параллакса: `assets/sprites/backgrounds/<область>/<слой>.png`.
+В коде: `SpriteFramesLoader.load_sheet("res://assets/sprites/hero/hero_a.json")` → `frames` для `AnimatedSprite2D` и `offset` для точки опоры.
 
 ## Музыка
 
