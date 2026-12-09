@@ -170,8 +170,8 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			return
 		S.WAIT:
-			var p := _player()
-			if p and p.global_position.x >= float(data.get("start_x", 10)) * T and not Game.is_input_locked():
+			var pl := _player()
+			if pl and pl.global_position.x >= float(data.get("start_x", 10)) * T and not Game.is_input_locked():
 				if Game.has_flag(&"met_bell_warden"):
 					_start_fight()
 				else:
