@@ -91,6 +91,14 @@ func play_sfx(path: String, volume_db: float = 0.0) -> void:
 	p.play()
 
 
+func _exit_tree() -> void:
+	# Освобождаем поток, чтобы при выходе не оставалось удерживаемых ресурсов.
+	_kill_tween()
+	if _music:
+		_music.stop()
+		_music.stream = null
+
+
 func _kill_tween() -> void:
 	if _tween and _tween.is_valid():
 		_tween.kill()
