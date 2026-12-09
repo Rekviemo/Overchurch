@@ -296,7 +296,7 @@ func _boss_fight(room: String, boss_id: String, prefer: Array, seal: String, tag
 	w._load_room(room, _first_spawn(room))
 	await _frames(10)
 	var again := _find(w, boss_id)
-	var gone := again == null or not again.visible
+	var gone: bool = again == null or not again.visible
 	if again and "stage" in again:
 		gone = gone or again.stage == BossBase.Stage.GONE
 	elif again and "state" in again:
@@ -378,7 +378,7 @@ func _ending_tests() -> void:
 				credits = true
 				break
 		_check(credits, "концовка %s: дошли до титров за %.0f с" % [ending, t])
-		var flag := {"keeper": "ending_keeper_chosen", "liberation": "ending_liberation_chosen",
+		var flag: String = {"keeper": "ending_keeper_chosen", "liberation": "ending_liberation_chosen",
 			"lastpage": "ending_last_page_chosen", "exit": "final_trial_done"}[ending]
 		_check(Game.has_flag(StringName(flag)), "концовка %s: флаг %s" % [ending, flag])
 		if Dialogue.is_active():
