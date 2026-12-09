@@ -37,6 +37,24 @@
 | `ui/health_full.png`, `health_empty.png` | Здоровье: горящая / погасшая свеча 12×16 |
 | `ui/interact_prompt.png` | Стрелка-подсказка над объектом 9×7 |
 
+| `tiles/lantern_village/` | Посёлок: walkway_0..2 (деревянный настил, one-way), floor_top/fill_0..1 |
+| `props/lantern_village/` | house (жилище в арке, 96×112), workbench (мастерская Тессы), crate, barrel; листы lantern_small (8×14), lantern_big (12×20), chimes (колокольчики 32×18), у листов pivot сверху: вешать за крюк |
+| `backgrounds/lantern_village/` | `far.png` (ярусы жилищ с огнями), `mid.png` (огромные арки-опоры) |
+
+| `backgrounds/church_court/` | Подворье: `far.png` (своды, органные трубы), `mid.png` (фасад с воротами, ниши со статуями, роза) |
+| `props/church_court/` | court_gates (120×100, вставляются в арку фасада на x=260, y=190), book_of_arrivals, names_wall (стена имён), brazier, choir_bench |
+| `backgrounds/church_court/` и тайлы | Пол бери из `tiles/temple_hall` |
+| `backgrounds/cistern_halls/` | Цистерны: `far.png` (лес колонн и отражения, линия воды на y=259), `mid.png` (ближние колонны в воде) |
+| `props/cistern_halls/` | boat (72×22), mooring_post, steps_into_water; листы water_surface (64×12, тайлить по горизонтали на линии воды), floating_candle (10×30, со своим отражением, pivot на линии воды) |
+
+| `npc/<id>/<id>.png` | Жители части I, кадр 32×48, pivot (13,46): abbot (Настоятель Сабин), vedran, gash, court_guard (idle/talk), villager_woman, villager_child, villager_old. idle 4 + talk 2; у vedran, gash, villager_child ещё walk 8 |
+| `ui/portrait_<speaker>.png` | Портреты 64×64 для всех говорящих из `speakers.json`: traveler, keeper, tessa, abbot, vedran, gash, court_guard, villager_woman, villager_child, villager_old |
+
+| `enemies/bell_warden/bell_warden.png` | Босс «Хранитель колокольни», кадр 128×112, pivot (56,110): idle 4, strike 6 (удар об пол в кадре 4 с волной), hurt 2, death 6 (цепи провисают, рассыпается). Цепи уходят за верх кадра: дотянуть линиями в движке |
+| `ui/portrait_bell_warden.png` | Портрет Хранителя |
+| `backgrounds/bell_tower/` | Шахта колокольни **640×1080** (три экрана в высоту, для вертикального подъёма): `far.png` кладка с окнами-бойницами и лучами, `mid.png` балки, канаты, шестерни |
+| `props/bell_tower/` | great_bell (Колокол 140×130, без языка, с трещиной и тремя кольцами); листы gear_small (36×36), gear_big (68×68), анимация spin |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -47,6 +65,11 @@ python3 temple.py <out>/sprites    # зал Храма
 python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
 python3 npc.py <out>/sprites       # служитель и Тесса
+python3 lantern_village.py <out>/sprites  # посёлок фонарщиков
+python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
+python3 npc2.py <out>/sprites            # жители части I
+python3 npc2.py <out>/sprites portraits  # все портреты
+python3 bell.py <out>/sprites            # колокольня и Хранитель
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.

@@ -1,0 +1,27 @@
+{
+  "tile_size": 16,
+  "columns": 8,
+  "tiles": {
+    "walkway_0": 0,
+    "walkway_1": 1,
+    "walkway_2": 2,
+    "floor_top_0": 3,
+    "floor_top_1": 4,
+    "floor_fill_0": 5,
+    "floor_fill_1": 6
+  },
+  "collision": {
+    "walkway_0": true,
+    "walkway_1": true,
+    "walkway_2": true,
+    "floor_top_0": true,
+    "floor_top_1": true,
+    "floor_fill_0": true,
+    "floor_fill_1": true
+  },
+  "one_way": [
+    "walkway_0",
+    "walkway_1",
+    "walkway_2"
+  ]
+}

@@ -38,6 +38,7 @@ var _run: int = 0  # номер запуска: защищает от устар
 
 func _ready() -> void:
 	reload()
+	Game.flag_changed.connect(_on_flag_changed)
 
 
 func reload() -> void:
@@ -86,6 +87,32 @@ func scripture(id: String) -> Dictionary:
 			if after.has(str(seal)):
 				data["text"] = after[str(seal)]
 	return data
+
+
+## id всех писаний категории (по файлам data/text/<язык>/scriptures/).
+func scriptures_in_category(category: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := "%s/%s/scriptures" % [TEXT_ROOT, locale]
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".json"):
+			continue
+		var d := _read_json(dir.path_join(f))
+		if str(d.get("category", "")) == category and not str(d.get("id", "")).begins_with("test_"):
+			out.append(str(d.get("id", f.get_basename())))
+	return out
+
+
+## Флаг found_all_blank_pages, когда прочитаны все «пустые писания» (нужен секретной концовке).
+func _on_flag_changed(flag: StringName, _value: Variant) -> void:
+	if not str(flag).begins_with("read_") or Game.has_flag(&"found_all_blank_pages"):
+		return
+	var blanks := scriptures_in_category("blank")
+	if blanks.is_empty():
+		return
+	for id in blanks:
+		if not Game.has_flag(StringName("read_" + id)):
+			return
+	Game.set_flag(&"found_all_blank_pages")
 
 
 func has_inspect(id: String) -> bool:
