@@ -30,6 +30,8 @@ var _reader: PanelContainer
 var _reader_title: Label
 var _reader_text: Label
 var _debug: Label
+var _map: MapView
+var _shake := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.died.connect(_on_player_died)
+	player.damaged.connect(func() -> void: _shake = 0.18)
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -166,6 +169,21 @@ func toast(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _map.visible:
+		if event.is_action_pressed(&"map") or event.is_action_pressed(&"pause") \
+				or event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+			_map.visible = false
+			Game.unlock_input(&"map")
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"map") and not Game.is_input_locked() and room:
+		_map.current_room = room.room_id
+		_map.player_pos = player.position
+		_map.visible = true
+		_map.queue_redraw()
+		Game.lock_input(&"map")
+		get_viewport().set_input_as_handled()
+		return
 	if _reader.visible:
 		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump") \
 				or event.is_action_pressed(&"attack") or event.is_action_pressed(&"pause"):
@@ -187,7 +205,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_debug.visible = not _debug.visible
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _shake > 0.0:
+		_shake = maxf(_shake - delta, 0.0)
+		var k := _shake * 24.0
+		camera.offset = Vector2(0, -T) + Vector2(randf_range(-k, k), randf_range(-k, k))
+	elif camera:
+		camera.offset = Vector2(0, -T)
 	if _debug.visible and room:
 		_debug.text = "room: %s  pos: %s\nseals: %s\nabilities: %s\nhp: %d/%d  locked: %s" % [
 			room.room_id, (player.position / T).floor(), Game.broken_seals, Game.abilities,
@@ -253,6 +277,10 @@ func _build_ui() -> void:
 	v.add_child(_reader_text)
 	_reader.visible = false
 	_ui.add_child(_reader)
+
+	_map = MapView.new()
+	_map.visible = false
+	_ui.add_child(_map)
 
 	_debug = Label.new()
 	_debug.add_theme_font_size_override("font_size", 8)
