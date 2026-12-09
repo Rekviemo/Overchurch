@@ -1,0 +1,17 @@
+{
+  "id": "part1_07_tessa_before_climb",
+  "status": "draft",
+  "note": "В посёлке, когда герой знает путь в колокольню (knows_tower_path). Выбор влияет на последствия и концовку.",
+  "lines": [
+    {"speaker": "tessa", "text": "Ты был в нижних. От тебя пахнет ржавой водой."},
+    {"speaker": "tessa", "text": "Ты говорил с Ведраном."},
+    {"speaker": "tessa", "text": "...И ты пойдёшь к колокольне."},
+    {"speaker": "", "text": "", "choices": [{"text": "Я найду для посёлка новую воду. Обещаю.", "goto": "promise", "set_flag": "promised_tessa_water"}, {"text": "Мне нужно выбраться. Любой ценой.", "goto": "anycost", "set_flag": "chose_any_cost"}, {"text": "Ещё не решил.", "goto": "undecided"}]},
+    {"speaker": "tessa", "text": "Обещания сверху здесь дёшево стоят. Прадед тоже обещал.", "label": "promise"},
+    {"speaker": "tessa", "text": "...Ладно. Я запомню.", "goto": "lantern"},
+    {"speaker": "tessa", "text": "Любой ценой — это значит нашей.", "label": "anycost"},
+    {"speaker": "tessa", "text": "Иди. Держать не буду. Храм и так держит всех за нас двоих.", "goto": "lantern"},
+    {"speaker": "tessa", "text": "Тогда решай быстрее. Колокол бьёт каждый час, а решимость кончается быстрее масла.", "label": "undecided"},
+    {"speaker": "tessa", "text": "Возьми. Наверху темно, а наши фонари не гаснут. Хоть что-то в этом доме работает на тебя.", "label": "lantern", "events": [{"type": "give_item", "id": "tessa_lantern"}], "set_flag": "got_tessa_lantern"}
+  ]
+}
