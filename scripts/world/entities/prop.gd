@@ -28,5 +28,5 @@ func _draw() -> void:
 	var length := float(data["chain"])
 	var y := 0.0
 	while y < length:
-		draw_rect(Rect2(top + Vector2(-1, -y - 3), Vector2(2, 3)), Color("2b2a30"))
+		draw_rect(Rect2(top + Vector2(-1, -y - 3), Vector2(2, 3)), Color("8a7a5a"))
 		y += step
