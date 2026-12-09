@@ -4,6 +4,16 @@ import json, os, sys
 root = sys.argv[1]
 H, GROUND, F = 23, 19, 18
 S = "res://assets/sprites/"
+
+def depth(name):
+    """near (за героем) и fg (перед героем), если тред спрайтов их нарисовал."""
+    out = []
+    if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/near.png"):
+        out.append({"texture": S + f"backgrounds/{name}/near.png", "scroll": [0.85, 0.0]})
+    if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/fg.png"):
+        out.append({"texture": S + f"backgrounds/{name}/fg.png", "scroll": [1.25, 0.0], "z": 10})
+    return out
+
 T = S + "props/temple_hall/"
 DOOR = S + "props/church/door_closed.png"
 
@@ -25,7 +35,7 @@ def area(name, tiles="temple_hall"):
         tiles = "temple_hall"
     return {"background": "#16151c", "tileset": S + f"tiles/{tiles}/tileset.json",
             "parallax": [{"texture": S + f"backgrounds/{bg}/far.png", "scroll": [0.0, 0.0]},
-                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}]}
+                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}] + depth(bg)}
 
 
 def who(sid, color):

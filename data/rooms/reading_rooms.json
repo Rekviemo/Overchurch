@@ -23,6 +23,21 @@
     0.3,
     0.0
    ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
   }
  ],
  "map": [

@@ -304,7 +304,8 @@ func _build_parallax(layers: Array) -> void:
 		px.scroll_scale = Vector2(float(sc[0]), float(sc[1]))
 		px.repeat_size = Vector2(tex.get_width(), 0)
 		px.repeat_times = 3
-		px.z_index = z
+		# "z" в слое: например 10 для переднего плана (fg) поверх героя и врагов.
+		px.z_index = int(l.get("z", z))
 		z += 1
 		var spr := Sprite2D.new()
 		spr.texture = tex

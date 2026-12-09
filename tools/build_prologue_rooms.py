@@ -1,5 +1,5 @@
 # Генерирует сюжетные комнаты пролога (тред интеграции): python3 tools/build_prologue_rooms.py .
-import json, sys
+import json, os, sys
 root = sys.argv[1]
 H = 23
 GROUND = 19  # первая строка земли; ноги на строке 18
@@ -20,6 +20,16 @@ def put(rows, x, y, ch):
     r = list(rows[y]); r[x] = ch; rows[y] = "".join(r)
 
 S = "res://assets/sprites/"
+
+def depth(name):
+    """near (за героем) и fg (перед героем), если тред спрайтов их нарисовал."""
+    out = []
+    if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/near.png"):
+        out.append({"texture": S + f"backgrounds/{name}/near.png", "scroll": [0.85, 0.0]})
+    if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/fg.png"):
+        out.append({"texture": S + f"backgrounds/{name}/fg.png", "scroll": [1.25, 0.0], "z": 10})
+    return out
+
 F = 18  # строка ног
 
 def save(room):
@@ -39,7 +49,7 @@ save({
  "parallax": [
   {"texture": S + "backgrounds/wasteland/sky.png", "scroll": [0.0, 0.0]},
   {"texture": S + "backgrounds/wasteland/far.png", "scroll": [0.1, 0.0]},
-  {"texture": S + "backgrounds/wasteland/mid.png", "scroll": [0.3, 0.0]}],
+  {"texture": S + "backgrounds/wasteland/mid.png", "scroll": [0.3, 0.0]}] + depth("wasteland"),
  "map": m,
  "entities": [
   {"type": "trigger", "id": "start_thoughts", "x": 4, "y": F, "w": 4, "h": 4, "dialogue": "prologue_01_wasteland"},
@@ -64,7 +74,7 @@ def church(room_id, bg, note, entities):
     m = flat(40)
     save({"id": room_id, "location": "little_church", "status": "draft", "note": note, "background": "#1a1410",
           "tileset": S + "tiles/church/tileset.json", "tile_prefix": "wood",
-          "parallax": [{"texture": S + "backgrounds/church/" + bg, "scroll": [0.0, 0.0]}],
+          "parallax": [{"texture": S + "backgrounds/church/" + bg, "scroll": [0.0, 0.0]}] + depth("church"),
           "map": m, "entities": entities})
 
 P = S + "props/church/"
@@ -114,7 +124,7 @@ save({
  "parallax": [
   {"texture": S + "backgrounds/temple_hall/far.png", "scroll": [0.0, 0.0]},
   {"texture": S + "backgrounds/temple_hall/mid.png", "scroll": [0.3, 0.0]},
-  {"texture": S + "backgrounds/temple_hall/light_shafts.png", "scroll": [0.3, 0.0]}],
+  {"texture": S + "backgrounds/temple_hall/light_shafts.png", "scroll": [0.3, 0.0]}] + depth("temple_hall"),
  "map": m,
  "entities": [
   {"type": "spawn", "id": "default", "x": 7, "y": F},
