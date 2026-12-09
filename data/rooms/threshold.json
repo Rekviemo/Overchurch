@@ -181,6 +181,22 @@
   },
   {
    "type": "scripture",
+   "id": "scr_prophecy",
+   "x": 16,
+   "y": 18,
+   "scripture": "scr_prophecy_4113",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_paradox",
+   "x": 59,
+   "y": 18,
+   "scripture": "scr_paradox_end",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "scripture",
    "id": "scr_apocrypha",
    "x": 70,
    "y": 18,
