@@ -79,6 +79,19 @@
    "y": 18
   },
   {
+   "type": "final_trial",
+   "id": "trial",
+   "x": 35,
+   "y": 18,
+   "arena": [
+    6,
+    64
+   ],
+   "ceiling": 4,
+   "duration": 45,
+   "door_x": 64
+  },
+  {
    "type": "use",
    "id": "to_nave",
    "x": 3,

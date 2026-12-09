@@ -110,6 +110,7 @@ save({
  "entities": [
   {"type": "spawn", "id": "from_nave", "x": 5, "y": F},
   {"type": "spawn", "id": "trial", "x": 35, "y": F},
+  {"type": "final_trial", "id": "trial", "x": 35, "y": F, "arena": [6, 64], "ceiling": 4, "duration": 45, "door_x": 64},
   {"type": "use", "id": "to_nave", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "eternal_nave", "then_spawn": "from_exit", "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"},
   {"type": "npc", "id": "keeper", "x": 58, "y": F, "dialogue": "part4_01_keeper_exit", "sprite": S + "npc/keeper/keeper.json",
