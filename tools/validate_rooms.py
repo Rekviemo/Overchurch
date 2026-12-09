@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOMS = ROOT / "data" / "rooms"
 TEXT = ROOT / "data" / "text" / "ru"
 ALLOWED = set("#=^BP. ")
-STANDING = {"npc", "scripture", "door", "rest_point", "pickup", "enemy_walker", "spawn", "inspect", "shortcut"}
+STANDING = {"npc", "scripture", "door", "rest_point", "pickup", "enemy_walker", "acolyte", "drowned", "bell_bearer", "spawn", "inspect", "shortcut"}
 
 
 def res(path: str) -> pathlib.Path:

@@ -9,7 +9,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_part1_combat_rooms import Room, save, walker, LECTERN, PEW  # noqa: E402
+from build_part1_combat_rooms import Room, save, walker, wisp, LECTERN, PEW  # noqa: E402
 
 ARCHIVE_BG = [
     {"texture": "res://assets/sprites/backgrounds/temple_hall/far.png", "scroll": [0.0, 0.0], "alpha": 0.6},
@@ -20,8 +20,7 @@ ARCHIVE_BG = [
 
 
 def floater(id_, x, y, hp=2, speed=1.6):
-    return {"type": "enemy_floater", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed,
-            "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"}
+    return {"type": "enemy_floater", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed}
 
 
 # ---------------------------------------------------------------- archive_stairs
@@ -79,7 +78,8 @@ def archive_halls():
         {"type": "door", "id": "to_reading", "x": 32, "y": 13, "target_room": "reading_rooms", "target_spawn": "from_halls"},
         floater("pages_1", 40, 26), floater("pages_2", 78, 28), floater("pages_3", 95, 50, hp=3),
         floater("pages_4", 30, 50),
-        walker("acolyte_1", 92, 35, hp=3), walker("acolyte_2", 80, 64, hp=4), walker("acolyte_3", 104, 64, hp=4),
+        walker("acolyte_1", 92, 35, hp=3), walker("acolyte_2", 80, 64, hp=4), walker("bearer_1", 104, 64, kind="bell_bearer"),
+        wisp("wisp_1", 60, 40),
         {"type": "pickup", "id": "vessel", "x": 4, "y": 35, "max_health": 1, "message": "toast_health_up"},
         {"type": "npc", "id": "vedran", "x": 78, "y": 35, "dialogue": "part2_05_vedran_archive",
          "sprite": "res://assets/sprites/npc/vedran/vedran.json", "if": "!seal:memory"},

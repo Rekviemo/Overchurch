@@ -9,7 +9,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_part1_combat_rooms import Room, save, LECTERN, PEW  # noqa: E402
+from build_part1_combat_rooms import Room, save, wisp, LECTERN, PEW  # noqa: E402
 from build_part2_combat_rooms import ARCHIVE_BG, floater  # noqa: E402
 
 
@@ -44,7 +44,7 @@ def hourless_gallery():
         clock("clock_air", 45, 19),                  # бить в прыжке с p2
         phase("p3", 47, 18, 6, solid_when_after=True),
         {"type": "plate", "id": "hint", "x": 13, "y": 41, "text": "XII  ·  до  ·  после", "oy": -64},
-        floater("dust_1", 40, 34), floater("dust_2", 20, 22),
+        floater("dust_1", 40, 34), floater("dust_2", 20, 22), wisp("wisp_1", 30, 29),
     ]
     save("hourless_gallery", r, "hourless_gallery", [-4, -2], {}, entities,
          "Галерея без часов: часы (switch clock_after) переключают плиты «до/после». Путь наверх: часы на полу → "

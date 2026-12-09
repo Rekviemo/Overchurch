@@ -79,12 +79,22 @@ class Room:
         return ["".join(r) for r in self.g]
 
 
-DROWNED = "res://assets/sprites/enemies/drowned/drowned.json"
-BELL_BEARER = "res://assets/sprites/enemies/bell_bearer/bell_bearer.json"
+def walker(id_, x, y, hp=None, speed=None, kind="acolyte", **kw):
+    """Наземный враг (enemy_foe.gd): acolyte, drowned, bell_bearer. Без hp/speed — по виду."""
+    e = {"type": kind, "id": id_, "x": x, "y": y}
+    if hp is not None:
+        e["hp"] = hp
+    if speed is not None:
+        e["speed"] = speed
+    e.update(kw)
+    return e
 
 
-def walker(id_, x, y, hp=3, speed=1.6, sprite=ACOLYTE):
-    return {"type": "enemy_walker", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed, "sprite": sprite}
+def wisp(id_, x, y, **kw):
+    """Восковой огонёк: x,y — клетка под ним, сам парит на 2U выше."""
+    e = {"type": "candle_wisp", "id": id_, "x": x, "y": y}
+    e.update(kw)
+    return e
 
 
 def save(rid, room, location, map_pos, exits, entities, note, background="#101118",
@@ -134,8 +144,8 @@ def lower_galleries():
          "then_room": "lantern_village", "then_spawn": "from_galleries"},
         {"type": "rest_point", "id": "bench", "x": 13, "y": 23, "prop": PEW},
         walker("acolyte_1", 34, 41),
-        walker("drowned_1", 58, 41, hp=3, speed=1.3, sprite=DROWNED),
-        walker("acolyte_3", 84, 41),
+        walker("acolyte_2", 58, 41),
+        walker("bearer_1", 84, 41, kind="bell_bearer"),
         {"type": "pickup", "id": "vessel", "x": 5, "y": 41, "max_health": 1, "message": "toast_health_up"},
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
         {"type": "door", "id": "upper_passage", "x": 76, "y": 17, "target_room": "galleries_deep",
@@ -183,8 +193,9 @@ def galleries_deep():
         prop("statue", 26, 17, "broken_statue.png", z=-1, flip=True),
         fungus("fungus_1", 10, 41), fungus("fungus_2", 60, 41), fungus("fungus_3", 36, 17), fungus("fungus_4", 74, 41),
         walker("acolyte_1", 34, 41),
-        walker("drowned_1", 64, 41, hp=4, speed=1.3, sprite=DROWNED),
+        walker("bearer_1", 64, 41, kind="bell_bearer"),
         walker("acolyte_3", 40, 17),
+        wisp("wisp_1", 50, 30),
         {"type": "door", "id": "back_upper", "x": 58, "y": 11, "target_room": "lower_galleries",
          "target_spawn": "from_deep_upper", "if": "seal:order"},
         {"type": "gate", "id": "tower_gate", "x": 70, "y": 8, "w": 2, "h": 4, "open_if": "knows_tower_path"},
@@ -233,8 +244,9 @@ def bell_tower():
         {"type": "scripture", "id": "tongueless", "x": 34, "y": 73, "scripture": "scr_paradox_tongueless_bell",
          "prop": LECTERN},
         walker("acolyte_1", 20, 61, hp=3, speed=1.2),
-        walker("bearer_1", 34, 43, hp=5, speed=0.9, sprite=BELL_BEARER),
+        walker("acolyte_2", 34, 43, hp=3, speed=1.4),
         walker("acolyte_3", 22, 97, hp=3, speed=1.4),
+        wisp("wisp_1", 24, 80), wisp("wisp_2", 26, 32),
         {"type": "scripture", "id": "notes", "x": 14, "y": 13, "scripture": "scr_cipher_bell_notes", "prop": LECTERN},
         {"type": "pickup", "id": "vessel", "x": 4, "y": 13, "max_health": 1, "message": "toast_health_up"},
         {"type": "door", "id": "to_top", "x": 41, "y": 13, "target_room": "bell_top", "target_spawn": "from_tower"},
