@@ -102,3 +102,21 @@ python3 mech.py <out>/sprites      # враг, шипы, решётка, под�
 | `npc/noema/` | Переписчица Ноэма, кадр 32×48, pivot (15,46): `idle` (поправляет лупу), `idle_pages` (листает воздух), `talk`, `walk` |
 | `npc/stranger/` | Незнакомка Ла **сидит в кресле** (кресло в спрайте), кадр 40×48, pivot (20,46): `idle`/`talk` до печати Памяти (тёплый свет, расслаблена), `idle_after`/`talk_after` после (руки сжаты, взгляд к двери) |
 | `ui/portrait_noema.png`, `ui/portrait_stranger.png`, `ui/portrait_stranger_after.png` | Портреты 64×64 |
+
+### Части III–IV (`tools/art/part3.py`)
+
+Слой с суффиксом `_after` нужно показывать после печати Времени (`time_break`).
+
+| Файл | Что это |
+|---|---|
+| `backgrounds/still_gardens/` | Неподвижные сады: деревья с листьями из зелёного стекла, висящие в воздухе листья. `far`, `mid`, `near`, `fg` и те же слои с `_after` (жёлтая осень, листья падают и лежат на земле, трещины) |
+| `props/still_gardens/` | `garden_bench`, `fountain`/`fountain_after` (неподвижная вода, потом сухо), `sapling`/`sapling_after`, `leaf_glass`, `leaf_yellow` |
+| `npc/ivel/` | Садовница Ивель, кадр 32×48, pivot (14,46): `idle` (срезает лист, он отрастает), `idle_after` (жёлтый лист на ладони), `talk`, `walk` |
+| `backgrounds/eternal_nave/` | Вечный неф: бесконечные ряды скамей в перспективе, огромные колонны. `far`, `mid`, `fg` + `_after` (пыль на скамьях, трещины) |
+| `props/eternal_nave/` | `pew`, `pew_after` |
+| `backgrounds/the_exit/` | Длинный зал сужается к двери с полоской света: `far`, `mid` (пустые ниши), `near` (сквозняк тянет пыль и листья к двери) |
+| `props/the_exit/` | `door_closed`, `door_open` (та же дверь, что в церкви пролога), `bench` |
+| `backgrounds/epilogue_oasis/` | Эпилог: `sky` (рассвет), `far` (дюны, вода), `mid` (трава, пальмы, камни фундамента церкви) |
+| `ui/portrait_ivel.png`, `ui/portrait_singer.png`, `ui/portrait_archivist.png` | Портреты 64×64 (спрайты боссов певчего и архивариуса будут отдельно) |
+
+Тайлы для садов, нефа и выхода пока бери из `tiles/temple_hall`.
