@@ -315,11 +315,11 @@ def portraits(out):
 
 def all_portraits(out):
     from npc import keeper_frame, tessa_frame
-    from hero48 import frame as hf
+    from hero_rig import pose as hpose
     portraits(out)
     auto_portrait(keeper_frame()).save(f'{out}/ui/portrait_keeper.png')
     auto_portrait(tessa_frame()).save(f'{out}/ui/portrait_tessa.png')
-    auto_portrait(hf().crop((18, 0, 50, 56)), mask=False).save(f'{out}/ui/portrait_traveler.png')
+    auto_portrait(hpose(phase=0.8, staff=None), mask=False).save(f'{out}/ui/portrait_traveler.png')
 
 if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'portraits':
     all_portraits(sys.argv[1])

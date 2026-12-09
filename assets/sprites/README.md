@@ -14,7 +14,7 @@
 ## Содержимое
 | Путь | Что |
 |---|---|
-| `hero/hero.png` | Путник, кадр **72×56** (шире ради удара посохом), pivot (33,54). idle 4, walk 8, jump, fall, land, run 8 @14fps, attack 4, attack_up 3, attack_down 3 (@16fps, дуга удара нарисована в кадре), hurt 2 (первый кадр — белая вспышка) |
+| `hero/hero.png` | Путник v3 (пропорции: маленькая голова, широкие плечи, длинные ноги), кадр **80×72**, pivot (36,70). idle 4, walk 8, jump, fall, land, run 8 @14fps, attack 4, attack_up 3, attack_down 3 (@16fps, дуга удара нарисована в кадре), hurt 2 (первый кадр — белая вспышка) |
 | `tiles/temple_hall/tileset.png` | Пол (3 варианта + края), стена, колонна (база/ствол/капитель), деревянный уступ (one-way), балюстрада |
 | `props/temple_hall/*.png` | banner, books, candle_stand, candles_floor, chandelier, lectern, pew |
 | `backgrounds/temple_hall/` | `far.png` (даль, параллакс медленный), `mid.png` (витраж, аркада, колонны), `light_shafts.png` (лучи света, накладывать поверх mid с полупрозрачностью как есть) |
@@ -55,12 +55,16 @@
 | `backgrounds/bell_tower/` | Шахта колокольни **640×1080** (три экрана в высоту, для вертикального подъёма): `far.png` кладка с окнами-бойницами и лучами, `mid.png` балки, канаты, шестерни |
 | `props/bell_tower/` | great_bell (Колокол 140×130, без языка, с трещиной и тремя кольцами); листы gear_small (36×36), gear_big (68×68), анимация spin |
 
+| `tiles/lower_galleries/` | Сырой мшистый камень: floor_top/fill_0..2, ledge_broken (one-way) |
+| `props/lower_galleries/` | rubble, broken_statue (статуя без головы), cage (подвесная клетка с книгой), лагерь Ведрана: notes_board (доска с записками и тремя кольцами), camp_desk, bedroll; лист glow_fungus (светящиеся грибы, 16×12) |
+| `backgrounds/lower_galleries/` | `far.png` (обвалившиеся аркады, тёмные проходы, отсветы грибов), `mid.png` (сломанные колонны, балка, корни) |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
 ```
 cd tools/art
-python3 hero48.py <out>            # лист героя
+python3 hero_rig.py <out>          # лист героя (v3; hero48.py — прошлая версия)
 python3 temple.py <out>/sprites    # зал Храма
 python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
@@ -70,6 +74,7 @@ python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
 python3 npc2.py <out>/sprites            # жители части I
 python3 npc2.py <out>/sprites portraits  # все портреты
 python3 bell.py <out>/sprites            # колокольня и Хранитель
+python3 lower.py <out>/sprites           # нижние галереи
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.

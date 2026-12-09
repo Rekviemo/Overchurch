@@ -82,7 +82,8 @@ church("church_evening", "room_evening.png",
   {"type": "inspect", "id": "candle", "x": 29, "y": F, "inspect": "church_candle", "prop": P + "candle_single.png"},
   {"type": "inspect", "id": "bench_look", "x": 33, "y": F, "inspect": "church_bench", "prop": P + "bench_blanket.png", "if": "!supper_done"},
   {"type": "use", "id": "bench_sleep", "x": 33, "y": F, "prompt": "prompt_rest", "prop": P + "bench_blanket.png", "dialogue": "prologue_04_night", "then_room": "church_morning", "then_spawn": "bench", "if": "supper_done"},
-  {"type": "inspect", "id": "icons", "x": 36, "y": F, "inspect": "church_icons"}
+  {"type": "inspect", "id": "icons", "x": 36, "y": F, "inspect": "church_icons"},
+  {"type": "scripture", "id": "parable", "x": 13, "y": F, "scripture": "scr_parable_traveler"}
  ])
 
 church("church_morning", "room_evening.png",
@@ -132,6 +133,8 @@ save({
   {"type": "trigger", "id": "tessa_meet", "x": 56, "y": F, "w": 2, "h": 6, "dialogue": "prologue_07_tessa", "if": "learned_no_way_back"},
   {"type": "npc", "id": "tessa", "x": 62, "y": F, "sprite": S + "npc/tessa/tessa.json", "dialogue": "prologue_07_tessa", "if": "learned_no_way_back !tessa_guides"},
   {"type": "inspect", "id": "far_tower", "x": 66, "y": F, "inspect": "threshold_far_tower"},
+  {"type": "scripture", "id": "scr_prophecy", "x": 16, "y": F, "scripture": "scr_prophecy_4113", "prop": T + "books.png"},
+  {"type": "scripture", "id": "scr_paradox", "x": 59, "y": F, "scripture": "scr_paradox_end", "prop": T + "lectern.png"},
   {"type": "scripture", "id": "scr_apocrypha", "x": 70, "y": F, "scripture": "scr_apocrypha_first_guests", "prop": T + "books.png"},
   {"type": "use", "id": "to_village", "x": 76, "y": F, "prompt": "prompt_enter", "then_flow": True, "if": "tessa_guides"}
  ]})

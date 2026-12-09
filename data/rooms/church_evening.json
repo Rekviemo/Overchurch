@@ -143,6 +143,13 @@
    "x": 36,
    "y": 18,
    "inspect": "church_icons"
+  },
+  {
+   "type": "scripture",
+   "id": "parable",
+   "x": 13,
+   "y": 18,
+   "scripture": "scr_parable_traveler"
   }
  ]
 }

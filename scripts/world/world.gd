@@ -30,6 +30,8 @@ var _reader: PanelContainer
 var _reader_title: Label
 var _reader_text: Label
 var _debug: Label
+var _map: MapView
+var _shake := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.died.connect(_on_player_died)
+	player.damaged.connect(func() -> void: shake(0.18))
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -154,6 +157,11 @@ func _close_scripture() -> void:
 	Game.unlock_input(&"scripture")
 
 
+## Тряска камеры на seconds секунд (урон, удары босса, обрушения).
+func shake(seconds: float) -> void:
+	_shake = maxf(_shake, seconds)
+
+
 func toast(text: String) -> void:
 	if text == "":
 		return
@@ -167,6 +175,21 @@ func toast(text: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _map.visible:
+		if event.is_action_pressed(&"map") or event.is_action_pressed(&"pause") \
+				or event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+			_map.visible = false
+			Game.unlock_input(&"map")
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"map") and not Game.is_input_locked() and room:
+		_map.current_room = room.room_id
+		_map.player_pos = player.position
+		_map.visible = true
+		_map.queue_redraw()
+		Game.lock_input(&"map")
+		get_viewport().set_input_as_handled()
+		return
 	if _reader.visible:
 		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump") \
 				or event.is_action_pressed(&"attack") or event.is_action_pressed(&"pause"):
@@ -188,7 +211,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_debug.visible = not _debug.visible
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _shake > 0.0:
+		_shake = maxf(_shake - delta, 0.0)
+		var k := _shake * 24.0
+		camera.offset = Vector2(0, -T) + Vector2(randf_range(-k, k), randf_range(-k, k))
+	elif camera:
+		camera.offset = Vector2(0, -T)
 	if _debug.visible and room:
 		_debug.text = "room: %s  pos: %s\nseals: %s\nabilities: %s\nhp: %d/%d  locked: %s" % [
 			room.room_id, (player.position / T).floor(), Game.broken_seals, Game.abilities,
@@ -255,6 +284,10 @@ func _build_ui() -> void:
 	_reader.visible = false
 	_ui.add_child(_reader)
 
+	_map = MapView.new()
+	_map.visible = false
+	_ui.add_child(_map)
+
 	_debug = Label.new()
 	_debug.add_theme_font_size_override("font_size", 8)
 	_debug.position = Vector2(8, 300)
@@ -272,11 +305,22 @@ func _build_ui() -> void:
 
 
 class HealthPips extends Control:
+	## Свечи здоровья (ui/health_full.png и health_empty.png); без них — ромбы.
+	var _full: Texture2D
+	var _empty: Texture2D
+
 	func _ready() -> void:
+		if ResourceLoader.exists("res://assets/sprites/ui/health_full.png"):
+			_full = load("res://assets/sprites/ui/health_full.png")
+		if ResourceLoader.exists("res://assets/sprites/ui/health_empty.png"):
+			_empty = load("res://assets/sprites/ui/health_empty.png")
 		Game.health_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
 
 	func _draw() -> void:
 		for i in Game.max_health:
+			if _full and _empty:
+				draw_texture(_full if i < Game.health else _empty, Vector2(i * 14, 0))
+				continue
 			var c := Vector2(i * 14 + 6, 6)
 			var pts := PackedVector2Array([c + Vector2(0, -6), c + Vector2(5, 0), c + Vector2(0, 6), c + Vector2(-5, 0)])
 			if i < Game.health:

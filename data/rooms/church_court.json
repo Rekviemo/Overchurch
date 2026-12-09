@@ -113,8 +113,56 @@
    "x": 35,
    "y": 18,
    "dialogue": "part1_11_abbot_after",
-   "if": "seal_order_broken",
+   "if": "seal_order_broken !seal_memory_broken",
    "sprite": "res://assets/sprites/npc/abbot/abbot.json"
+  },
+  {
+   "type": "npc",
+   "id": "abbot_vedran",
+   "x": 35,
+   "y": 18,
+   "dialogue": "part2_10_abbot_vedran",
+   "if": "seal_memory_broken !abbot_vedran_reconciled",
+   "sprite": "res://assets/sprites/npc/abbot/abbot.json"
+  },
+  {
+   "type": "prop",
+   "x": 37,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/vedran/vedran.json",
+   "flip": true,
+   "if": "seal_memory_broken !abbot_vedran_reconciled"
+  },
+  {
+   "type": "npc",
+   "id": "abbot_late",
+   "x": 35,
+   "y": 18,
+   "dialogue": "part1_11_abbot_after",
+   "if": "abbot_vedran_reconciled",
+   "sprite": "res://assets/sprites/npc/abbot/abbot.json"
+  },
+  {
+   "type": "scripture",
+   "id": "silent_hour_court",
+   "x": 12,
+   "y": 18,
+   "scripture": "scr_chronicle_silent_hour_court"
+  },
+  {
+   "type": "scripture",
+   "id": "bell_voice",
+   "x": 19,
+   "y": 18,
+   "scripture": "scr_revelation_bell_voice"
+  },
+  {
+   "type": "scripture",
+   "id": "blank_after_bell",
+   "x": 44,
+   "y": 18,
+   "scripture": "scr_blank_after_bell",
+   "if": "seal:order"
   },
   {
    "type": "prop",
@@ -137,6 +185,23 @@
    "y": 18,
    "inspect": "court_gate",
    "prop": "res://assets/sprites/props/church_court/court_gates.png"
+  },
+  {
+   "type": "spawn",
+   "id": "from_archive",
+   "x": 56,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_archive",
+   "x": 56,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "archive_stairs",
+   "then_spawn": "from_court",
+   "if": "seal:order"
   }
  ],
  "background": "#1b1d26"
