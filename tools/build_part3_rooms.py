@@ -29,13 +29,17 @@ def flat(w, open_right=False):
     return rows
 
 
-def area(name, tiles="temple_hall"):
+def area(name, tiles=None):
+    tiles = tiles or name
     bg = name if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/far.png") else "temple_hall"
     if not os.path.exists(f"{root}/assets/sprites/tiles/{tiles}/tileset.json"):
         tiles = "temple_hall"
     return {"background": "#16151c", "tileset": S + f"tiles/{tiles}/tileset.json",
             "parallax": [{"texture": S + f"backgrounds/{bg}/far.png", "scroll": [0.0, 0.0]},
-                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}] + depth(bg)}
+                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}]
+            + ([{"texture": S + f"backgrounds/{bg}/light_shafts.png", "scroll": [0.3, 0.0]}]
+               if os.path.exists(f"{root}/assets/sprites/backgrounds/{bg}/light_shafts.png") else [])
+            + depth(bg)}
 
 
 def who(sid, color):

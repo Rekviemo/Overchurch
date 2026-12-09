@@ -8,31 +8,31 @@
  "status": "draft",
  "note": "Часть II, сцена 2: поселение переписчиков внутри Архива, Ноэма, место отдыха.",
  "background": "#16151c",
- "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "tileset": "res://assets/sprites/tiles/copyists_quarter/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/far.png",
    "scroll": [
     0.0,
     0.0
    ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/mid.png",
    "scroll": [
     0.3,
     0.0
    ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/near.png",
    "scroll": [
     0.85,
     0.0
    ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/fg.png",
    "scroll": [
     1.25,
     0.0
@@ -88,14 +88,27 @@
    "x": 12,
    "y": 18,
    "inspect": "copyists_desk",
-   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/copy_desk.png"
+  },
+  {
+   "type": "prop",
+   "x": 15,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/stool.png"
   },
   {
    "type": "rest_point",
    "id": "bench",
-   "x": 18,
+   "x": 19,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/scroll_basket.png"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/rolling_ladder.png",
+   "z": -2
   },
   {
    "type": "npc",
@@ -104,7 +117,7 @@
    "y": 18,
    "dialogue": "part2_02_noema",
    "if": "!seal:time",
-   "color": "#4b4a3a"
+   "sprite": "res://assets/sprites/npc/noema/noema.json"
   },
   {
    "type": "npc",
@@ -113,7 +126,7 @@
    "y": 18,
    "dialogue": "part3_07_noema_after",
    "if": "seal:time",
-   "color": "#4b4a3a"
+   "sprite": "res://assets/sprites/npc/noema/noema.json"
   },
   {
    "type": "inspect",
@@ -121,7 +134,7 @@
    "x": 33,
    "y": 18,
    "inspect": "archive_empty_shelf",
-   "prop": "res://assets/sprites/props/temple_hall/books.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/ink_shelf.png"
   },
   {
    "type": "scripture",
@@ -129,7 +142,7 @@
    "x": 39,
    "y": 18,
    "scripture": "scr_chronicle_vedran_record",
-   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/copy_desk.png"
   },
   {
    "type": "scripture",
@@ -137,19 +150,19 @@
    "x": 45,
    "y": 18,
    "scripture": "scr_revelation_forgetting",
-   "prop": "res://assets/sprites/props/temple_hall/books.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/book_pile.png"
   },
   {
    "type": "prop",
    "x": 8,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/book_pile.png"
   },
   {
    "type": "prop",
    "x": 50,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+   "prop": "res://assets/sprites/props/copyists_quarter/scroll_basket.png"
   }
  ]
 }

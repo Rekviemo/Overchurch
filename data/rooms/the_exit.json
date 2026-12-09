@@ -25,6 +25,13 @@
    ]
   },
   {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
    "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
    "scroll": [
     0.85,

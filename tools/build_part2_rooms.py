@@ -21,16 +21,19 @@ def flat(w):
     return ["#" * w if y >= GROUND else "##" + "." * (w - 4) + "##" for y in range(H)]
 
 
-def area(name, tiles="temple_hall"):
+def area(name, tiles=None):
     bg = name if name else "temple_hall"
-    import os
+    tiles = tiles or name
     if not os.path.exists(f"{root}/assets/sprites/backgrounds/{bg}/far.png"):
         bg = "temple_hall"
     if not os.path.exists(f"{root}/assets/sprites/tiles/{tiles}/tileset.json"):
         tiles = "temple_hall"
     return {"background": "#16151c", "tileset": S + f"tiles/{tiles}/tileset.json",
             "parallax": [{"texture": S + f"backgrounds/{bg}/far.png", "scroll": [0.0, 0.0]},
-                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}] + depth(bg)}
+                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}]
+            + ([{"texture": S + f"backgrounds/{bg}/light_shafts.png", "scroll": [0.3, 0.0]}]
+               if os.path.exists(f"{root}/assets/sprites/backgrounds/{bg}/light_shafts.png") else [])
+            + depth(bg)}
 
 
 def sprite_or_color(sid, color):
@@ -46,6 +49,8 @@ def save(room):
 
 
 MEM = "seal_memory_broken"
+CQ = S + "props/copyists_quarter/"
+RR = S + "props/reading_rooms/"
 
 save({
  "id": "copyists_quarter", "location": "copyists_quarter", "map_pos": [5, 3], "status": "draft",
@@ -56,17 +61,19 @@ save({
   {"type": "spawn", "id": "from_halls", "x": 55, "y": F},
   {"type": "use", "id": "to_halls", "x": 57, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "archive_halls", "then_spawn": "from_quarter"},
-  {"type": "inspect", "id": "desk", "x": 12, "y": F, "inspect": "copyists_desk", "prop": T + "lectern.png"},
-  {"type": "rest_point", "id": "bench", "x": 18, "y": F, "prop": T + "pew.png"},
+  {"type": "inspect", "id": "desk", "x": 12, "y": F, "inspect": "copyists_desk", "prop": CQ + "copy_desk.png"},
+  {"type": "prop", "x": 15, "y": F, "prop": CQ + "stool.png"},
+  {"type": "rest_point", "id": "bench", "x": 19, "y": F, "prop": CQ + "scroll_basket.png"},
+  {"type": "prop", "x": 22, "y": F, "prop": CQ + "rolling_ladder.png", "z": -2},
   {"type": "npc", "id": "noema", "x": 26, "y": F, "dialogue": "part2_02_noema", "if": "!seal:time",
    **sprite_or_color("noema", "#4b4a3a")},
   {"type": "npc", "id": "noema_after", "x": 26, "y": F, "dialogue": "part3_07_noema_after", "if": "seal:time",
    **sprite_or_color("noema", "#4b4a3a")},
-  {"type": "inspect", "id": "empty_shelf", "x": 33, "y": F, "inspect": "archive_empty_shelf", "prop": T + "books.png"},
-  {"type": "scripture", "id": "vedran_record", "x": 39, "y": F, "scripture": "scr_chronicle_vedran_record", "prop": T + "lectern.png"},
-  {"type": "scripture", "id": "forgetting", "x": 45, "y": F, "scripture": "scr_revelation_forgetting", "prop": T + "books.png"},
-  {"type": "prop", "x": 8, "y": F, "prop": T + "candle_stand.png"},
-  {"type": "prop", "x": 50, "y": F, "prop": T + "candle_stand.png"},
+  {"type": "inspect", "id": "empty_shelf", "x": 33, "y": F, "inspect": "archive_empty_shelf", "prop": CQ + "ink_shelf.png"},
+  {"type": "scripture", "id": "vedran_record", "x": 39, "y": F, "scripture": "scr_chronicle_vedran_record", "prop": CQ + "copy_desk.png"},
+  {"type": "scripture", "id": "forgetting", "x": 45, "y": F, "scripture": "scr_revelation_forgetting", "prop": CQ + "book_pile.png"},
+  {"type": "prop", "x": 8, "y": F, "prop": CQ + "book_pile.png"},
+  {"type": "prop", "x": 50, "y": F, "prop": CQ + "scroll_basket.png"},
  ]})
 
 save({
@@ -82,13 +89,14 @@ save({
   {"type": "spawn", "id": "from_gardens", "x": 5, "y": F},
   {"type": "use", "id": "to_gardens", "x": 3, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "still_gardens", "then_spawn": "from_reading", "if": "seal:memory"},
-  {"type": "prop", "x": 16, "y": F, "prop": T + "pew.png"},
+  {"type": "prop", "x": 15, "y": F, "prop": RR + "window_seat.png"},
   {"type": "npc", "id": "stranger", "x": 22, "y": F, "dialogue": "part2_03_stranger", "if": "!" + MEM,
    **sprite_or_color("stranger", "#5a5560")},
   {"type": "npc", "id": "stranger_after", "x": 22, "y": F, "dialogue": "part2_08_stranger_after", "if": MEM,
-   **sprite_or_color("stranger", "#5a5560")},
-  {"type": "prop", "x": 28, "y": F, "prop": T + "lectern.png"},
-  {"type": "prop", "x": 34, "y": F, "prop": T + "books.png"},
-  {"type": "prop", "x": 38, "y": F, "prop": T + "candle_stand.png"},
+   "anim": "idle_after", **sprite_or_color("stranger", "#5a5560")},
+  {"type": "prop", "x": 28, "y": F, "prop": RR + "reading_table.png"},
+  {"type": "prop", "x": 33, "y": F, "prop": RR + "lectern.png"},
+  {"type": "prop", "x": 38, "y": F, "prop": RR + "book_cart.png"},
+  {"type": "prop", "x": 42, "y": F, "prop": RR + "armchair.png"},
  ]})
 print("ok")

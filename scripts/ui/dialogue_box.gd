@@ -6,6 +6,8 @@ extends CanvasLayer
 const UI := "res://assets/sprites/ui/"
 ## Портреты: assets/sprites/ui/portrait_<speaker>.png; traveler_thought берёт портрет путника.
 const PORTRAIT_ALIAS := {"traveler_thought": "traveler", "la": "stranger"}
+## Портрет меняется после печати: portrait_<id>_after.png.
+const PORTRAIT_AFTER_SEAL := {"stranger": &"memory"}
 
 var _panel: PanelContainer
 var _portrait: TextureRect
@@ -85,6 +87,9 @@ func _on_line(line: Dictionary, choices: Array) -> void:
 	_name.text = who
 	_name.visible = who != ""
 	var pid: String = PORTRAIT_ALIAS.get(sp, sp)
+	if PORTRAIT_AFTER_SEAL.has(pid) and Game.is_seal_broken(PORTRAIT_AFTER_SEAL[pid]) \
+			and ResourceLoader.exists(UI + "portrait_%s_after.png" % pid):
+		pid += "_after"
 	var ppath := UI + "portrait_%s.png" % pid
 	_portrait.texture = load(ppath) if pid != "" and ResourceLoader.exists(ppath) else null
 	_portrait.visible = _portrait.texture != null
