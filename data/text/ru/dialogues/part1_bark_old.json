@@ -1,0 +1,10 @@
+{
+  "id": "part1_bark_old",
+  "status": "draft",
+  "note": "Старик на скамье у фонаря.",
+  "lines": [
+    {"speaker": "villager_old", "text": "Семьдесят лет ничего не менялось... А теперь я не узнаю свою улицу.", "if_flag": "seal_order_broken", "end": true},
+    {"speaker": "villager_old", "text": "Я тут семьдесят лет. Ни разу не видел, чтобы что-то менялось."},
+    {"speaker": "villager_old", "text": "Это хорошо, сынок. Это очень хорошо."}
+  ]
+}
