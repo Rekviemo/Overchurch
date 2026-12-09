@@ -142,13 +142,13 @@ save({
  "entities": [
   {"type": "spawn", "id": "from_nave", "x": 5, "y": F},
   {"type": "spawn", "id": "trial", "x": 35, "y": F},
-  {"type": "final_trial", "id": "trial", "x": 35, "y": F, "arena": [6, 64], "ceiling": 4, "duration": 45, "door_x": 64},
+  {"type": "final_trial", "id": "trial", "x": 35, "y": F, "arena": [6, 64], "ceiling": 4, "duration": 45, "door_x": 64, "draw_door": False},
   {"type": "use", "id": "to_nave", "x": 3, "y": F, "prompt": "prompt_enter", "prop": EX + "door_closed.png",
    "then_room": "eternal_nave", "then_spawn": "from_exit", "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"},
   {"type": "npc", "id": "keeper", "x": 58, "y": F, "dialogue": "part4_01_keeper_exit", "sprite": S + "npc/keeper/keeper.json",
    "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"},
-  {"type": "prop", "id": "last_door", "x": 64, "y": F, "prop": EX + "door_closed.png", "if": "!final_trial_done"},
-  {"type": "prop", "id": "last_door_open", "x": 64, "y": F, "prop": EX + "door_open.png", "if": "final_trial_done"},
+  {"type": "prop", "id": "last_door", "x": 64, "y": F, "prop": EX + "door_closed.png", "if": "!door_broken"},
+  {"type": "prop", "id": "last_door_open", "x": 64, "y": F, "prop": EX + "door_open.png", "if": "door_broken"},
   {"type": "prop", "x": 50, "y": F, "prop": EX + "bench.png"},
  ]})
 print("ok")

@@ -81,7 +81,8 @@
    ],
    "ceiling": 4,
    "duration": 45,
-   "door_x": 64
+   "door_x": 64,
+   "draw_door": false
   },
   {
    "type": "use",
@@ -109,7 +110,7 @@
    "x": 64,
    "y": 18,
    "prop": "res://assets/sprites/props/the_exit/door_closed.png",
-   "if": "!final_trial_done"
+   "if": "!door_broken"
   },
   {
    "type": "prop",
@@ -117,7 +118,7 @@
    "x": 64,
    "y": 18,
    "prop": "res://assets/sprites/props/the_exit/door_open.png",
-   "if": "final_trial_done"
+   "if": "door_broken"
   },
   {
    "type": "prop",
