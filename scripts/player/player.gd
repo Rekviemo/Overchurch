@@ -14,6 +14,8 @@ extends CharacterBody2D
 ## (недостающие заменяются ближайшими или не проигрываются). Пока листа нет — рисуется заглушка.
 
 signal died
+signal damaged
+signal landed
 signal hazard_respawned
 
 const U := WorldConst.MOVE_UNIT
@@ -63,6 +65,9 @@ var _invuln := 0.0
 var _stun := 0.0
 var _was_locked := false
 var _drop_timer := 0.0
+var _was_on_floor := true
+var _land_show := 0.0
+var _fall_speed := 0.0
 var _dropping_through: Array[Node] = []
 
 var last_safe_position := Vector2.ZERO
@@ -198,14 +203,38 @@ func _physics_process(delta: float) -> void:
 		if target_node:
 			target_node.interact(self)
 
+	_fall_speed = velocity.y
 	move_and_slide()
+	_check_landing()
 
 	_update_safe_position()
 	_check_hurtbox()
 	_update_visual()
 
 
+func _check_landing() -> void:
+	var on := is_on_floor()
+	if on and not _was_on_floor and _fall_speed > 6.0 * U:
+		_land_show = 0.1
+		landed.emit()
+		_spawn_dust(clampf(_fall_speed / (max_fall_tiles * U), 0.3, 1.0))
+	if not on and _was_on_floor and velocity.y < 0.0:
+		_spawn_dust(0.35)
+	_was_on_floor = on
+
+
+func _spawn_dust(strength: float) -> void:
+	var p := get_parent()
+	if p == null:
+		return
+	var d := Dust.new()
+	d.position = position
+	d.strength = strength
+	p.add_child(d)
+
+
 func _tick_timers(delta: float) -> void:
+	_land_show = maxf(_land_show - delta, 0.0)
 	_coyote = maxf(_coyote - delta, 0.0)
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
@@ -259,12 +288,21 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 		size = Vector2(1.2 * U, 1.6 * U)
 		offset = Vector2(0, size.y * 0.5)
 
+	# С листом спрайтов держим состояние удара, пока идёт анимация.
+	if _sprite:
+		var an := "attack_up" if _attack_dir == Vector2.UP else ("attack_down" if _attack_dir == Vector2.DOWN else "attack")
+		var fr := _sprite.sprite_frames
+		if fr.has_animation(an) and fr.get_animation_speed(an) > 0.0:
+			_attack_show = maxf(attack_active_time, fr.get_frame_count(an) / fr.get_animation_speed(an))
+			_sprite.stop()   # перезапуск, даже если та же анимация
+
 	var params := PhysicsShapeQueryParameters2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = size
 	params.shape = shape
 	params.transform = Transform2D(0.0, global_position + offset)
-	params.collision_mask = WorldConst.LAYER_ENEMIES | WorldConst.LAYER_HAZARDS
+	# WORLD — чтобы бить разрушаемые стены (у них meta hit_target).
+	params.collision_mask = WorldConst.LAYER_ENEMIES | WorldConst.LAYER_HAZARDS | WorldConst.LAYER_WORLD
 	params.collide_with_areas = true
 	params.collide_with_bodies = true
 	var hits := get_world_2d().direct_space_state.intersect_shape(params, 16)
@@ -311,6 +349,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 		dir = -facing
 	velocity = Vector2(dir * 8.0 * U, -9.0 * U)
 	_jumping = false
+	damaged.emit()
 	Game.damage(amount)
 	if Game.health <= 0:
 		died.emit()
@@ -319,6 +358,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 ## Шипы и пропасти: урон и возврат на последнюю безопасную опору.
 func hit_hazard() -> void:
 	_invuln = invuln_time
+	damaged.emit()
 	Game.damage(1)
 	if Game.health <= 0:
 		died.emit()
@@ -391,13 +431,16 @@ func _update_visual() -> void:
 			anim = "attack_up" if _attack_dir == Vector2.UP else ("attack_down" if _attack_dir == Vector2.DOWN else "attack")
 		elif not is_on_floor():
 			anim = "jump" if velocity.y < 0.0 else "fall"
+		elif _land_show > 0.0:
+			anim = "land"
 		elif absf(velocity.x) > 5.0:
 			anim = "run"
 		var fallback := {"run": "walk", "attack_up": "attack", "attack_down": "attack", "hurt": "fall"}
 		if not _sprite.sprite_frames.has_animation(anim) and fallback.has(anim):
 			anim = fallback[anim]
-		if _sprite.sprite_frames.has_animation(anim) and _sprite.animation != anim:
-			_sprite.play(anim)
+		if _sprite.sprite_frames.has_animation(anim) and (_sprite.animation != anim or not _sprite.is_playing()):
+			if not (_sprite.animation == anim and not _sprite.sprite_frames.get_animation_loop(anim) and _sprite.frame_progress >= 1.0 and _sprite.frame == _sprite.sprite_frames.get_frame_count(anim) - 1):
+				_sprite.play(anim)
 		_sprite.visible = not (_invuln > 0.0 and int(_invuln * 20.0) % 2 == 0)
 	queue_redraw()
 
@@ -405,7 +448,7 @@ func _update_visual() -> void:
 func _draw() -> void:
 	if not _sprite:
 		_draw_placeholder()
-	if _attack_show > 0.0:
+	if _attack_show > 0.0 and not _sprite:
 		var c := Color(0.95, 0.88, 0.62, 0.8)
 		var center := Vector2(0, -body_size.y * 0.55)
 		if _attack_dir == Vector2.UP:
@@ -430,3 +473,24 @@ func _draw_placeholder() -> void:
 	draw_rect(Rect2(-w * 0.5, -h * 0.98, w, h * 0.12), Color(0.25, 0.21, 0.18))  # капюшон
 	draw_rect(Rect2(facing * w * 0.15 - 1.0, -h * 0.84, 2, 2), Color(0.1, 0.1, 0.12))  # взгляд
 	draw_rect(Rect2(-facing * w * 0.6 - 2.0, -h * 0.7, 4, h * 0.4), Color(0.45, 0.38, 0.28))  # заплечный мешок
+
+
+## Облачко пыли при приземлении и толчке. Само исчезает.
+class Dust extends Node2D:
+	var strength := 0.5
+	var _t := 0.0
+	const LIFE := 0.35
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t >= LIFE:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		var k := _t / LIFE
+		var c := Color(0.75, 0.7, 0.62, 0.5 * (1.0 - k) * strength)
+		for i in 3:
+			var off := (6.0 + 10.0 * k) * (i + 1) * 0.6 * strength
+			draw_circle(Vector2(-off, -2.0 - 2.0 * k), 2.0 + 2.0 * k, c)
+			draw_circle(Vector2(off, -2.0 - 2.0 * k), 2.0 + 2.0 * k, c)

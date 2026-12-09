@@ -14,7 +14,8 @@ var body: CharacterBody2D
 var _knock := 0.0
 var _flash := 0.0
 var _sprite: AnimatedSprite2D
-var _size := Vector2(28, 26)
+var _size := Vector2(20, 36)   # под лист acolyte 32×40
+var _dead := false
 
 
 func setup() -> void:
@@ -55,6 +56,8 @@ func setup() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return
 	_flash = maxf(_flash - delta, 0.0)
 	body.velocity.y = minf(body.velocity.y + gravity * delta, 20.0 * U)
 	if _knock > 0.0:
@@ -77,6 +80,8 @@ func _physics_process(delta: float) -> void:
 
 
 func take_hit(amount: int, from_pos: Vector2) -> void:
+	if _dead:
+		return
 	hp -= amount
 	_flash = 0.12
 	var away := signf(body.global_position.x - from_pos.x)
@@ -86,10 +91,24 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	_knock = 0.2
 	if hp <= 0:
 		_die()
+	elif _sprite and _sprite.sprite_frames.has_animation("hurt"):
+		_sprite.play("hurt")
+		if not _sprite.animation_finished.is_connected(_back_to_walk):
+			_sprite.animation_finished.connect(_back_to_walk, CONNECT_ONE_SHOT)
+
+
+func _back_to_walk() -> void:
+	if not _dead and _sprite and _sprite.sprite_frames.has_animation("walk"):
+		_sprite.play("walk")
 
 
 func _die() -> void:
-	# Позже: эффект и звук. Враги возвращаются при повторном входе в комнату.
+	# Враги возвращаются при повторном входе в комнату.
+	_dead = true
+	body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+	if _sprite and _sprite.sprite_frames.has_animation("death"):
+		_sprite.play("death")
+		await _sprite.animation_finished
 	queue_free()
 
 

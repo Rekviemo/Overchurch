@@ -32,12 +32,14 @@ const INPUT_ACTIONS := {
 	&"interact": [KEY_E, KEY_ENTER],
 	&"attack": [KEY_J, KEY_X],
 	&"pause": [KEY_ESCAPE],
+	&"map": [KEY_M, KEY_TAB],
 }
 const PAD_BUTTONS := {
 	&"jump": JOY_BUTTON_A,
 	&"interact": JOY_BUTTON_Y,
 	&"attack": JOY_BUTTON_X,
 	&"pause": JOY_BUTTON_START,
+	&"map": JOY_BUTTON_BACK,
 	&"move_left": JOY_BUTTON_DPAD_LEFT,
 	&"move_right": JOY_BUTTON_DPAD_RIGHT,
 	&"move_up": JOY_BUTTON_DPAD_UP,

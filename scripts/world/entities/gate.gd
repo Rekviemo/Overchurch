@@ -4,6 +4,8 @@ extends RoomEntity
 ## x,y — ЛЕВАЯ ВЕРХНЯЯ клетка. Так печати и способности открывают новые
 ## маршруты в уже посещённых комнатах (GDD §4.3, §8.3).
 
+const GATE_TEX := "res://assets/sprites/props/common/gate.png"
+
 var _body: StaticBody2D
 var _size := Vector2.ZERO
 var _open := false
@@ -36,6 +38,15 @@ func _refresh() -> void:
 func _draw() -> void:
 	if _open:
 		draw_rect(Rect2(Vector2.ZERO, _size), Color(0.6, 0.55, 0.4, 0.12), false, 1.0)
+		return
+	if ResourceLoader.exists(GATE_TEX):
+		var tex: Texture2D = load(GATE_TEX)
+		# Решётка 32×64: по ширине растягиваем, по высоте повторяем.
+		var y := 0.0
+		while y < _size.y:
+			var hh := minf(tex.get_height(), _size.y - y)
+			draw_texture_rect_region(tex, Rect2(0, y, _size.x, hh), Rect2(0, 0, tex.get_width(), hh))
+			y += hh
 		return
 	draw_rect(Rect2(Vector2.ZERO, _size), Color("#2e2b36"))
 	draw_rect(Rect2(Vector2.ZERO, _size), Color("#8a7346"), false, 2.0)

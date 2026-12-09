@@ -5,6 +5,7 @@ extends Node2D
 ## Формат (подробно в docs/MECHANICS.md):
 ##   "map": строки одинаковой длины, символ = клетка размером WorldConst.TILE
 ##       '#' стена/пол   '=' односторонняя платформа   '^' шипы
+##       'B' стена, которую можно разбить ударом (секрет; связные клетки = одна стена)
 ##       'P' точка появления "default"   '.' или ' ' пусто
 ##   "exits": {"left"|"right"|"up"|"down": {"room": id, "spawn": id}}
 ##   "entities": [{"type": ..., "x": клетка, "y": клетка, ...}]
@@ -33,7 +34,12 @@ const ENTITY_SCRIPTS := {
 	"inspect": preload("res://scripts/world/entities/inspect.gd"),
 	"prop": preload("res://scripts/world/entities/prop.gd"),
 	"use": preload("res://scripts/world/entities/use.gd"),
+	"shortcut": preload("res://scripts/world/entities/shortcut.gd"),
+	"lift": preload("res://scripts/world/entities/lift.gd"),
+	"bell_warden": preload("res://scripts/world/entities/bell_warden.gd"),
 }
+
+const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")
 
 var room_id := ""
 var data: Dictionary = {}
@@ -43,12 +49,15 @@ var height := 0
 var spawns: Dictionary = {}   # id -> Vector2 (ноги)
 var exits: Dictionary = {}
 var _conditional: Array[RoomEntity] = []
+var _broken: Dictionary = {}   # Vector2i -> true, разбитые клетки 'B'
 var _bg_color := Color("#1b1d26")
 var _tiles_tex: Texture2D
 var _tiles_size := 16
 var _tiles_cols := 8
 var _tiles_idx: Dictionary = {}
 var _has_parallax := false
+var _spikes_tex: Texture2D
+const SPIKES_PATH := "res://assets/sprites/props/common/spikes.png"
 
 
 static func load_data(id: String) -> Dictionary:
@@ -78,8 +87,11 @@ func build(id: String) -> bool:
 	if data.has("background"):
 		_bg_color = Color(String(data["background"]))
 	_load_tileset(String(data.get("tileset", "")))
+	if ResourceLoader.exists(SPIKES_PATH):
+		_spikes_tex = load(SPIKES_PATH)
 	_build_parallax(data.get("parallax", []))
 	_build_terrain()
+	_build_breakables()
 	_build_entities()
 	Game.flags_changed.connect(_refresh_conditions)
 	queue_redraw()
@@ -103,10 +115,24 @@ func cell_at(p: Vector2) -> String:
 	return cell(floori(p.x / T), floori(p.y / T))
 
 
-## Стоять можно на '#' и '='.
+## Стоять можно на '#', '=' и целой 'B'.
 func is_solid_at(p: Vector2) -> bool:
-	var c := cell_at(p)
+	var c := _vis_cell(floori(p.x / T), floori(p.y / T))
 	return c == "#" or c == "="
+
+
+## Клетка, как её видно: целая 'B' выглядит как '#', разбитая — как пусто.
+func _vis_cell(x: int, y: int) -> String:
+	var c := cell(x, y)
+	if c == "B":
+		return "." if _broken.has(Vector2i(x, y)) else "#"
+	return c
+
+
+func mark_broken(cells: Array) -> void:
+	for c in cells:
+		_broken[c] = true
+	queue_redraw()
 
 
 func is_hazard_near(p: Vector2, radius: float) -> bool:
@@ -172,6 +198,32 @@ func _build_terrain() -> void:
 					spikes.set_meta("pogo", true)
 					add_child(spikes)
 					_add_rect(spikes, Rect2(start * T + 2, y * T + T * 0.5, run * T - 4, T * 0.5), false)
+
+
+func _build_breakables() -> void:
+	var seen: Dictionary = {}
+	for y in height:
+		for x in width:
+			var start := Vector2i(x, y)
+			if cell(x, y) != "B" or seen.has(start):
+				continue
+			var region: Array[Vector2i] = []
+			var stack: Array[Vector2i] = [start]
+			seen[start] = true
+			while not stack.is_empty():
+				var c: Vector2i = stack.pop_back()
+				region.append(c)
+				for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var n: Vector2i = c + d
+					if not seen.has(n) and cell(n.x, n.y) == "B":
+						seen[n] = true
+						stack.append(n)
+			var b: RoomEntity = BREAKABLE_SCRIPT.new()
+			b.name = "breakable_%d_%d" % [x, y]
+			b.room = self
+			b.data = {"id": String(b.name), "cells": region}
+			add_child(b)
+			b.setup()
 
 
 func _add_rect(owner_node: CollisionObject2D, r: Rect2, one_way: bool) -> void:
@@ -292,12 +344,12 @@ func _draw() -> void:
 	var spike := Color("#b9b4a8")
 	for y in height:
 		for x in width:
-			var c := cell(x, y)
+			var c := _vis_cell(x, y)
 			var p := Vector2(x * T, y * T)
 			match c:
 				"#":
 					draw_rect(Rect2(p, Vector2(T, T)), wall)
-					if cell(x, y - 1) != "#":
+					if _vis_cell(x, y - 1) != "#":
 						draw_rect(Rect2(p, Vector2(T, 3)), wall_top)
 				"=":
 					draw_rect(Rect2(p, Vector2(T, T * 0.25)), plat)
@@ -315,14 +367,14 @@ func _draw_tiled() -> void:
 	var spike := Color("#b9b4a8")
 	for y in height:
 		for x in width:
-			var c := cell(x, y)
+			var c := _vis_cell(x, y)
 			var p := Vector2(x * T, y * T)
 			match c:
 				"#":
-					var open_top := cell(x, y - 1) != "#"
+					var open_top := _vis_cell(x, y - 1) != "#"
 					if open_top:
-						var l := cell(x - 1, y) != "#"
-						var rr := cell(x + 1, y) != "#"
+						var l := _vis_cell(x - 1, y) != "#"
+						var rr := _vis_cell(x + 1, y) != "#"
 						var key := "floor_top_left" if l and not rr else ("floor_top_right" if rr and not l else "floor_top_%d" % ((x * 7 + y * 3) % 3))
 						_draw_tile(_tile(key, "floor_top_0"), p)
 					else:
@@ -330,6 +382,9 @@ func _draw_tiled() -> void:
 				"=":
 					_draw_tile(_tile("ledge_wood"), p)
 				"^":
+					if _spikes_tex:
+						draw_texture_rect(_spikes_tex, Rect2(p, Vector2(T, T)), false)
+						continue
 					var n := 2
 					var w := float(T) / n
 					for i in n:
