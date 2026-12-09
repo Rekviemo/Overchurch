@@ -50,5 +50,21 @@
   "archive_heart": {
     "name": "Сердце Архива",
     "subtitle": ""
+  },
+  "still_gardens": {
+    "name": "Неподвижные сады",
+    "subtitle": ""
+  },
+  "hourless_gallery": {
+    "name": "Галерея без часов",
+    "subtitle": ""
+  },
+  "eternal_nave": {
+    "name": "Вечный неф",
+    "subtitle": ""
+  },
+  "singer_loft": {
+    "name": "Хоры",
+    "subtitle": ""
   }
 }

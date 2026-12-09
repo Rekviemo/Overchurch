@@ -1,0 +1,16 @@
+{
+  "id": "epilogue_last_page",
+  "status": "draft",
+  "note": "Концовка IV «Последняя страница» (секретная). Смысл намеренно неоднозначен (GDD §10.3).",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "Я открываю свою книгу. Последняя страница пустая."},
+    {"speaker": "traveler_thought", "text": "Перо тяжелее, чем кажется. Пишу: «Путник попросил ночлега»."},
+    {"speaker": "traveler_thought", "text": "Буквы впитываются в бумагу. Потом — в стол. Потом в стены."},
+    {"speaker": "traveler_thought", "text": "Я больше не вижу рук. Я вижу полки. Залы. Колокол без языка. Посёлок, где кто-то чинит фонарь."},
+    {"speaker": "traveler_thought", "text": "Я вижу всё сразу. И помню всё сразу."},
+    {"speaker": "", "text": "", "events": [{"type": "fade", "to": "black", "seconds": 3}]},
+    {"speaker": "traveler_thought", "text": "...Солнце садится. Третий день — ни колодца, ни жилья."},
+    {"speaker": "traveler_thought", "text": "Свет. Церковь? Здесь?"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "credits"}], "set_flag": "ending_last_page"}
+  ]
+}
