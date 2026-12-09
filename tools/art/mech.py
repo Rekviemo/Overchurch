@@ -182,9 +182,9 @@ def build(out):
     write_sheet({'idle': ([relic(t) for t in range(4)], 6, True)}, 16, 16, [8, 15], f'{S}/props/common/relic')
     write_sheet({'idle': ([page(t) for t in range(4)], 4, True)}, 16, 16, [8, 15], f'{S}/props/common/scripture_page')
     dialogue_frame().save(f'{S}/ui/dialogue_frame.png')
-    portrait(hero_frame(), (20, 3, 48, 29), PAL['B1']).save(f'{S}/ui/portrait_traveler.png')
-    portrait(keeper_frame(), (8, 6, 36, 32), PAL['B1']).save(f'{S}/ui/portrait_keeper.png')
-    portrait(tessa_frame(), (2, 3, 30, 29), PAL['B1']).save(f'{S}/ui/portrait_tessa.png')
+    pass  # portraits: npc2.py <out> portraits
+
+
     flame(True).save(f'{S}/ui/health_full.png'); flame(False).save(f'{S}/ui/health_empty.png')
     prompt().save(f'{S}/ui/interact_prompt.png')
 
