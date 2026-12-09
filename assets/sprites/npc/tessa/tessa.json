@@ -1,16 +1,16 @@
 {
-  "frame_w": 32,
-  "frame_h": 48,
+  "frame_w": 64,
+  "frame_h": 72,
   "pivot": [
-    12,
-    46
+    30,
+    70
   ],
   "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
       "frames": 4,
-      "fps": 4,
+      "fps": 3,
       "loop": true
     },
     "talk": {
@@ -22,7 +22,7 @@
     "walk": {
       "row": 2,
       "frames": 8,
-      "fps": 10,
+      "fps": 9,
       "loop": true
     }
   }
