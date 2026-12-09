@@ -1,6 +1,7 @@
 extends RoomEntity
 ## Декорация без взаимодействия (тред интеграции):
 ## {"type":"prop","x":..,"y":..,"prop":"res://...png" | "sprite":"res://...json",
+##  "anim":"idle"? (анимация листа, например "spin" у шестерён),
 ##  "ox":px?, "oy":px?, "flip":bool?, "z":int?, "chain":px?, "if":"условие"?}
 ## chain — цепь вверх от точки подвеса (для фонарей и колокольчиков), длина в пикселях.
 ## ox/oy — сдвиг в пикселях (например, хлеб на столе: "oy": -26).
@@ -9,7 +10,7 @@ extends RoomEntity
 func setup() -> void:
 	var node: Node2D = try_prop()
 	if node == null:
-		node = try_sprite()
+		node = try_sprite(String(data.get("anim", "idle")))
 	if node == null:
 		return
 	node.position = Vector2(float(data.get("ox", 0)), float(data.get("oy", 0)))

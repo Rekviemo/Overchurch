@@ -11,20 +11,18 @@
  "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/bell_tower/far.png",
    "scroll": [
-    0.0,
-    0.0
-   ],
-   "alpha": 0.55
+    0.1,
+    0.4
+   ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/bell_tower/mid.png",
    "scroll": [
     0.3,
-    0.0
-   ],
-   "alpha": 0.5
+    0.45
+   ]
   }
  ],
  "map": [
@@ -91,6 +89,8 @@
    "bell_x": 22,
    "bell_y": 6,
    "hp": 24,
+   "sprite": "res://assets/sprites/enemies/bell_warden/bell_warden.json",
+   "bell_prop": "res://assets/sprites/props/bell_tower/great_bell.png",
    "dialogue_before": "part1_08_bell_warden_before",
    "dialogue_after": "part1_09_bell_warden_after"
   }

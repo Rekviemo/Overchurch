@@ -11,20 +11,18 @@
  "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/bell_tower/far.png",
    "scroll": [
-    0.0,
-    0.0
-   ],
-   "alpha": 0.55
+    0.1,
+    0.4
+   ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/bell_tower/mid.png",
    "scroll": [
     0.3,
-    0.0
-   ],
-   "alpha": 0.5
+    0.45
+   ]
   }
  ],
  "map": [
@@ -254,6 +252,42 @@
    "y": 13,
    "target_room": "bell_top",
    "target_spawn": "from_tower"
+  },
+  {
+   "type": "prop",
+   "id": "gear_1",
+   "x": 36,
+   "y": 58,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "gear_2",
+   "x": 8,
+   "y": 40,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_small.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "gear_3",
+   "x": 30,
+   "y": 92,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_small.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "gear_4",
+   "x": 12,
+   "y": 24,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
   }
  ]
 }

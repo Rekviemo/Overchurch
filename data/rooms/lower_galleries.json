@@ -8,23 +8,21 @@
   1
  ],
  "background": "#101118",
- "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "tileset": "res://assets/sprites/tiles/lower_galleries/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/lower_galleries/far.png",
    "scroll": [
     0.0,
     0.0
-   ],
-   "alpha": 0.55
+   ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/lower_galleries/mid.png",
    "scroll": [
     0.3,
     0.0
-   ],
-   "alpha": 0.5
+   ]
   }
  ],
  "map": [
@@ -169,6 +167,73 @@
    "target_room": "galleries_deep",
    "target_spawn": "from_upper",
    "if": "seal:order"
+  },
+  {
+   "type": "prop",
+   "id": "rubble_1",
+   "x": 30,
+   "y": 41,
+   "prop": "res://assets/sprites/props/lower_galleries/rubble.png"
+  },
+  {
+   "type": "prop",
+   "id": "statue",
+   "x": 56,
+   "y": 41,
+   "prop": "res://assets/sprites/props/lower_galleries/broken_statue.png",
+   "z": -1
+  },
+  {
+   "type": "prop",
+   "id": "cage",
+   "x": 66,
+   "y": 37,
+   "prop": "res://assets/sprites/props/lower_galleries/cage.png",
+   "chain": 24
+  },
+  {
+   "type": "prop",
+   "id": "rubble_2",
+   "x": 92,
+   "y": 41,
+   "prop": "res://assets/sprites/props/lower_galleries/rubble.png",
+   "flip": true
+  },
+  {
+   "type": "prop",
+   "id": "fungus_1",
+   "x": 8,
+   "y": 23,
+   "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
+  },
+  {
+   "type": "prop",
+   "id": "fungus_2",
+   "x": 16,
+   "y": 41,
+   "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
+  },
+  {
+   "type": "prop",
+   "id": "fungus_3",
+   "x": 46,
+   "y": 41,
+   "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
+  },
+  {
+   "type": "prop",
+   "id": "fungus_4",
+   "x": 88,
+   "y": 41,
+   "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
+  },
+  {
+   "type": "prop",
+   "id": "fungus_5",
+   "x": 4,
+   "y": 41,
+   "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
   }
- ]
+ ],
+ "ledge_tile": "ledge_broken"
 }

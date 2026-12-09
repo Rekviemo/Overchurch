@@ -23,6 +23,32 @@ GATE = "res://assets/sprites/props/common/gate.png"
 LECTERN = "res://assets/sprites/props/temple_hall/lectern.png"
 PEW = "res://assets/sprites/props/temple_hall/pew.png"
 ACOLYTE = "res://assets/sprites/enemies/acolyte/acolyte.json"
+GAL = "res://assets/sprites/props/lower_galleries/"
+BT = "res://assets/sprites/props/bell_tower/"
+GAL_TILES = "res://assets/sprites/tiles/lower_galleries/tileset.json"
+GAL_BG = [
+    {"texture": "res://assets/sprites/backgrounds/lower_galleries/far.png", "scroll": [0.0, 0.0]},
+    {"texture": "res://assets/sprites/backgrounds/lower_galleries/mid.png", "scroll": [0.3, 0.0]},
+]
+TOWER_BG = [
+    {"texture": "res://assets/sprites/backgrounds/bell_tower/far.png", "scroll": [0.1, 0.4]},
+    {"texture": "res://assets/sprites/backgrounds/bell_tower/mid.png", "scroll": [0.3, 0.45]},
+]
+
+
+def prop(id_, x, y, png, **kw):
+    d = {"type": "prop", "id": id_, "x": x, "y": y, "prop": GAL + png if not png.startswith("res://") else png}
+    d.update(kw)
+    return d
+
+
+def fungus(id_, x, y):
+    return {"type": "prop", "id": id_, "x": x, "y": y, "sprite": GAL + "glow_fungus.json"}
+
+
+def gear(id_, x, y, big=True):
+    return {"type": "prop", "id": id_, "x": x, "y": y, "sprite": BT + ("gear_big.json" if big else "gear_small.json"),
+            "anim": "spin", "z": -2}
 
 
 class Room:
@@ -53,7 +79,8 @@ def walker(id_, x, y, hp=3, speed=1.6):
     return {"type": "enemy_walker", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed, "sprite": ACOLYTE}
 
 
-def save(rid, room, location, map_pos, exits, entities, note, background="#101118"):
+def save(rid, room, location, map_pos, exits, entities, note, background="#101118",
+         tileset=TILESET, parallax=BG, ledge_tile=None):
     data = {
         "id": rid,
         "status": "draft",
@@ -61,12 +88,14 @@ def save(rid, room, location, map_pos, exits, entities, note, background="#10111
         "location": location,
         "map_pos": map_pos,
         "background": background,
-        "tileset": TILESET,
-        "parallax": BG,
+        "tileset": tileset,
+        "parallax": parallax,
         "map": room.lines(),
         "exits": exits,
         "entities": entities,
     }
+    if ledge_tile:
+        data["ledge_tile"] = ledge_tile
     (OUT / f"{rid}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -103,11 +132,18 @@ def lower_galleries():
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
         {"type": "door", "id": "upper_passage", "x": 76, "y": 17, "target_room": "galleries_deep",
          "target_spawn": "from_upper", "if": "seal:order"},
+        prop("rubble_1", 30, 41, "rubble.png"),
+        prop("statue", 56, 41, "broken_statue.png", z=-1),
+        prop("cage", 66, 37, "cage.png", chain=24),
+        prop("rubble_2", 92, 41, "rubble.png", flip=True),
+        fungus("fungus_1", 8, 23), fungus("fungus_2", 16, 41), fungus("fungus_3", 46, 41), fungus("fungus_4", 88, 41),
+        fungus("fungus_5", 4, 41),
     ]
     save("lower_galleries", r, "lower_galleries", [0, 1],
          {"right": {"room": "galleries_deep", "spawn": "from_galleries"}}, entities,
          "Нижние галереи, вход из посёлка. Спуск, коридор со Служителями, тайник за стеной 'B' под уступом, "
-         "наверху справа проход, который открывается после разрушения Колокола (печать Порядка).")
+         "наверху справа проход, который открывается после разрушения Колокола (печать Порядка).",
+         tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken")
 
 
 # ---------------------------------------------------------------- galleries_deep
@@ -127,9 +163,15 @@ def galleries_deep():
         {"type": "spawn", "id": "from_upper", "x": 62, "y": 11},
         {"type": "spawn", "id": "from_tower", "x": 76, "y": 11},
         {"type": "lift", "id": "lift", "x": 20, "y": 41, "w": 4, "to_y": 17, "mode": "ride", "speed": 3.5},
-        {"type": "npc", "id": "vedran", "x": 8, "y": 17, "dialogue": "part1_06_vedran", "color": "#4a3f36"},
-        {"type": "scripture", "id": "vedran_notes", "x": 13, "y": 17, "scripture": "scr_apocrypha_vedran_seals",
-         "prop": LECTERN},
+        {"type": "npc", "id": "vedran", "x": 8, "y": 17, "dialogue": "part1_06_vedran",
+         "sprite": "res://assets/sprites/npc/vedran/vedran.json"},
+        prop("notes_board", 11, 17, "notes_board.png", z=-2),
+        prop("bedroll", 4, 17, "bedroll.png", z=-1),
+        {"type": "scripture", "id": "vedran_notes", "x": 14, "y": 17, "scripture": "scr_apocrypha_vedran_seals",
+         "prop": GAL + "camp_desk.png"},
+        prop("rubble", 45, 41, "rubble.png"),
+        prop("statue", 26, 17, "broken_statue.png", z=-1, flip=True),
+        fungus("fungus_1", 10, 41), fungus("fungus_2", 60, 41), fungus("fungus_3", 36, 17), fungus("fungus_4", 74, 41),
         walker("acolyte_1", 34, 41),
         walker("acolyte_2", 64, 41, hp=4),
         walker("acolyte_3", 40, 17),
@@ -141,7 +183,8 @@ def galleries_deep():
          {"left": {"room": "lower_galleries", "spawn": "from_deep"},
           "right": {"room": "bell_tower", "spawn": "from_galleries"}}, entities,
          "Глубина галерей: подъёмник на верхний ярус, логово Ведрана, решётка к колокольне "
-         "(открывается после разговора с Ведраном, флаг knows_tower_path).")
+         "(открывается после разговора с Ведраном, флаг knows_tower_path).",
+         tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken")
 
 
 # ---------------------------------------------------------------- bell_tower
@@ -185,11 +228,14 @@ def bell_tower():
         {"type": "scripture", "id": "notes", "x": 14, "y": 13, "scripture": "scr_cipher_bell_notes", "prop": LECTERN},
         {"type": "pickup", "id": "vessel", "x": 4, "y": 13, "max_health": 1, "message": "toast_health_up"},
         {"type": "door", "id": "to_top", "x": 41, "y": 13, "target_room": "bell_top", "target_spawn": "from_tower"},
+        gear("gear_1", 36, 58), gear("gear_2", 8, 40, big=False), gear("gear_3", 30, 92, big=False),
+        gear("gear_4", 12, 24),
     ]
     save("bell_tower", r, "bell_tower", [5, -4],
          {"left": {"room": "galleries_deep", "spawn": "from_tower"}}, entities,
          "Колокольня: подъём, Служители на уступах, скамья на среднем ярусе, шахта с подъёмником и засовом "
-         "(короткий путь вниз), тайник наверху за стеной 'B', писания звонарей.", background="#131420")
+         "(короткий путь вниз), тайник наверху за стеной 'B', писания звонарей.", background="#131420",
+         parallax=TOWER_BG)
 
 
 # ---------------------------------------------------------------- bell_top
@@ -203,10 +249,13 @@ def bell_top():
         {"type": "gate", "id": "arena_gate", "x": 8, "y": 11, "w": 1, "h": 8, "open_if": "!bell_warden_fight"},
         {"type": "bell_warden", "id": "warden", "x": 30, "y": 18, "arena": [9, 37], "start_x": 13,
          "ceiling": 16, "bell_x": 22, "bell_y": 6, "hp": 24,
+         "sprite": "res://assets/sprites/enemies/bell_warden/bell_warden.json",
+         "bell_prop": BT + "great_bell.png",
          "dialogue_before": "part1_08_bell_warden_before", "dialogue_after": "part1_09_bell_warden_after"},
     ]
     save("bell_top", r, "bell_tower", [5, -5], {}, entities,
-         "Вершина колокольни: Колокол и Хранитель. Решётка закрывает арену на время боя.", background="#15161f")
+         "Вершина колокольни: Колокол и Хранитель. Решётка закрывает арену на время боя.", background="#15161f",
+         parallax=TOWER_BG)
 
 
 if __name__ == "__main__":

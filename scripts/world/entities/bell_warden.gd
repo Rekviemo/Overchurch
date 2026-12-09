@@ -7,7 +7,9 @@ extends RoomEntity
 ##  "start_x": клетка, с которой начинается встреча,
 ##  "dialogue_before":"part1_08_bell_warden_before",
 ##  "dialogue_after":"part1_09_bell_warden_after",
-##  "bell_x":клетка, "bell_y":клетка (центр Колокола), "hp":24}
+##  "bell_x":клетка, "bell_y":клетка (центр Колокола), "hp":24,
+##  "sprite":"res://assets/sprites/enemies/bell_warden/bell_warden.json"?,
+##  "bell_prop":"res://assets/sprites/props/bell_tower/great_bell.png"?}
 ##
 ## Ход встречи:
 ##  1) Путник заходит за start_x → диалог «до» (первый раз) или сразу бой.
@@ -26,7 +28,10 @@ extends RoomEntity
 
 enum S { WAIT, INTRO, IDLE, WALK, SLAM_WINDUP, SLAM, TOLL_WINDUP, TOLL, DEBRIS, STAGGER, DEAD, GONE }
 
-const SIZE := Vector2(40, 72)
+const SIZE := Vector2(44, 88)
+## Цепи в листе bell_warden.json уходят за верх кадра: x относительно опоры.
+const CHAIN_X := [-14.0, 6.0, 22.0]
+const STRIKE_FRAME_TIME := 0.4   # в анимации strike удар об пол на 4-м кадре при 10 fps
 const WAVE_SPEED := 5.0      # U/с
 const WAVE_SPEED_2 := 6.5
 
@@ -46,6 +51,7 @@ var _waves_left := 0
 var _fade := 1.0
 var _bell_pos := Vector2.ZERO
 var _bell_broken := false
+var _bell_sprite: Sprite2D
 
 var _hit_area: Area2D
 var _contact: Area2D
@@ -67,6 +73,7 @@ func setup() -> void:
 	_bell_pos = Vector2(float(data.get("bell_x", 20)) * T + T * 0.5, float(data.get("bell_y", 5)) * T) - position
 	_bell_broken = Game.has_flag(&"seal_order_broken") or Game.is_seal_broken(&"order")
 	Game.set_flag(&"bell_warden_fight", false)
+	_make_bell_sprite()
 
 	if Game.has_flag(&"bell_warden_defeated"):
 		state = S.GONE
@@ -101,6 +108,8 @@ func setup() -> void:
 	add_child(_slam_area)
 
 	_sprite = try_sprite("idle")
+	if _sprite:
+		_sprite.animation_finished.connect(_on_anim_finished)
 	Dialogue.event_fired.connect(_on_event)
 	_build_bar()
 
@@ -128,6 +137,7 @@ func _on_event(ev: Dictionary) -> void:
 			tw.tween_callback(func() -> void: state = S.GONE)
 		"bell_break":
 			_bell_broken = true
+			_apply_bell_broken()
 			var w := world()
 			if w:
 				w.shake(0.6)
@@ -160,7 +170,28 @@ func _player() -> Player:
 func _go(s: S, t: float = 0.0) -> void:
 	state = s
 	_t = t
+	if _sprite:
+		match s:
+			S.SLAM_WINDUP, S.TOLL_WINDUP:
+				_play("strike", STRIKE_FRAME_TIME / maxf(t, 0.05))
+			S.STAGGER:
+				_play("hurt")
+			S.IDLE, S.WALK:
+				if _sprite.animation != &"strike" or not _sprite.is_playing():
+					_play("idle")
 	queue_redraw()
+
+
+func _play(anim: String, speed: float = 1.0) -> void:
+	if _sprite and _sprite.sprite_frames.has_animation(anim):
+		_sprite.speed_scale = speed
+		_sprite.stop()
+		_sprite.play(anim)
+
+
+func _on_anim_finished() -> void:
+	if state != S.DEAD and state != S.GONE and _sprite.animation != &"death":
+		_play("idle")
 
 
 func _physics_process(delta: float) -> void:
@@ -332,6 +363,7 @@ func _defeat() -> void:
 	for n in get_parent().get_children():
 		if n is Wave or n is Rubble:
 			n.queue_free()
+	_play("death")
 	await get_tree().create_timer(1.0).timeout
 	Dialogue.start(String(data.get("dialogue_after", "part1_09_bell_warden_after")))
 
@@ -365,10 +397,16 @@ func _draw_bar() -> void:
 func _draw() -> void:
 	_draw_bell()
 	if state == S.GONE or _fade <= 0.0:
+		if _sprite:
+			_sprite.visible = false
 		return
 	if _sprite:
 		_sprite.scale.x = float(facing)
 		_sprite.modulate = Color(3, 3, 3, _fade) if _flash > 0.0 else Color(1, 1, 1, _fade)
+		var top := -float(_sprite.sprite_frames.get_frame_texture(_sprite.animation, 0).get_height()) + 2.0
+		for cx in CHAIN_X:
+			var x: float = cx * facing
+			draw_line(Vector2(x, top), Vector2(x, top - 400.0), Color(0.05, 0.047, 0.067, _fade), 3.0)
 		return
 	var a := _fade
 	var robe := Color(0.32, 0.30, 0.36, a) if _flash <= 0.0 else Color(1, 0.95, 0.85, a)
@@ -391,7 +429,36 @@ func _draw() -> void:
 		draw_arc(Vector2(0, -SIZE.y - 10), 14, 0, TAU, 12, Color(0.9, 0.8, 0.5, 0.8), 2.0)
 
 
+func _make_bell_sprite() -> void:
+	var path := String(data.get("bell_prop", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	_bell_sprite = Sprite2D.new()
+	_bell_sprite.texture = load(path)
+	_bell_sprite.position = _bell_pos
+	_bell_sprite.z_index = -1
+	add_child(_bell_sprite)
+	if _bell_broken:
+		_apply_bell_broken()
+
+
+func _apply_bell_broken() -> void:
+	if not _bell_sprite:
+		return
+	# Расколотый Колокол: темнеет, оседает и кренится.
+	_bell_sprite.modulate = Color(0.55, 0.5, 0.45)
+	_bell_sprite.rotation = 0.12
+	_bell_sprite.position = _bell_pos + Vector2(6, 10)
+
+
 func _draw_bell() -> void:
+	if _bell_sprite:
+		var top := _bell_sprite.position + Vector2(0, -_bell_sprite.texture.get_height() * 0.5)
+		draw_line(top, top + Vector2(0, -200), Color("#2a2622"), 3.0)
+		if _bell_broken:
+			var c0 := _bell_sprite.position
+			draw_polyline(PackedVector2Array([c0 + Vector2(-4, -50), c0 + Vector2(4, -20), c0 + Vector2(-2, 10), c0 + Vector2(6, 50)]), Color(0.05, 0.04, 0.03), 2.0)
+		return
 	var c := _bell_pos
 	var col := Color("#8a7346") if not _bell_broken else Color("#4a4034")
 	var pts := PackedVector2Array([

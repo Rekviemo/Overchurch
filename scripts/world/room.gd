@@ -12,6 +12,7 @@ extends Node2D
 ##   "background": "#rrggbb" — цвет фона, если нет параллакса
 ##   "tileset": "res://assets/sprites/tiles/<область>/tileset.json" — чем рисовать
 ##       '#' и '=' (формат треда спрайтов). Без него — плоская заглушка.
+##   "ledge_tile": "ledge_broken" — каким тайлом рисовать '=' (по умолчанию ledge_wood)
 ##   "parallax": [{"texture": "res://...png", "scroll": [x, y], "alpha": 1.0}]
 ##       — слои фона от дальнего к ближнему; scroll 0 = неподвижен на экране.
 ##
@@ -380,7 +381,7 @@ func _draw_tiled() -> void:
 					else:
 						_draw_tile(_tile("floor_fill_%d" % ((x * 5 + y * 11) % 3), "floor_fill_0"), p)
 				"=":
-					_draw_tile(_tile("ledge_wood"), p)
+					_draw_tile(_tile(String(data.get("ledge_tile", "ledge_wood")), "ledge_wood"), p)
 				"^":
 					if _spikes_tex:
 						draw_texture_rect(_spikes_tex, Rect2(p, Vector2(T, T)), false)
