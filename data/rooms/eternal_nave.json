@@ -11,40 +11,54 @@
  "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/far.png",
    "scroll": [
     0.0,
     0.0
-   ]
+   ],
+   "if": "!seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/far_after.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/mid.png",
    "scroll": [
     0.3,
     0.0
-   ]
+   ],
+   "if": "!seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/mid_after.png",
    "scroll": [
     0.3,
     0.0
-   ]
+   ],
+   "if": "seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
-   "scroll": [
-    0.85,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/fg.png",
    "scroll": [
     1.25,
     0.0
    ],
-   "z": 10
+   "z": 10,
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/fg_after.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "seal:time"
   }
  ],
  "map": [
@@ -106,20 +120,63 @@
    "id": "pews1",
    "x": 12,
    "y": 18,
-   "inspect": "nave_pews",
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "inspect": "nave_pews"
+  },
+  {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
   },
   {
    "type": "prop",
    "x": 17,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 17,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
   },
   {
    "type": "prop",
    "x": 22,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
   },
   {
    "type": "trigger",
@@ -144,7 +201,7 @@
    "id": "bench",
    "x": 34,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png"
   },
   {
    "type": "scripture",

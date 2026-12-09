@@ -17,10 +17,25 @@ func _ready() -> void:
 	bg.color = Color("0b0b0f")
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(bg)
+	# Концовка «Выход»: за титрами — оазис на месте пустоши (GDD §10.3).
+	if Game.has_flag(&"ending_exit"):
+		for l in ["sky", "far", "mid"]:
+			var path := "res://assets/sprites/backgrounds/epilogue_oasis/%s.png" % l
+			if ResourceLoader.exists(path):
+				var tr := TextureRect.new()
+				tr.texture = load(path)
+				tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+				layer.add_child(tr)
+		var shade := ColorRect.new()
+		shade.color = Color(0, 0, 0, 0.35)
+		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(shade)
 	_label = Label.new()
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override("font_size", 14)
 	_label.add_theme_color_override("font_color", Color("e8d9a8"))
+	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_label.add_theme_constant_override("outline_size", 4)
 	_label.size = Vector2(640, 10)
 	_label.position = Vector2(0, 380)
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/text/%s/credits.json" % Dialogue.locale)) \

@@ -30,16 +30,27 @@ def flat(w, open_right=False):
 
 
 def area(name, tiles=None):
+    """Слои фона; если есть <слой>_after.png — пара слоёв с условием печати Времени."""
     tiles = tiles or name
     bg = name if os.path.exists(f"{root}/assets/sprites/backgrounds/{name}/far.png") else "temple_hall"
     if not os.path.exists(f"{root}/assets/sprites/tiles/{tiles}/tileset.json"):
         tiles = "temple_hall"
-    return {"background": "#16151c", "tileset": S + f"tiles/{tiles}/tileset.json",
-            "parallax": [{"texture": S + f"backgrounds/{bg}/far.png", "scroll": [0.0, 0.0]},
-                         {"texture": S + f"backgrounds/{bg}/mid.png", "scroll": [0.3, 0.0]}]
-            + ([{"texture": S + f"backgrounds/{bg}/light_shafts.png", "scroll": [0.3, 0.0]}]
-               if os.path.exists(f"{root}/assets/sprites/backgrounds/{bg}/light_shafts.png") else [])
-            + depth(bg)}
+    spec = [("far", [0.0, 0.0], None), ("mid", [0.3, 0.0], None), ("light_shafts", [0.3, 0.0], None),
+            ("near", [0.85, 0.0], None), ("fg", [1.25, 0.0], 10)]
+    layers = []
+    for layer, scroll, z in spec:
+        base = f"{root}/assets/sprites/backgrounds/{bg}/{layer}.png"
+        if not os.path.exists(base):
+            continue
+        after = os.path.exists(f"{root}/assets/sprites/backgrounds/{bg}/{layer}_after.png")
+        for suffix, cond in ([("", "!seal:time"), ("_after", "seal:time")] if after else [("", None)]):
+            l = {"texture": S + f"backgrounds/{bg}/{layer}{suffix}.png", "scroll": scroll}
+            if z is not None:
+                l["z"] = z
+            if cond:
+                l["if"] = cond
+            layers.append(l)
+    return {"background": "#16151c", "tileset": S + f"tiles/{tiles}/tileset.json", "parallax": layers}
 
 
 def who(sid, color):
@@ -61,6 +72,15 @@ def save(room):
 
 
 TIME = "seal:time"
+SG = S + "props/still_gardens/"
+EN = S + "props/eternal_nave/"
+EX = S + "props/the_exit/"
+
+
+def timed(x, base, after, **kw):
+    """Пропс, который меняется после печати Времени."""
+    return [{"type": "prop", "x": x, "y": F, "prop": base, "if": "!" + TIME, **kw},
+            {"type": "prop", "x": x, "y": F, "prop": after, "if": TIME, **kw}]
 
 save({
  "id": "still_gardens", "location": "still_gardens", "map_pos": [-6, 0], "status": "draft",
@@ -72,9 +92,15 @@ save({
   {"type": "use", "id": "to_reading", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "reading_rooms", "then_spawn": "from_gardens"},
   {"type": "inspect", "id": "tree1", "x": 14, "y": F, "inspect": "garden_tree"},
-  {"type": "rest_point", "id": "bench", "x": 20, "y": F, "prop": T + "pew.png"},
+  *timed(11, SG + "sapling.png", SG + "sapling_after.png"),
+  {"type": "rest_point", "id": "bench", "x": 20, "y": F, "prop": SG + "garden_bench.png"},
+  *timed(36, SG + "fountain.png", SG + "fountain_after.png"),
+  {"type": "prop", "x": 43, "y": F, "prop": SG + "leaf_yellow.png", "if": TIME},
+  {"type": "prop", "x": 24, "y": F, "prop": SG + "leaf_glass.png", "if": "!" + TIME},
+  *timed(52, SG + "sapling.png", SG + "sapling_after.png"),
   {"type": "npc", "id": "ivel", "x": 30, "y": F, "dialogue": "part3_01_ivel", "if": "!" + TIME, **who("ivel", "#4e5e3a")},
-  {"type": "npc", "id": "ivel_autumn", "x": 30, "y": F, "dialogue": "part3_05_ivel_autumn", "if": TIME, **who("ivel", "#4e5e3a")},
+  {"type": "npc", "id": "ivel_autumn", "x": 30, "y": F, "dialogue": "part3_05_ivel_autumn", "if": TIME, "anim": "idle_after",
+   **who("ivel", "#4e5e3a")},
   {"type": "inspect", "id": "tree2", "x": 40, "y": F, "inspect": "garden_tree"},
   {"type": "inspect", "id": "tree3", "x": 56, "y": F, "inspect": "garden_tree"},
   {"type": "use", "id": "to_gallery", "x": 67, "y": F, "prompt": "prompt_enter", "prop": DOOR,
@@ -91,12 +117,14 @@ save({
   {"type": "spawn", "id": "from_exit", "x": 40, "y": F},
   {"type": "use", "id": "to_gallery", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "hourless_gallery", "then_spawn": "from_nave"},
-  {"type": "inspect", "id": "pews1", "x": 12, "y": F, "inspect": "nave_pews", "prop": T + "pew.png"},
-  {"type": "prop", "x": 17, "y": F, "prop": T + "pew.png"},
-  {"type": "prop", "x": 22, "y": F, "prop": T + "pew.png"},
+  {"type": "inspect", "id": "pews1", "x": 12, "y": F, "inspect": "nave_pews"},
+  *timed(12, EN + "pew.png", EN + "pew_after.png"),
+  *timed(17, EN + "pew.png", EN + "pew_after.png"),
+  *timed(22, EN + "pew.png", EN + "pew_after.png"),
+  *timed(38, EN + "pew.png", EN + "pew_after.png"),
   {"type": "trigger", "id": "keeper_seen", "x": 26, "y": F, "w": 2, "h": 6, "dialogue": "part3_02_keeper_nave"},
   {"type": "prop", "id": "keeper", "x": 30, "y": F, "sprite": S + "npc/keeper/keeper.json", "flip": True, "if": "!saw_keeper_nave"},
-  {"type": "rest_point", "id": "bench", "x": 34, "y": F, "prop": T + "pew.png"},
+  {"type": "rest_point", "id": "bench", "x": 34, "y": F, "prop": EN + "pew.png"},
   scr("scr_apocrypha_gods_time", 46, T + "books.png"),
   {"type": "npc", "id": "vedran_edge", "x": 54, "y": F, "dialogue": "part3_09_vedran_edge", "if": TIME,
    "sprite": S + "npc/vedran/vedran.json"},
@@ -115,11 +143,12 @@ save({
   {"type": "spawn", "id": "from_nave", "x": 5, "y": F},
   {"type": "spawn", "id": "trial", "x": 35, "y": F},
   {"type": "final_trial", "id": "trial", "x": 35, "y": F, "arena": [6, 64], "ceiling": 4, "duration": 45, "door_x": 64},
-  {"type": "use", "id": "to_nave", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
+  {"type": "use", "id": "to_nave", "x": 3, "y": F, "prompt": "prompt_enter", "prop": EX + "door_closed.png",
    "then_room": "eternal_nave", "then_spawn": "from_exit", "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"},
   {"type": "npc", "id": "keeper", "x": 58, "y": F, "dialogue": "part4_01_keeper_exit", "sprite": S + "npc/keeper/keeper.json",
    "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"},
-  {"type": "prop", "id": "last_door", "x": 64, "y": F, "prop": S + "props/common/gate.png"},
-  {"type": "prop", "x": 52, "y": F, "prop": T + "candle_stand.png"},
+  {"type": "prop", "id": "last_door", "x": 64, "y": F, "prop": EX + "door_closed.png", "if": "!final_trial_done"},
+  {"type": "prop", "id": "last_door_open", "x": 64, "y": F, "prop": EX + "door_open.png", "if": "final_trial_done"},
+  {"type": "prop", "x": 50, "y": F, "prop": EX + "bench.png"},
  ]})
 print("ok")

@@ -11,40 +11,70 @@
  "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/still_gardens/far.png",
    "scroll": [
     0.0,
     0.0
-   ]
+   ],
+   "if": "!seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/still_gardens/far_after.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/mid.png",
    "scroll": [
     0.3,
     0.0
-   ]
+   ],
+   "if": "!seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
+   "texture": "res://assets/sprites/backgrounds/still_gardens/mid_after.png",
    "scroll": [
     0.3,
     0.0
-   ]
+   ],
+   "if": "seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "texture": "res://assets/sprites/backgrounds/still_gardens/near.png",
    "scroll": [
     0.85,
     0.0
-   ]
+   ],
+   "if": "!seal:time"
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "texture": "res://assets/sprites/backgrounds/still_gardens/near_after.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/fg.png",
    "scroll": [
     1.25,
     0.0
    ],
-   "z": 10
+   "z": 10,
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/fg_after.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "seal:time"
   }
  ],
  "map": [
@@ -103,11 +133,67 @@
    "inspect": "garden_tree"
   },
   {
+   "type": "prop",
+   "x": 11,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/sapling.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 11,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/sapling_after.png",
+   "if": "seal:time"
+  },
+  {
    "type": "rest_point",
    "id": "bench",
    "x": 20,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+   "prop": "res://assets/sprites/props/still_gardens/garden_bench.png"
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/fountain.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/fountain_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 43,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/leaf_yellow.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 24,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/leaf_glass.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 52,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/sapling.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 52,
+   "y": 18,
+   "prop": "res://assets/sprites/props/still_gardens/sapling_after.png",
+   "if": "seal:time"
   },
   {
    "type": "npc",
@@ -116,7 +202,7 @@
    "y": 18,
    "dialogue": "part3_01_ivel",
    "if": "!seal:time",
-   "color": "#4e5e3a"
+   "sprite": "res://assets/sprites/npc/ivel/ivel.json"
   },
   {
    "type": "npc",
@@ -125,7 +211,8 @@
    "y": 18,
    "dialogue": "part3_05_ivel_autumn",
    "if": "seal:time",
-   "color": "#4e5e3a"
+   "anim": "idle_after",
+   "sprite": "res://assets/sprites/npc/ivel/ivel.json"
   },
   {
    "type": "inspect",

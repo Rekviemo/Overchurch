@@ -299,7 +299,8 @@ func _build_parallax(layers: Array) -> void:
 	for raw in layers:
 		var l: Dictionary = raw
 		var path := String(l.get("texture", ""))
-		if not ResourceLoader.exists(path):
+		# "if" у слоя: например фон после печати Времени ("seal:time") вместо обычного ("!seal:time").
+		if not ResourceLoader.exists(path) or (l.has("if") and not Game.check_condition(String(l["if"]))):
 			continue
 		var tex: Texture2D = load(path)
 		var px := Parallax2D.new()

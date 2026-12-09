@@ -11,40 +11,25 @@
  "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
  "parallax": [
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "texture": "res://assets/sprites/backgrounds/the_exit/far.png",
    "scroll": [
     0.0,
     0.0
    ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "texture": "res://assets/sprites/backgrounds/the_exit/mid.png",
    "scroll": [
     0.3,
     0.0
    ]
   },
   {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
-   "scroll": [
-    0.3,
-    0.0
-   ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "texture": "res://assets/sprites/backgrounds/the_exit/near.png",
    "scroll": [
     0.85,
     0.0
    ]
-  },
-  {
-   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
-   "scroll": [
-    1.25,
-    0.0
-   ],
-   "z": 10
   }
  ],
  "map": [
@@ -104,7 +89,7 @@
    "x": 3,
    "y": 18,
    "prompt": "prompt_enter",
-   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "prop": "res://assets/sprites/props/the_exit/door_closed.png",
    "then_room": "eternal_nave",
    "then_spawn": "from_exit",
    "if": "!ending_exit_chosen !ending_keeper_chosen !ending_liberation_chosen !ending_last_page_chosen"
@@ -123,13 +108,22 @@
    "id": "last_door",
    "x": 64,
    "y": 18,
-   "prop": "res://assets/sprites/props/common/gate.png"
+   "prop": "res://assets/sprites/props/the_exit/door_closed.png",
+   "if": "!final_trial_done"
   },
   {
    "type": "prop",
-   "x": 52,
+   "id": "last_door_open",
+   "x": 64,
    "y": 18,
-   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+   "prop": "res://assets/sprites/props/the_exit/door_open.png",
+   "if": "final_trial_done"
+  },
+  {
+   "type": "prop",
+   "x": 50,
+   "y": 18,
+   "prop": "res://assets/sprites/props/the_exit/bench.png"
   }
  ]
 }
