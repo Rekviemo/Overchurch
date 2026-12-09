@@ -1,0 +1,147 @@
+{
+ "id": "church_evening",
+ "status": "draft",
+ "note": "Пролог, этапы 2-3: ужин со служителем, осмотр, сон на скамье (GDD 12.2-12.3).",
+ "background": "#1a1410",
+ "tileset": "res://assets/sprites/tiles/church/tileset.json",
+ "tile_prefix": "wood",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/church/room_evening.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "map": [
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "door",
+   "x": 6,
+   "y": 18
+  },
+  {
+   "type": "prop",
+   "x": 4,
+   "y": 18,
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "z": -2
+  },
+  {
+   "type": "inspect",
+   "id": "window",
+   "x": 10,
+   "y": 18,
+   "inspect": "church_window"
+  },
+  {
+   "type": "prop",
+   "id": "table",
+   "x": 18,
+   "y": 18,
+   "prop": "res://assets/sprites/props/church/table.png"
+  },
+  {
+   "type": "prop",
+   "x": 16,
+   "y": 18,
+   "oy": -26,
+   "prop": "res://assets/sprites/props/church/bread.png",
+   "if": "!supper_done"
+  },
+  {
+   "type": "prop",
+   "x": 20,
+   "y": 18,
+   "oy": -26,
+   "prop": "res://assets/sprites/props/church/jug.png"
+  },
+  {
+   "type": "npc",
+   "id": "keeper",
+   "x": 22,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/keeper/keeper.json",
+   "dialogue": "prologue_03_supper",
+   "if": "!supper_done"
+  },
+  {
+   "type": "prop",
+   "id": "keeper_after",
+   "x": 22,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/keeper/keeper.json",
+   "flip": true,
+   "if": "supper_done"
+  },
+  {
+   "type": "inspect",
+   "id": "book",
+   "x": 26,
+   "y": 18,
+   "inspect": "church_book"
+  },
+  {
+   "type": "inspect",
+   "id": "candle",
+   "x": 29,
+   "y": 18,
+   "inspect": "church_candle",
+   "prop": "res://assets/sprites/props/church/candle_single.png"
+  },
+  {
+   "type": "inspect",
+   "id": "bench_look",
+   "x": 33,
+   "y": 18,
+   "inspect": "church_bench",
+   "prop": "res://assets/sprites/props/church/bench_blanket.png",
+   "if": "!supper_done"
+  },
+  {
+   "type": "use",
+   "id": "bench_sleep",
+   "x": 33,
+   "y": 18,
+   "prompt": "prompt_rest",
+   "prop": "res://assets/sprites/props/church/bench_blanket.png",
+   "dialogue": "prologue_04_night",
+   "then_room": "church_morning",
+   "then_spawn": "bench",
+   "if": "supper_done"
+  },
+  {
+   "type": "inspect",
+   "id": "icons",
+   "x": 36,
+   "y": 18,
+   "inspect": "church_icons"
+  }
+ ]
+}
