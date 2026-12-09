@@ -1,0 +1,11 @@
+{
+  "id": "prologue_01b_church_sighted",
+  "status": "draft",
+  "note": "Срабатывает, когда в кадре впервые появляется церковь.",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "...Свет."},
+    {"speaker": "traveler_thought", "text": "Церковь? Здесь?"},
+    {"speaker": "traveler_thought", "text": "Маленькая. На картах её нет. Впрочем, на моих картах здесь вообще ничего нет."},
+    {"speaker": "traveler_thought", "text": "Где свет, там обычно и люди. Попрошу ночлега. И хлеба, если повезёт.", "set_flag": "saw_church"}
+  ]
+}

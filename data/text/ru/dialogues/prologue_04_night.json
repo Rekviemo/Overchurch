@@ -1,0 +1,11 @@
+{
+  "id": "prologue_04_night",
+  "status": "draft",
+  "note": "Герой ложится спать на скамью. До этого игрок может свободно осмотреть церковь (тексты в inspect.json, ключи church_*).",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "Тихо. Только где-то далеко — будто колокол. Или ветер в трубах.", "events": [{"type": "sfx", "id": "distant_bell"}]},
+    {"speaker": "traveler_thought", "text": "Странно. Снаружи я не видел колокольни."},
+    {"speaker": "traveler_thought", "text": "Ладно. Утром разберусь."},
+    {"speaker": "", "text": "", "events": [{"type": "fade", "to": "black", "seconds": 3}], "set_flag": "slept_in_church"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "prologue_05_morning",
+  "status": "draft",
+  "note": "Утро в церкви. Дальше: prologue_05b_take_bread (игрок берёт хлеб), prologue_05c_reveal (открывает дверь).",
+  "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "fade", "to": "scene", "seconds": 2}]},
+    {"speaker": "traveler_thought", "text": "Утро. Кажется, впервые за неделю выспался."},
+    {"speaker": "traveler_thought", "text": "Старика нет. На столе — хлеб, завёрнутый в ткань. Для меня?"}
+  ]
+}
