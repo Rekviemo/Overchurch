@@ -37,6 +37,10 @@
 | `ui/health_full.png`, `health_empty.png` | Здоровье: горящая / погасшая свеча 12×16 |
 | `ui/interact_prompt.png` | Стрелка-подсказка над объектом 9×7 |
 
+| `tiles/lantern_village/` | Посёлок: walkway_0..2 (деревянный настил, one-way), floor_top/fill_0..1 |
+| `props/lantern_village/` | house (жилище в арке, 96×112), workbench (мастерская Тессы), crate, barrel; листы lantern_small (8×14), lantern_big (12×20), chimes (колокольчики 32×18), у листов pivot сверху: вешать за крюк |
+| `backgrounds/lantern_village/` | `far.png` (ярусы жилищ с огнями), `mid.png` (огромные арки-опоры) |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -47,6 +51,7 @@ python3 temple.py <out>/sprites    # зал Храма
 python3 wasteland.py <out>/sprites # пустошь
 python3 church.py <out>/sprites    # церковь изнутри
 python3 npc.py <out>/sprites       # служитель и Тесса
+python3 lantern_village.py <out>/sprites  # посёлок фонарщиков
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
