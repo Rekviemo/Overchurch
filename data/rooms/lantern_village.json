@@ -159,7 +159,8 @@
    "x": 14,
    "y": 18,
    "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
-   "oy": -120
+   "oy": -120,
+   "chain": 260
   },
   {
    "type": "inspect",
@@ -173,7 +174,8 @@
    "x": 25,
    "y": 18,
    "sprite": "res://assets/sprites/props/lantern_village/chimes.json",
-   "oy": -150
+   "oy": -150,
+   "chain": 240
   },
   {
    "type": "prop",
@@ -218,14 +220,16 @@
    "x": 40,
    "y": 18,
    "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
-   "oy": -100
+   "oy": -100,
+   "chain": 280
   },
   {
    "type": "prop",
    "x": 48,
    "y": 18,
    "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
-   "oy": -130
+   "oy": -130,
+   "chain": 250
   },
   {
    "type": "npc",
@@ -331,7 +335,8 @@
    "x": 82,
    "y": 18,
    "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
-   "oy": -110
+   "oy": -110,
+   "chain": 270
   }
  ],
  "background": "#1b1d26"
