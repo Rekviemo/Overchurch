@@ -1,6 +1,8 @@
 extends Node
 ## Музыка и звуки. Audio.play_music(Audio.MUSIC_SACRED_SPACE)
 
+signal music_started(path: String)
+
 const MUSIC_SACRED_SPACE := "res://assets/audio/music/Sacred Space.mp3"
 ## id музыки из текстов (events play_music) → файл.
 const MUSIC := {
@@ -33,6 +35,7 @@ func play_music(path: String, fade_in: float = 0.0, from_position: float = 0.0) 
 	_music.stream = stream
 	_music.volume_db = -40.0 if fade_in > 0.0 else 0.0
 	_music.play(from_position)
+	music_started.emit(path)
 	if fade_in > 0.0:
 		_tween = create_tween()
 		_tween.tween_property(_music, "volume_db", 0.0, fade_in)

@@ -78,9 +78,10 @@ scripts/                  .gd, зеркалят scenes/
 
 | Имя | Что делает |
 |---|---|
-| `Game` | флаги (`set_flag`, `has_flag`, `check_condition("flag !flag ability:x seal:order")`), печати (`break_seal(&"order"/&"memory"/&"time")` → флаги `seal_order/…`), способности (`grant_ability`, `has_ability`), здоровье (`health`, `max_health`, `damage`, `heal`, сигнал `health_changed`), `respawn_room/respawn_spawn`, `save_game/load_game/new_game`, блокировка ввода (`lock_input(reason)`, `unlock_input(reason)`, `is_input_locked()`), `change_scene` |
-| `Audio` | `play_music(path, fade_in, from)`, `stop_music(fade)`, `play_sfx(path)` |
-| `Dialogue` | `start(id)`, `ui(key)`, `scripture(id)`, сигналы `dialogue_started/line_shown/dialogue_finished` |
+| `Game` | предметы (`give_item`, `take_item`, `has_item`, `inventory`), `set_ui_hidden` + сигнал `ui_visibility_changed` для HUD; флаги (`set_flag`, `has_flag`, `check_condition("flag !flag ability:x seal:order")`), печати (`break_seal(&"order"/&"memory"/&"time")` → флаги `seal_order/…`), способности (`grant_ability`, `has_ability`), здоровье (`health`, `max_health`, `damage`, `heal`, сигнал `health_changed`), `respawn_room/respawn_spawn`, `save_game/load_game/new_game`, блокировка ввода (`lock_input(reason)`, `unlock_input(reason)`, `is_input_locked()`), `change_scene` |
+| `Audio` | `play_music(path, fade_in, from)`, `play_music_id("sacred_space")`, `stop_music(fade)`, `play_sfx(path)`, `play_sfx_id(id)` → `assets/audio/sfx/<id>.ogg|wav|mp3` (если файла нет — тишина) |
+| `Dialogue` | `start(id)`, `inspect(id)`, `ui(key, {подстановки})`, `scripture(id)`, `item(id)`, `location(id)`; сигналы `dialogue_started/line_shown(line, choices)/dialogue_finished`; события реплик `camera`, `scene` и неизвестные приходят в `event_fired(ev)` — их обрабатывает сцена и, если нужно, отвечает `Dialogue.notify("имя")` для `wait until` |
+| `Screen` | `await Screen.fade("black" \| "scene", seconds)` |
 | `Flow` | порядок сцен вступления (GDD §12); сцена этапа в конце вызывает `Flow.next()` |
 | `DialogueBox` | временное окно диалога |
 
