@@ -44,6 +44,13 @@ func _on_dialogue_finished(id: String) -> void:
 
 func _then() -> void:
 	if data.has("then_room"):
+		var target := String(data["then_room"])
+		if not FileAccess.file_exists(Room.ROOMS_DIR + target + ".json"):
+			push_warning("use: комнаты %s ещё нет" % target)
+			var w0 := world()
+			if w0:
+				w0.toast(Dialogue.ui("toast_path_closed"))
+			return
 		var w := world()
 		if w:
 			w.change_room(String(data["then_room"]), String(data.get("then_spawn", "default")))

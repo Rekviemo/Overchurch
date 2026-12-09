@@ -1,0 +1,148 @@
+{
+ "id": "church_court",
+ "location": "church_court",
+ "map_pos": [
+  3,
+  0
+ ],
+ "status": "draft",
+ "note": "Часть I, сцены 2 и 9: настоятель, книга пришедших, ворота к колокольне.",
+ "map": [
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "..........................................................##",
+  "..........................................................##",
+  "..........................................................##",
+  "..........................................................##",
+  "..........................................................##",
+  "..........................................................##",
+  "############################################################",
+  "############################################################",
+  "############################################################",
+  "############################################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "lantern_village",
+   "spawn": "from_court"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_village",
+   "x": 4,
+   "y": 18
+  },
+  {
+   "type": "prop",
+   "x": 10,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/banner.png",
+   "oy": -60
+  },
+  {
+   "type": "inspect",
+   "id": "choir",
+   "x": 16,
+   "y": 18,
+   "inspect": "court_choir",
+   "prop": "res://assets/sprites/props/temple_hall/candles_floor.png"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+  },
+  {
+   "type": "prop",
+   "x": 26,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/pew.png"
+  },
+  {
+   "type": "inspect",
+   "id": "book",
+   "x": 31,
+   "y": 18,
+   "inspect": "court_book",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "npc",
+   "id": "abbot",
+   "x": 35,
+   "y": 18,
+   "dialogue": "part1_04_abbot",
+   "if": "!seal_order_broken",
+   "color": "#2e2a3e"
+  },
+  {
+   "type": "npc",
+   "id": "abbot_after",
+   "x": 35,
+   "y": 18,
+   "dialogue": "part1_11_abbot_after",
+   "if": "seal_order_broken",
+   "color": "#2e2a3e"
+  },
+  {
+   "type": "prop",
+   "x": 40,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  },
+  {
+   "type": "prop",
+   "x": 46,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/chandelier.png",
+   "oy": -170
+  },
+  {
+   "type": "inspect",
+   "id": "gate",
+   "x": 54,
+   "y": 18,
+   "inspect": "court_gate",
+   "prop": "res://assets/sprites/props/common/gate.png"
+  }
+ ],
+ "background": "#1b1d26",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/light_shafts.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  }
+ ]
+}
