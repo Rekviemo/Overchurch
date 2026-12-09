@@ -1,0 +1,29 @@
+{
+  "frame_w": 32,
+  "frame_h": 40,
+  "pivot": [
+    15,
+    38
+  ],
+  "facing": "right",
+  "animations": {
+    "walk": {
+      "row": 0,
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    "hurt": {
+      "row": 1,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "row": 2,
+      "frames": 4,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

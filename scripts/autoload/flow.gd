@@ -32,7 +32,27 @@ func next() -> void:
 	_step += 1
 	while _step < INTRO.size() and not ResourceLoader.exists(INTRO[_step]):
 		_step += 1
-	if _step < INTRO.size():
+	_open_step()
+
+
+## Номер текущего этапа (пишется в сохранение).
+func current_step() -> int:
+	return _step
+
+
+## Продолжить с сохранённого этапа (Game.load_game() уже восстановил respawn_room).
+func resume(step: int) -> void:
+	_step = clampi(step, 0, INTRO.size())
+	_open_step()
+
+
+func to_title() -> void:
+	get_tree().paused = false
+	Game.change_scene("res://scenes/main/main.tscn")
+
+
+func _open_step() -> void:
+	if _step < INTRO.size() and ResourceLoader.exists(INTRO[_step]):
 		Game.change_scene(INTRO[_step])
 	elif ResourceLoader.exists(FALLBACK_ROOM):
 		Game.change_scene(FALLBACK_ROOM)

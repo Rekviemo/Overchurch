@@ -3,7 +3,12 @@ extends CanvasLayer
 ## interact/jump — дальше; move_up/move_down + interact — выбор варианта.
 ## traveler_thought — курсивом без имени; пустой speaker — ремарка без имени.
 
+const UI := "res://assets/sprites/ui/"
+## Портреты: assets/sprites/ui/portrait_<speaker>.png; traveler_thought берёт портрет путника.
+const PORTRAIT_ALIAS := {"traveler_thought": "traveler"}
+
 var _panel: PanelContainer
+var _portrait: TextureRect
 var _name: Label
 var _text: RichTextLabel
 var _choices_box: VBoxContainer
@@ -21,18 +26,39 @@ func _ready() -> void:
 	_panel.anchor_bottom = 1.0
 	_panel.offset_left = 24
 	_panel.offset_right = -24
-	_panel.offset_top = -112
+	_panel.offset_top = -120
 	_panel.offset_bottom = -16
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.05, 0.08, 0.92)
-	style.border_color = Color("b89b5e")
-	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
+	var style: StyleBox
+	if ResourceLoader.exists(UI + "dialogue_frame.png"):
+		var tex := StyleBoxTexture.new()
+		tex.texture = load(UI + "dialogue_frame.png")
+		tex.texture_margin_left = 16
+		tex.texture_margin_right = 16
+		tex.texture_margin_top = 16
+		tex.texture_margin_bottom = 16
+		tex.set_content_margin_all(12)
+		style = tex
+	else:
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = Color(0.05, 0.05, 0.08, 0.92)
+		flat.border_color = Color("b89b5e")
+		flat.set_border_width_all(1)
+		flat.set_content_margin_all(10)
+		style = flat
 	_panel.add_theme_stylebox_override("panel", style)
 	add_child(_panel)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	_panel.add_child(h)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(64, 64)
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(_portrait)
 	var v := VBoxContainer.new()
-	_panel.add_child(v)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
 	_name = Label.new()
 	_name.add_theme_color_override("font_color", Color("b89b5e"))
 	_name.add_theme_font_size_override("font_size", 12)
@@ -58,6 +84,10 @@ func _on_line(line: Dictionary, choices: Array) -> void:
 	var who := Dialogue.speaker_name(sp) if sp != "" else ""
 	_name.text = who
 	_name.visible = who != ""
+	var pid: String = PORTRAIT_ALIAS.get(sp, sp)
+	var ppath := UI + "portrait_%s.png" % pid
+	_portrait.texture = load(ppath) if pid != "" and ResourceLoader.exists(ppath) else null
+	_portrait.visible = _portrait.texture != null
 	var body := str(line.get("text", "")).replace("[", "[lb]")
 	if sp == "traveler_thought":
 		body = "[i][color=#c9c2b0]%s[/color][/i]" % body
