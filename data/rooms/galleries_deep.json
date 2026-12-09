@@ -133,6 +133,16 @@
    "x": 8,
    "y": 17,
    "dialogue": "part1_06_vedran",
+   "if": "!seal:order",
+   "sprite": "res://assets/sprites/npc/vedran/vedran.json"
+  },
+  {
+   "type": "npc",
+   "id": "vedran_after",
+   "x": 8,
+   "y": 17,
+   "dialogue": "part1_12_vedran_after",
+   "if": "seal:order",
    "sprite": "res://assets/sprites/npc/vedran/vedran.json"
   },
   {

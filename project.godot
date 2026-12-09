@@ -23,6 +23,7 @@ DialogueBox="*res://scenes/ui/dialogue_box.tscn"
 AreaTitle="*res://scripts/ui/area_title.gd"
 PauseMenu="*res://scripts/ui/pause_menu.gd"
 Endings="*res://scripts/autoload/endings.gd"
+Moments="*res://scripts/autoload/moments.gd"
 
 [display]
 

@@ -271,10 +271,26 @@ func _build_entities() -> void:
 	_refresh_conditions()
 
 
+var _conditions_ready := false
+
+
 func _refresh_conditions() -> void:
 	for e in _conditional:
-		if is_instance_valid(e):
-			e.set_active(Game.check_condition(String(e.data["if"])))
+		if not is_instance_valid(e):
+			continue
+		var on := Game.check_condition(String(e.data["if"]))
+		if not on and e.visible and _conditions_ready:
+			# Посреди игры (например после диалога) сущность не пропадает рывком, а тает.
+			e.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+			var tw := e.create_tween()
+			tw.tween_property(e, "modulate:a", 0.0, 0.8)
+			tw.tween_callback(func() -> void:
+				if not Game.check_condition(String(e.data["if"])):
+					e.set_active(false)
+				e.modulate.a = 1.0)
+		else:
+			e.set_active(on)
+	_conditions_ready = true
 
 
 # ---------------------------------------------------------------- графика
