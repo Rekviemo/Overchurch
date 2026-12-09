@@ -131,31 +131,22 @@
    "prop": "res://assets/sprites/props/temple_hall/pew.png"
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_1",
    "x": 34,
-   "y": 41,
-   "hp": 3,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 41
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_2",
    "x": 58,
-   "y": 41,
-   "hp": 3,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 41
   },
   {
-   "type": "enemy_walker",
-   "id": "acolyte_3",
+   "type": "bell_bearer",
+   "id": "bearer_1",
    "x": 84,
-   "y": 41,
-   "hp": 3,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 41
   },
   {
    "type": "pickup",

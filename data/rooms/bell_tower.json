@@ -218,31 +218,40 @@
    "prop": "res://assets/sprites/props/temple_hall/lectern.png"
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_1",
    "x": 20,
    "y": 61,
    "hp": 3,
-   "speed": 1.2,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "speed": 1.2
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_2",
    "x": 34,
    "y": 43,
    "hp": 3,
-   "speed": 1.4,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "speed": 1.4
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_3",
    "x": 22,
    "y": 97,
    "hp": 3,
-   "speed": 1.4,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "speed": 1.4
+  },
+  {
+   "type": "candle_wisp",
+   "id": "wisp_1",
+   "x": 24,
+   "y": 80
+  },
+  {
+   "type": "candle_wisp",
+   "id": "wisp_2",
+   "x": 26,
+   "y": 32
   },
   {
    "type": "scripture",

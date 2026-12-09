@@ -214,31 +214,28 @@
    "sprite": "res://assets/sprites/props/lower_galleries/glow_fungus.json"
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_1",
    "x": 34,
-   "y": 41,
-   "hp": 3,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 41
   },
   {
-   "type": "enemy_walker",
-   "id": "acolyte_2",
+   "type": "bell_bearer",
+   "id": "bearer_1",
    "x": 64,
-   "y": 41,
-   "hp": 4,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 41
   },
   {
-   "type": "enemy_walker",
+   "type": "acolyte",
    "id": "acolyte_3",
    "x": 40,
-   "y": 17,
-   "hp": 3,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "y": 17
+  },
+  {
+   "type": "candle_wisp",
+   "id": "wisp_1",
+   "x": 50,
+   "y": 30
   },
   {
    "type": "door",

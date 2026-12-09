@@ -14,7 +14,7 @@ var body: CharacterBody2D
 var _knock := 0.0
 var _flash := 0.0
 var _sprite: AnimatedSprite2D
-var _size := Vector2(20, 36)   # под лист acolyte 32×40
+var _size := Vector2(20, 50)   # под листы врагов 64×72
 var _dead := false
 
 

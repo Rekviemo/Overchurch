@@ -45,6 +45,10 @@ const ENTITY_SCRIPTS := {
 	"boss_archivist": preload("res://scripts/world/entities/boss_archivist.gd"),
 	"boss_singer": preload("res://scripts/world/entities/boss_singer.gd"),
 	"final_trial": preload("res://scripts/world/entities/final_trial.gd"),
+	"acolyte": preload("res://scripts/world/entities/enemy_foe.gd"),
+	"drowned": preload("res://scripts/world/entities/enemy_foe.gd"),
+	"bell_bearer": preload("res://scripts/world/entities/enemy_foe.gd"),
+	"candle_wisp": preload("res://scripts/world/entities/candle_wisp.gd"),
 }
 
 const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")
