@@ -137,10 +137,11 @@
    "y": 41
   },
   {
-   "type": "acolyte",
-   "id": "acolyte_2",
+   "type": "drowned",
+   "id": "drowned_1",
    "x": 58,
-   "y": 41
+   "y": 41,
+   "lurk": true
   },
   {
    "type": "bell_bearer",

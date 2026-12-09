@@ -14,7 +14,7 @@ var body: CharacterBody2D
 var _knock := 0.0
 var _flash := 0.0
 var _sprite: AnimatedSprite2D
-var _size := Vector2(20, 50)   # под листы врагов 64×72
+var _size := Vector2(22, 56)   # под листы врагов 64×72 (acolyte, drowned, bell_bearer)
 var _dead := false
 
 
@@ -76,7 +76,24 @@ func _physics_process(delta: float) -> void:
 			dir = -dir
 	if _sprite:
 		_sprite.scale.x = -1.0 if dir < 0 else 1.0
+		_attack_anim()
 	queue_redraw()
+
+
+## Путник прямо перед врагом: замах (анимация attack, если она есть в листе).
+func _attack_anim() -> void:
+	if _knock > 0.0 or not _sprite.sprite_frames.has_animation("attack"):
+		return
+	if _sprite.animation == &"hurt" or (_sprite.animation == &"attack" and _sprite.is_playing()):
+		return
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p == null:
+		return
+	var d := p.global_position - body.global_position
+	if absf(d.y) < 40.0 and signf(d.x) == float(dir) and absf(d.x) < 1.6 * U:
+		_sprite.play("attack")
+		if not _sprite.animation_finished.is_connected(_back_to_walk):
+			_sprite.animation_finished.connect(_back_to_walk, CONNECT_ONE_SHOT)
 
 
 func take_hit(amount: int, from_pos: Vector2) -> void:

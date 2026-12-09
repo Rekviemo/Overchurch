@@ -20,7 +20,8 @@ ARCHIVE_BG = [
 
 
 def floater(id_, x, y, hp=2, speed=1.6):
-    return {"type": "enemy_floater", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed}
+    return {"type": "enemy_floater", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed,
+            "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"}
 
 
 # ---------------------------------------------------------------- archive_stairs

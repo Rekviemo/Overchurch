@@ -212,7 +212,8 @@
    "x": 40,
    "y": 34,
    "hp": 2,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "enemy_floater",
@@ -220,7 +221,8 @@
    "x": 20,
    "y": 22,
    "hp": 2,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "candle_wisp",
