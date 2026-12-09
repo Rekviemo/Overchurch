@@ -101,6 +101,7 @@
    "flag": "singer",
    "hp": 20,
    "speaker": "singer",
+   "sprite": "res://assets/sprites/enemies/singer/singer.json",
    "arena": [
     8,
     37

@@ -112,6 +112,7 @@ def archive_heart():
         {"type": "gate", "id": "arena_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!archivist_fight"},
         {"type": "boss_archivist", "id": "archivist", "x": 30, "y": 18, "flag": "archivist", "hp": 22,
          "arena": [7, 37], "start_x": 9, "speaker": "archivist",
+         "sprite": "res://assets/sprites/enemies/archivist/archivist.json",
          "anchors": [[12, 18], [22, 18], [34, 18], [12, 12], [28, 12]],
          "start_event": "boss_archivist_start",
          "dialogue_before": "part2_06_archivist_before", "dialogue_after": "part2_07_archivist_after"},

@@ -71,7 +71,10 @@ func setup() -> void:
 	add_child(_contact)
 
 	sprite = try_sprite("idle")
+	if sprite:
+		sprite.animation_finished.connect(_on_anim_finished)
 	Dialogue.event_fired.connect(_on_event)
+	Dialogue.line_shown.connect(_on_line_shown)
 	_build_bar()
 	_boss_setup()
 
@@ -126,6 +129,32 @@ func play(anim: String, speed: float = 1.0) -> void:
 		sprite.speed_scale = speed
 		sprite.stop()
 		sprite.play(anim)
+
+
+## Разовые анимации (cast, hurt...) возвращаются в idle; «конечные»
+## (death, sit_quiet, vanish) остаются на последнем кадре.
+func _hold_anim(anim: String) -> bool:
+	return anim in ["death", "sit_quiet", "vanish"]
+
+
+func _on_anim_finished() -> void:
+	if sprite == null or _hold_anim(String(sprite.animation)):
+		return
+	if stage == Stage.DEAD or stage == Stage.GONE:
+		return
+	play("idle")
+
+
+## В диалоге босс «говорит», если у листа есть анимация talk.
+func _on_line_shown(line: Dictionary, _choices: Array) -> void:
+	if sprite == null or stage == Stage.DEAD or stage == Stage.GONE or stage == Stage.FIGHT:
+		return
+	if not sprite.sprite_frames.has_animation("talk") or _hold_anim(String(sprite.animation)):
+		return
+	var speaking := String(line.get("speaker", "")) == String(data.get("speaker", _flag))
+	var want := "talk" if speaking else "idle"
+	if String(sprite.animation) != want:
+		play(want)
 
 
 ## Снаряды и эффекты кладём в комнату, чтобы они не двигались вместе с боссом.
@@ -199,6 +228,8 @@ func take_hit(amount: int, _from_pos: Vector2) -> void:
 		return
 	hp -= amount
 	flash = 0.1
+	if sprite and hp > 0 and String(sprite.animation) in ["idle", "talk"]:
+		play("hurt")
 	_bar_ctrl.queue_redraw()
 	if not phase2 and hp <= max_hp / 2:
 		phase2 = true

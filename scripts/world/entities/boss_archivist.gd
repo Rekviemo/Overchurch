@@ -64,6 +64,7 @@ func _fight(delta: float) -> void:
 			if _t <= 0.0:
 				_anchor_i = _pick_anchor()
 				position = _anchors[_anchor_i]
+				play("appear")
 				_go(A.FADE_IN, 0.4)
 		A.FADE_IN:
 			_alpha = 1.0 - clampf(_t / 0.4, 0.0, 1.0)
@@ -75,7 +76,8 @@ func _fight(delta: float) -> void:
 		A.VOLLEY, A.ERASE, A.SUMMON:
 			if _t <= 0.0:
 				_go(A.IDLE, 0.7 if phase2 else 1.1)
-	fade = _alpha
+	# Со спрайтом растворение рисуют кадры vanish/appear; прозрачность мягче.
+	fade = lerpf(0.35, 1.0, _alpha) if sprite else _alpha
 
 
 func _next() -> void:
@@ -89,6 +91,7 @@ func _next() -> void:
 			invulnerable = true
 			set_contact(false)
 			Audio.play_sfx_id("pages_rustle")
+			play("vanish")
 			_go(A.FADE_OUT, 0.4)
 		"volley":
 			_volley()
@@ -172,6 +175,7 @@ func _on_phase2() -> void:
 	# Смена фазы: сразу перекладка.
 	invulnerable = true
 	set_contact(false)
+	play("vanish")
 	_go(A.FADE_OUT, 0.4)
 
 

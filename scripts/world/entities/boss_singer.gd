@@ -71,8 +71,10 @@ func _on_scene_event(id: String) -> void:
 func _sing_last_song() -> void:
 	_song = true
 	Audio.play_sfx_id("singer_last_song")
+	play("idle")   # idle — это и есть его песня
 	await get_tree().create_timer(float(data.get("song_seconds", 8.0))).timeout
 	_song = false
+	play("sit_quiet")
 	Dialogue.notify("singer_song_done")
 
 
@@ -126,6 +128,7 @@ func _notes() -> void:
 		note.max_x = arena_x1
 		spawn(note)
 	Audio.play_sfx_id("singer_note")
+	play("sing")
 	act = A.NOTES
 	_t = 1.2
 
@@ -145,6 +148,8 @@ func _band(high: bool, delay: float) -> void:
 		b.y_bot = floor_y
 	b.delay = delay
 	spawn(b)
+	if delay <= 0.0:
+		play("sing")
 	act = A.BAND
 	_t = 2.4 + delay
 

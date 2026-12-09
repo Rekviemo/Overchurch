@@ -103,6 +103,7 @@
    ],
    "start_x": 9,
    "speaker": "archivist",
+   "sprite": "res://assets/sprites/enemies/archivist/archivist.json",
    "anchors": [
     [
      12,

@@ -1,0 +1,41 @@
+{
+  "frame_w": 96,
+  "frame_h": 112,
+  "pivot": [
+    48,
+    110
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "sing": {
+      "row": 1,
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "hurt": {
+      "row": 2,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "row": 3,
+      "frames": 6,
+      "fps": 6,
+      "loop": false
+    },
+    "sit_quiet": {
+      "row": 4,
+      "frames": 5,
+      "fps": 4,
+      "loop": false
+    }
+  }
+}
