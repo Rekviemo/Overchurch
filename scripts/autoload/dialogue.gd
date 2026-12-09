@@ -1,39 +1,75 @@
 extends Node
-## Загрузка текстов из data/text/<язык>/ и запуск диалогов.
-## Формат файлов описан в data/text/README.md.
-##   Dialogue.start("intro_keeper")   — показать диалог (окно: scenes/ui/dialogue_box.tscn)
-##   Dialogue.ui("menu_start")        — строка интерфейса
-##   Dialogue.scripture("chronicle_001") — писание
+## Тексты из data/text/<язык>/ и проигрывание диалогов. Формат — data/text/README.md.
+##   Dialogue.start("prologue_02_door")  — диалог (окно: scenes/ui/dialogue_box.tscn)
+##   Dialogue.inspect("church_table")    — осмотр объекта (inspect.json, с вариантами _after_<флаг>)
+##   Dialogue.ui("item_received", {"item": "Хлеб"}) — строка интерфейса с подстановкой
+##   Dialogue.scripture("scr_blank_morning") — писание (text учитывает after_seal)
+##   Dialogue.item("bread"), Dialogue.location("wasteland")
+##
+## События реплик (events) sfx, play_music/stop_music, give_item/take_item, hide_ui/show_ui, wait, fade
+## выполняются здесь. Остальные (camera, scene и неизвестные) уходят в сигнал event_fired —
+## их обрабатывает текущая сцена. Сцена сообщает об окончании своего действия через notify("имя"),
+## что продолжает событие wait {"until": "имя"}.
 
 signal dialogue_started(id: String)
-signal line_shown(line: Dictionary)
+## choices — только видимые варианты (условия уже проверены). Пустые speaker/text — окно без реплики.
+signal line_shown(line: Dictionary, choices: Array)
 signal dialogue_finished(id: String)
+signal event_fired(event: Dictionary)
+signal scene_notified(name: String)
 
 const TEXT_ROOT := "res://data/text"
 
 var locale: String = "ru"
 var _ui: Dictionary = {}
 var _speakers: Dictionary = {}
+var _inspect: Dictionary = {}
+var _items: Dictionary = {}
+var _locations: Dictionary = {}
 var _cache: Dictionary = {}
+
 var _active_id: String = ""
 var _lines: Array = []
 var _index: int = -1
+var _choices: Array = []
+var _busy: bool = false
+var _run: int = 0  # номер запуска: защищает от устаревших await после перезапуска
 
 
 func _ready() -> void:
-	_ui = _read_json("%s/%s/ui.json" % [TEXT_ROOT, locale])
-	_speakers = _read_json("%s/%s/speakers.json" % [TEXT_ROOT, locale])
+	reload()
 
 
-func ui(key: String) -> String:
-	return str(_ui.get(key, key))
+func reload() -> void:
+	var root := "%s/%s" % [TEXT_ROOT, locale]
+	_ui = _read_json(root + "/ui.json")
+	_speakers = _read_json(root + "/speakers.json")
+	_inspect = _read_json(root + "/inspect.json")
+	_items = _read_json(root + "/items.json")
+	_locations = _read_json(root + "/locations.json")
+	_cache.clear()
+
+
+# --- Справочники -----------------------------------------------------------
+
+func ui(key: String, params: Dictionary = {}) -> String:
+	var s := str(_ui.get(key, key))
+	return s.format(params) if not params.is_empty() else s
 
 
 func speaker_name(speaker_id: String) -> String:
 	var s: Variant = _speakers.get(speaker_id)
 	if s is Dictionary:
-		return str(s.get("name", speaker_id))
+		return str(s.get("name", ""))
 	return speaker_id
+
+
+func item(id: String) -> Dictionary:
+	return _items.get(id, {"name": id, "desc": ""})
+
+
+func location(id: String) -> Dictionary:
+	return _locations.get(id, {"name": id, "subtitle": ""})
 
 
 func get_dialogue(id: String) -> Dictionary:
@@ -43,8 +79,20 @@ func get_dialogue(id: String) -> Dictionary:
 
 
 func scripture(id: String) -> Dictionary:
-	return _read_json("%s/%s/scriptures/%s.json" % [TEXT_ROOT, locale, id])
+	var data := _read_json("%s/%s/scriptures/%s.json" % [TEXT_ROOT, locale, id])
+	var after: Variant = data.get("after_seal")
+	if after is Dictionary:
+		for seal in Game.broken_seals:  # в порядке разрушения, последняя побеждает
+			if after.has(str(seal)):
+				data["text"] = after[str(seal)]
+	return data
 
+
+func has_inspect(id: String) -> bool:
+	return _inspect.has(id)
+
+
+# --- Проигрывание ----------------------------------------------------------
 
 func is_active() -> bool:
 	return _active_id != ""
@@ -55,67 +103,174 @@ func start(id: String) -> void:
 	if data.is_empty():
 		push_error("Диалог не найден: %s" % id)
 		return
+	_begin(id, data.get("lines", []))
+
+
+## Осмотр объекта: строка или массив строк из inspect.json.
+## Ключ <id>_after_<флаг> заменяет основной, если флаг выставлен.
+func inspect(id: String) -> void:
+	var entry: Variant = _inspect.get(id)
+	var prefix := id + "_after_"
+	for key in _inspect:
+		if str(key).begins_with(prefix) and Game.has_flag(StringName(str(key).substr(prefix.length()))):
+			entry = _inspect[key]
+	if entry == null:
+		push_warning("Нет текста осмотра: %s" % id)
+		return
+	var texts: Array = entry if entry is Array else [entry]
+	var lines: Array = []
+	for t in texts:
+		lines.append({"speaker": "traveler_thought", "text": str(t)})
+	_begin("inspect:" + id, lines)
+
+
+func notify(name: String) -> void:
+	scene_notified.emit(name)
+
+
+## Игрок нажал «далее» (choice = -1) или выбрал вариант (индекс в списке видимых вариантов).
+func advance(choice: int = -1) -> void:
+	if not is_active() or _busy:
+		return
+	if _index >= 0:
+		var line: Dictionary = _lines[_index]
+		if not _choices.is_empty():
+			if choice < 0 or choice >= _choices.size():
+				return
+			var c: Dictionary = _choices[choice]
+			_set_flags(c.get("set_flag"))
+			if c.has("goto"):
+				_run_from(_label_index(str(c["goto"])))
+				return
+		elif line.get("end", false):
+			_finish()
+			return
+		elif line.has("goto"):
+			_run_from(_label_index(str(line["goto"])))
+			return
+	_run_from(_index + 1)
+
+
+func _begin(id: String, lines: Array) -> void:
+	if is_active():
+		_finish()
+	_run += 1
 	_active_id = id
-	_lines = data.get("lines", [])
+	_lines = lines
 	_index = -1
+	_choices = []
 	Game.lock_input(&"dialogue")
 	dialogue_started.emit(id)
-	advance()
+	_run_from(0)
 
 
-## Следующая реплика. choice — индекс выбранного варианта, если у реплики есть choices.
-func advance(choice: int = -1) -> void:
-	if not is_active():
-		return
-	if _index >= 0 and choice >= 0:
-		var choices: Array = _lines[_index].get("choices", [])
-		if choice < choices.size():
-			var c: Dictionary = choices[choice]
-			_apply_effects(c)
-			if c.has("goto"):
-				_jump_to(str(c["goto"]))
-				return
-	_index += 1
-	while _index < _lines.size() and not _condition_ok(_lines[_index]):
-		_index += 1
-	if _index >= _lines.size():
-		_finish()
-		return
-	var line: Dictionary = _lines[_index]
-	_apply_effects(line)
-	line_shown.emit(line)
+## Идёт по репликам с start, выполняя события, до первой реплики, которую надо показать.
+func _run_from(start: int) -> void:
+	var run := _run
+	var i := start
+	while true:
+		while i >= 0 and i < _lines.size() and not _cond_ok(_lines[i]):
+			i += 1
+		if i < 0 or i >= _lines.size():
+			_finish()
+			return
+		_index = i
+		var line: Dictionary = _lines[i]
+		_set_flags(line.get("set_flag"))
+		var events: Array = line.get("events", [])
+		if not events.is_empty():
+			_busy = true
+			for ev in events:
+				await _do_event(ev)
+				if run != _run:
+					return
+			_busy = false
+		_choices = (line.get("choices", []) as Array).filter(_cond_ok)
+		var has_text := str(line.get("text", "")) != "" or str(line.get("speaker", "")) != ""
+		if has_text or not _choices.is_empty():
+			line_shown.emit(line, _choices)
+			return
+		# Реплика без окна: только события.
+		if line.get("end", false):
+			_finish()
+			return
+		i = _label_index(str(line["goto"])) if line.has("goto") else i + 1
 
 
-func _jump_to(label: String) -> void:
+func _do_event(ev: Dictionary) -> void:
+	var t := str(ev.get("type", ""))
+	match t:
+		"sfx":
+			Audio.play_sfx_id(str(ev.get("id", "")))
+		"play_music":
+			Audio.play_music_id(str(ev.get("id", "")), float(ev.get("fade", 0.0)))
+		"stop_music":
+			Audio.stop_music(float(ev.get("seconds", 0.0)))
+		"give_item":
+			Game.give_item(StringName(str(ev.get("id", ""))))
+		"take_item":
+			Game.take_item(StringName(str(ev.get("id", ""))))
+		"hide_ui":
+			Game.set_ui_hidden(true)
+		"show_ui":
+			Game.set_ui_hidden(false)
+		"wait":
+			if ev.has("seconds"):
+				await get_tree().create_timer(float(ev["seconds"])).timeout
+			elif ev.has("until"):
+				var want := str(ev["until"])
+				var got := ""
+				while got != want:
+					got = await scene_notified
+		"fade":
+			await Screen.fade(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
+		_:
+			event_fired.emit(ev)
+
+
+func _label_index(label: String) -> int:
 	for i in _lines.size():
 		if str(_lines[i].get("label", "")) == label:
-			_index = i - 1
-			advance()
-			return
-	push_warning("Метка не найдена: %s" % label)
-	_finish()
+			return i
+	push_warning("Метка не найдена: %s в %s" % [label, _active_id])
+	return -1
 
 
-func _condition_ok(line: Dictionary) -> bool:
-	if line.has("if_flag") and not Game.has_flag(StringName(line["if_flag"])):
-		return false
-	if line.has("if_not_flag") and Game.has_flag(StringName(line["if_not_flag"])):
-		return false
-	if line.has("if") and not Game.check_condition(str(line["if"])):
+## Условия строки или варианта: if_flag / if_not_flag (строка или массив, все должны выполняться)
+## и if (выражение Game.check_condition). Если полей несколько — должны выполняться все.
+func _cond_ok(entry: Dictionary) -> bool:
+	for f in _as_list(entry.get("if_flag")):
+		if not Game.has_flag(StringName(f)):
+			return false
+	for f in _as_list(entry.get("if_not_flag")):
+		if Game.has_flag(StringName(f)):
+			return false
+	if entry.has("if") and not Game.check_condition(str(entry["if"])):
 		return false
 	return true
 
 
-func _apply_effects(entry: Dictionary) -> void:
-	if entry.has("set_flag"):
-		Game.set_flag(StringName(entry["set_flag"]))
+func _set_flags(v: Variant) -> void:
+	for f in _as_list(v):
+		Game.set_flag(StringName(f))
+
+
+func _as_list(v: Variant) -> Array:
+	if v == null:
+		return []
+	if v is Array:
+		return v
+	return [str(v)]
 
 
 func _finish() -> void:
 	var id := _active_id
+	_run += 1
 	_active_id = ""
 	_lines = []
 	_index = -1
+	_choices = []
+	_busy = false
 	Game.unlock_input(&"dialogue")
 	dialogue_finished.emit(id)
 

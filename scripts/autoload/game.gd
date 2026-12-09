@@ -8,6 +8,10 @@ signal seal_broken(seal: StringName)
 signal ability_granted(id: StringName)
 signal health_changed(health: int, max_health: int)
 signal input_lock_changed(locked: bool)
+signal inventory_changed
+signal item_received(id: StringName)
+## Скрыть/показать игровой интерфейс (HUD) — сцена Sacred Space и события hide_ui/show_ui.
+signal ui_visibility_changed(hidden: bool)
 signal scene_changed(path: String)
 
 const SAVE_PATH := "user://save.json"
@@ -41,6 +45,9 @@ const PAD_BUTTONS := {
 var flags: Dictionary = {}
 var broken_seals: Array[StringName] = []
 var abilities: Array[StringName] = []
+## Предметы: id из data/text/<язык>/items.json → количество.
+var inventory: Dictionary = {}
+var ui_hidden: bool = false
 var max_health: int = 5
 var health: int = 5
 ## Где возрождаться: путь сцены комнаты и имя точки появления в ней.
@@ -90,7 +97,7 @@ func has_flag(flag: StringName) -> bool:
 	return bool(flags.get(flag, false))
 
 
-## Условия: "flag", "!flag", "ability:x", "!ability:x", "seal:order". Пустая строка — истина.
+## Условия: "flag", "!flag", "ability:x", "!ability:x", "item:x", "seal:order". Пустая строка — истина.
 ## Несколько условий через пробел или запятую — все должны выполняться.
 func check_condition(cond: String) -> bool:
 	for part in cond.replace(",", " ").split(" ", false):
@@ -99,6 +106,8 @@ func check_condition(cond: String) -> bool:
 		var ok: bool
 		if p.begins_with("ability:"):
 			ok = has_ability(StringName(p.substr(8)))
+		elif p.begins_with("item:"):
+			ok = has_item(StringName(p.substr(5)))
 		elif p.begins_with("seal:"):
 			ok = is_seal_broken(StringName(p.substr(5)))
 		else:
@@ -135,6 +144,32 @@ func grant_ability(id: StringName) -> void:
 
 func has_ability(id: StringName) -> bool:
 	return id in abilities
+
+
+# --- Предметы -------------------------------------------------------------
+
+func give_item(id: StringName, count: int = 1) -> void:
+	inventory[id] = int(inventory.get(id, 0)) + count
+	item_received.emit(id)
+	inventory_changed.emit()
+
+
+func take_item(id: StringName, count: int = 1) -> void:
+	var left := int(inventory.get(id, 0)) - count
+	if left > 0:
+		inventory[id] = left
+	else:
+		inventory.erase(id)
+	inventory_changed.emit()
+
+
+func has_item(id: StringName) -> bool:
+	return int(inventory.get(id, 0)) > 0
+
+
+func set_ui_hidden(value: bool) -> void:
+	ui_hidden = value
+	ui_visibility_changed.emit(value)
 
 
 # --- Здоровье --------------------------------------------------------------
@@ -184,6 +219,7 @@ func save_game() -> void:
 		"flags": flags,
 		"broken_seals": broken_seals.map(func(x): return str(x)),
 		"abilities": abilities.map(func(x): return str(x)),
+		"inventory": inventory,
 		"health": health,
 		"max_health": max_health,
 		"respawn_room": respawn_room,
@@ -213,6 +249,10 @@ func load_game() -> bool:
 	abilities.clear()
 	for x in data.get("abilities", []):
 		abilities.append(StringName(x))
+	inventory = {}
+	var inv: Dictionary = data.get("inventory", {})
+	for k in inv:
+		inventory[StringName(k)] = int(inv[k])
 	max_health = int(data.get("max_health", 5))
 	health = int(data.get("health", max_health))
 	respawn_room = str(data.get("respawn_room", ""))
@@ -226,7 +266,9 @@ func new_game() -> void:
 	flags = {}
 	broken_seals.clear()
 	abilities.clear()
+	inventory = {}
 	_locks.clear()
+	set_ui_hidden(false)
 	set_max_health(5)
 	respawn_room = ""
 	respawn_spawn = &""
