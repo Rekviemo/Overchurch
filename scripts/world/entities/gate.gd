@@ -1,6 +1,7 @@
 extends RoomEntity
 ## Твёрдая преграда, исчезающая по условию.
 ## {"type":"gate","x":..,"y":..,"w":клеток,"h":клеток,"open_if":"seal:order"}
+## "solve_flag":"name"? — при первом открытии ставит флаг и дальше открыта всегда.
 ## x,y — ЛЕВАЯ ВЕРХНЯЯ клетка. Так печати и способности открывают новые
 ## маршруты в уже посещённых комнатах (GDD §4.3, §8.3).
 
@@ -29,7 +30,11 @@ func setup() -> void:
 
 
 func _refresh() -> void:
-	_open = Game.check_condition(String(data.get("open_if", "")))
+	var solve := StringName(String(data.get("solve_flag", "")))
+	_open = (solve != &"" and Game.has_flag(solve)) or Game.check_condition(String(data.get("open_if", "")))
+	# Решённая головоломка остаётся решённой, даже если потом сбить переключатели.
+	if _open and solve != &"" and not Game.has_flag(solve):
+		Game.set_flag.call_deferred(solve)
 	# Отложенно: флаг может смениться внутри физического колбэка (подбор предмета).
 	_body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED if _open else Node.PROCESS_MODE_INHERIT)
 	queue_redraw()

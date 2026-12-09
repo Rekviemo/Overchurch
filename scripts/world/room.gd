@@ -38,6 +38,10 @@ const ENTITY_SCRIPTS := {
 	"shortcut": preload("res://scripts/world/entities/shortcut.gd"),
 	"lift": preload("res://scripts/world/entities/lift.gd"),
 	"bell_warden": preload("res://scripts/world/entities/bell_warden.gd"),
+	"enemy_floater": preload("res://scripts/world/entities/enemy_floater.gd"),
+	"switch": preload("res://scripts/world/entities/switch.gd"),
+	"plate": preload("res://scripts/world/entities/plate.gd"),
+	"boss_archivist": preload("res://scripts/world/entities/boss_archivist.gd"),
 }
 
 const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")

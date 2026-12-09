@@ -49,7 +49,7 @@ const SPRITE_SHEETS: Array[String] = [
 @export var hurt_stun_time := 0.22
 
 # Размер коллизии (пиксели). Ноги героя = позиция узла.
-@export var body_size := Vector2(18, 50)  # лист hero.json 40×56, опора у ног
+@export var body_size := Vector2(18, 56)  # лист hero.json 80×72, герой ~60 px, опора у ног
 
 var facing := 1
 var gravity := 0.0

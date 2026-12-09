@@ -157,6 +157,18 @@ func _close_scripture() -> void:
 	Game.unlock_input(&"scripture")
 
 
+## Вспышка экрана цветом c (разрушение печатей и т.п.).
+func flash_screen(c: Color, seconds: float = 0.5) -> void:
+	var rect := ColorRect.new()
+	rect.color = c
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.get_parent().add_child(rect)
+	var tw := create_tween()
+	tw.tween_property(rect, "color:a", 0.0, seconds)
+	tw.tween_callback(rect.queue_free)
+
+
 ## Тряска камеры на seconds секунд (урон, удары босса, обрушения).
 func shake(seconds: float) -> void:
 	_shake = maxf(_shake, seconds)
