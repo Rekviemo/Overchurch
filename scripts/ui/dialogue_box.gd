@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const UI := "res://assets/sprites/ui/"
 ## Портреты: assets/sprites/ui/portrait_<speaker>.png; traveler_thought берёт портрет путника.
-const PORTRAIT_ALIAS := {"traveler_thought": "traveler"}
+const PORTRAIT_ALIAS := {"traveler_thought": "traveler", "la": "stranger"}
 
 var _panel: PanelContainer
 var _portrait: TextureRect
