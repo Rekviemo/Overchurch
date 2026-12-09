@@ -6,7 +6,7 @@ extends Node
 ##   Dialogue.scripture("scr_blank_morning") — писание (text учитывает after_seal)
 ##   Dialogue.item("bread"), Dialogue.location("wasteland")
 ##
-## События реплик (events) sfx, play_music/stop_music, give_item/take_item, hide_ui/show_ui, wait, fade
+## События реплик (events) sfx, play_music/stop_music, give_item/take_item, break_seal, hide_ui/show_ui, wait, fade
 ## выполняются здесь. Остальные (camera, scene и неизвестные) уходят в сигнал event_fired —
 ## их обрабатывает текущая сцена. Сцена сообщает об окончании своего действия через notify("имя"),
 ## что продолжает событие wait {"until": "имя"}.
@@ -210,6 +210,8 @@ func _do_event(ev: Dictionary) -> void:
 			Game.give_item(StringName(str(ev.get("id", ""))))
 		"take_item":
 			Game.take_item(StringName(str(ev.get("id", ""))))
+		"break_seal":
+			Game.break_seal(StringName(str(ev.get("id", ""))))
 		"hide_ui":
 			Game.set_ui_hidden(true)
 		"show_ui":
