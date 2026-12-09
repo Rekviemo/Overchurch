@@ -1,5 +1,6 @@
 {
  "id": "church_evening",
+ "location": "little_church",
  "status": "draft",
  "note": "Пролог, этапы 2-3: ужин со служителем, осмотр, сон на скамье (GDD 12.2-12.3).",
  "background": "#1a1410",

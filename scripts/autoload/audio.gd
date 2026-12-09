@@ -20,7 +20,7 @@ var _tween: Tween
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_music = AudioStreamPlayer.new()
-	_music.bus = &"Master"
+	_music.bus = &"Music"
 	add_child(_music)
 
 
@@ -86,6 +86,7 @@ func play_sfx(path: String, volume_db: float = 0.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = volume_db
+	p.bus = &"SFX"
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()

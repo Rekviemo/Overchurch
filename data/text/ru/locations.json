@@ -13,6 +13,22 @@
   },
   "lantern_village": {
     "name": "Посёлок фонарщиков",
-    "subtitle": "ПРЕДЛОЖЕНИЕ: первое поселение жителей"
+    "subtitle": ""
+  },
+  "church_court": {
+    "name": "Подворье",
+    "subtitle": ""
+  },
+  "cistern_halls": {
+    "name": "Цистерны",
+    "subtitle": ""
+  },
+  "lower_galleries": {
+    "name": "Нижние галереи",
+    "subtitle": ""
+  },
+  "bell_tower": {
+    "name": "Колокольня",
+    "subtitle": ""
   }
 }

@@ -13,6 +13,8 @@ signal item_received(id: StringName)
 ## Скрыть/показать игровой интерфейс (HUD) — сцена Sacred Space и события hide_ui/show_ui.
 signal ui_visibility_changed(hidden: bool)
 signal scene_changed(path: String)
+## World шлёт при загрузке комнаты: id комнаты и id области из locations.json ("" если нет).
+signal room_entered(room_id: String, location_id: String)
 
 const SAVE_PATH := "user://save.json"
 
@@ -50,6 +52,8 @@ var abilities: Array[StringName] = []
 ## Предметы: id из data/text/<язык>/items.json → количество.
 var inventory: Dictionary = {}
 var ui_hidden: bool = false
+## Этап Flow из загруженного сохранения.
+var saved_flow_step: int = 0
 var max_health: int = 5
 var health: int = 5
 ## Где возрождаться: путь сцены комнаты и имя точки появления в ней.
@@ -228,6 +232,7 @@ func save_game() -> void:
 		"max_health": max_health,
 		"respawn_room": respawn_room,
 		"respawn_spawn": str(respawn_spawn),
+		"flow_step": Flow.current_step(),
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -261,6 +266,7 @@ func load_game() -> bool:
 	health = int(data.get("health", max_health))
 	respawn_room = str(data.get("respawn_room", ""))
 	respawn_spawn = StringName(data.get("respawn_spawn", ""))
+	saved_flow_step = int(data.get("flow_step", 0))
 	flags_changed.emit()
 	health_changed.emit(health, max_health)
 	return true
