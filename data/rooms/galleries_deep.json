@@ -224,12 +224,12 @@
   },
   {
    "type": "enemy_walker",
-   "id": "acolyte_2",
+   "id": "drowned_1",
    "x": 64,
    "y": 41,
    "hp": 4,
-   "speed": 1.6,
-   "sprite": "res://assets/sprites/enemies/acolyte/acolyte.json"
+   "speed": 1.3,
+   "sprite": "res://assets/sprites/enemies/drowned/drowned.json"
   },
   {
    "type": "enemy_walker",

@@ -178,7 +178,8 @@
    "x": 40,
    "y": 26,
    "hp": 2,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "enemy_floater",
@@ -186,7 +187,8 @@
    "x": 78,
    "y": 28,
    "hp": 2,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "enemy_floater",
@@ -194,7 +196,8 @@
    "x": 95,
    "y": 50,
    "hp": 3,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "enemy_floater",
@@ -202,7 +205,8 @@
    "x": 30,
    "y": 50,
    "hp": 2,
-   "speed": 1.6
+   "speed": 1.6,
+   "sprite": "res://assets/sprites/enemies/candle_wisp/candle_wisp.json"
   },
   {
    "type": "enemy_walker",

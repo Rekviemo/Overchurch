@@ -38,9 +38,12 @@ def save(room):
         f.write("\n")
 
 # --- Пустошь ---------------------------------------------------------------
+# Земля ниже обычного: большая церковь (330 px) целиком влезает в экран высотой 360.
+WGROUND = 21
+WF = WGROUND - 1
 w = 120
-m = flat(w)
-put(m, 4, F, "P")
+m = flat(w, ground=WGROUND)
+put(m, 4, WF, "P")
 save({
  "id": "wasteland", "location": "wasteland", "status": "draft",
  "note": "Пролог, этап 1: путник идёт по пустоши к церкви (GDD 12.1). Сюжетная комната интеграции.",
@@ -52,21 +55,21 @@ save({
   {"texture": S + "backgrounds/wasteland/mid.png", "scroll": [0.3, 0.0]}] + depth("wasteland"),
  "map": m,
  "entities": [
-  {"type": "trigger", "id": "start_thoughts", "x": 4, "y": F, "w": 4, "h": 4, "dialogue": "prologue_01_wasteland"},
-  {"type": "prop", "x": 12, "y": F, "prop": S + "props/wasteland/dry_grass.png"},
-  {"type": "inspect", "id": "signpost", "x": 20, "y": F, "inspect": "wasteland_signpost", "prop": S + "props/wasteland/signpost.png"},
-  {"type": "prop", "x": 28, "y": F, "prop": S + "props/wasteland/dead_tree.png"},
-  {"type": "inspect", "id": "bones", "x": 36, "y": F, "inspect": "wasteland_bones", "prop": S + "props/wasteland/rock_small.png"},
-  {"type": "prop", "x": 44, "y": F, "prop": S + "props/wasteland/rock_big.png"},
-  {"type": "inspect", "id": "dry_well", "x": 52, "y": F, "inspect": "wasteland_dry_well", "prop": S + "props/wasteland/rock_big.png"},
-  {"type": "prop", "x": 60, "y": F, "prop": S + "props/wasteland/dry_grass.png"},
-  {"type": "trigger", "id": "church_sighted", "x": 66, "y": F, "w": 2, "h": 6, "dialogue": "prologue_01b_church_sighted"},
-  {"type": "inspect", "id": "footprints", "x": 78, "y": F, "inspect": "wasteland_footprints"},
-  {"type": "prop", "x": 84, "y": F, "prop": S + "props/wasteland/dry_grass.png"},
-  {"type": "prop", "id": "church", "x": 100, "y": F, "prop": S + "props/wasteland/church_exterior.png", "z": -2},
-  {"type": "use", "id": "church_door", "x": 100, "y": F, "prompt": "prompt_knock", "dialogue": "prologue_02_door", "then_room": "church_evening", "then_spawn": "door"},
-  {"type": "inspect", "id": "church_windows", "x": 108, "y": F, "inspect": "church_windows_outside"},
-  {"type": "inspect", "id": "church_door_look", "x": 94, "y": F, "inspect": "church_door_outside"}
+  {"type": "trigger", "id": "start_thoughts", "x": 4, "y": WF, "w": 4, "h": 4, "dialogue": "prologue_01_wasteland"},
+  {"type": "prop", "x": 12, "y": WF, "prop": S + "props/wasteland/dry_grass.png"},
+  {"type": "inspect", "id": "signpost", "x": 20, "y": WF, "inspect": "wasteland_signpost", "prop": S + "props/wasteland/signpost.png"},
+  {"type": "prop", "x": 28, "y": WF, "prop": S + "props/wasteland/dead_tree.png"},
+  {"type": "inspect", "id": "bones", "x": 36, "y": WF, "inspect": "wasteland_bones", "prop": S + "props/wasteland/rock_small.png"},
+  {"type": "prop", "x": 44, "y": WF, "prop": S + "props/wasteland/rock_big.png"},
+  {"type": "inspect", "id": "dry_well", "x": 52, "y": WF, "inspect": "wasteland_dry_well", "prop": S + "props/wasteland/rock_big.png"},
+  {"type": "prop", "x": 60, "y": WF, "prop": S + "props/wasteland/dry_grass.png"},
+  {"type": "trigger", "id": "church_sighted", "x": 66, "y": WF, "w": 2, "h": 6, "dialogue": "prologue_01b_church_sighted"},
+  {"type": "inspect", "id": "footprints", "x": 78, "y": WF, "inspect": "wasteland_footprints"},
+  {"type": "prop", "x": 84, "y": WF, "prop": S + "props/wasteland/dry_grass.png"},
+  {"type": "prop", "id": "church", "x": 100, "y": WF, "prop": S + "props/wasteland/church_exterior.png", "z": -2},
+  {"type": "use", "id": "church_door", "x": 100, "y": WF, "prompt": "prompt_knock", "dialogue": "prologue_02_door", "then_room": "church_evening", "then_spawn": "door"},
+  {"type": "inspect", "id": "church_windows", "x": 108, "y": WF, "inspect": "church_windows_outside"},
+  {"type": "inspect", "id": "church_door_look", "x": 94, "y": WF, "inspect": "church_door_outside"}
  ]})
 
 # --- Церковь вечером -------------------------------------------------------

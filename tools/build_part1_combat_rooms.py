@@ -79,8 +79,12 @@ class Room:
         return ["".join(r) for r in self.g]
 
 
-def walker(id_, x, y, hp=3, speed=1.6):
-    return {"type": "enemy_walker", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed, "sprite": ACOLYTE}
+DROWNED = "res://assets/sprites/enemies/drowned/drowned.json"
+BELL_BEARER = "res://assets/sprites/enemies/bell_bearer/bell_bearer.json"
+
+
+def walker(id_, x, y, hp=3, speed=1.6, sprite=ACOLYTE):
+    return {"type": "enemy_walker", "id": id_, "x": x, "y": y, "hp": hp, "speed": speed, "sprite": sprite}
 
 
 def save(rid, room, location, map_pos, exits, entities, note, background="#101118",
@@ -130,7 +134,7 @@ def lower_galleries():
          "then_room": "lantern_village", "then_spawn": "from_galleries"},
         {"type": "rest_point", "id": "bench", "x": 13, "y": 23, "prop": PEW},
         walker("acolyte_1", 34, 41),
-        walker("acolyte_2", 58, 41),
+        walker("drowned_1", 58, 41, hp=3, speed=1.3, sprite=DROWNED),
         walker("acolyte_3", 84, 41),
         {"type": "pickup", "id": "vessel", "x": 5, "y": 41, "max_health": 1, "message": "toast_health_up"},
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
@@ -179,7 +183,7 @@ def galleries_deep():
         prop("statue", 26, 17, "broken_statue.png", z=-1, flip=True),
         fungus("fungus_1", 10, 41), fungus("fungus_2", 60, 41), fungus("fungus_3", 36, 17), fungus("fungus_4", 74, 41),
         walker("acolyte_1", 34, 41),
-        walker("acolyte_2", 64, 41, hp=4),
+        walker("drowned_1", 64, 41, hp=4, speed=1.3, sprite=DROWNED),
         walker("acolyte_3", 40, 17),
         {"type": "door", "id": "back_upper", "x": 58, "y": 11, "target_room": "lower_galleries",
          "target_spawn": "from_deep_upper", "if": "seal:order"},
@@ -229,7 +233,7 @@ def bell_tower():
         {"type": "scripture", "id": "tongueless", "x": 34, "y": 73, "scripture": "scr_paradox_tongueless_bell",
          "prop": LECTERN},
         walker("acolyte_1", 20, 61, hp=3, speed=1.2),
-        walker("acolyte_2", 34, 43, hp=3, speed=1.4),
+        walker("bearer_1", 34, 43, hp=5, speed=0.9, sprite=BELL_BEARER),
         walker("acolyte_3", 22, 97, hp=3, speed=1.4),
         {"type": "scripture", "id": "notes", "x": 14, "y": 13, "scripture": "scr_cipher_bell_notes", "prop": LECTERN},
         {"type": "pickup", "id": "vessel", "x": 4, "y": 13, "max_health": 1, "message": "toast_health_up"},

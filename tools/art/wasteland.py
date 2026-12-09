@@ -123,7 +123,8 @@ def props():
     d.polygon([(1, 8), (16, 8), (19, 11), (16, 14), (1, 14)], fill=PAL['M2']); d.line([1, 8, 16, 8], fill=PAL['M4'])
     d.polygon([(18, 18), (3, 18), (0, 21), (3, 24), (18, 24)], fill=PAL['M2']); d.line([3, 18, 18, 18], fill=PAL['M4'])
     P['signpost'] = outline(im)
-    P['church_exterior'] = church_exterior()
+    from churchext import church_exterior as big_church
+    P['church_exterior'] = big_church()
     return P
 
 def tileset():

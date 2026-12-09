@@ -1,0 +1,35 @@
+{
+  "frame_w": 32,
+  "frame_h": 32,
+  "pivot": [
+    16,
+    16
+  ],
+  "facing": "right",
+  "animations": {
+    "fly": {
+      "row": 0,
+      "frames": 6,
+      "fps": 8,
+      "loop": true
+    },
+    "attack": {
+      "row": 1,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "hurt": {
+      "row": 2,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "row": 3,
+      "frames": 5,
+      "fps": 10,
+      "loop": false
+    }
+  }
+}

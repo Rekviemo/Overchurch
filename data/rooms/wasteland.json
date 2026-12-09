@@ -63,9 +63,9 @@
   "##....................................................................................................................##",
   "##....................................................................................................................##",
   "##....................................................................................................................##",
+  "##....................................................................................................................##",
+  "##....................................................................................................................##",
   "##..P.................................................................................................................##",
-  "########################################################################################################################",
-  "########################################################################################################################",
   "########################################################################################################################",
   "########################################################################################################################"
  ],
@@ -74,7 +74,7 @@
    "type": "trigger",
    "id": "start_thoughts",
    "x": 4,
-   "y": 18,
+   "y": 20,
    "w": 4,
    "h": 4,
    "dialogue": "prologue_01_wasteland"
@@ -82,56 +82,56 @@
   {
    "type": "prop",
    "x": 12,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/dry_grass.png"
   },
   {
    "type": "inspect",
    "id": "signpost",
    "x": 20,
-   "y": 18,
+   "y": 20,
    "inspect": "wasteland_signpost",
    "prop": "res://assets/sprites/props/wasteland/signpost.png"
   },
   {
    "type": "prop",
    "x": 28,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/dead_tree.png"
   },
   {
    "type": "inspect",
    "id": "bones",
    "x": 36,
-   "y": 18,
+   "y": 20,
    "inspect": "wasteland_bones",
    "prop": "res://assets/sprites/props/wasteland/rock_small.png"
   },
   {
    "type": "prop",
    "x": 44,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/rock_big.png"
   },
   {
    "type": "inspect",
    "id": "dry_well",
    "x": 52,
-   "y": 18,
+   "y": 20,
    "inspect": "wasteland_dry_well",
    "prop": "res://assets/sprites/props/wasteland/rock_big.png"
   },
   {
    "type": "prop",
    "x": 60,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/dry_grass.png"
   },
   {
    "type": "trigger",
    "id": "church_sighted",
    "x": 66,
-   "y": 18,
+   "y": 20,
    "w": 2,
    "h": 6,
    "dialogue": "prologue_01b_church_sighted"
@@ -140,20 +140,20 @@
    "type": "inspect",
    "id": "footprints",
    "x": 78,
-   "y": 18,
+   "y": 20,
    "inspect": "wasteland_footprints"
   },
   {
    "type": "prop",
    "x": 84,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/dry_grass.png"
   },
   {
    "type": "prop",
    "id": "church",
    "x": 100,
-   "y": 18,
+   "y": 20,
    "prop": "res://assets/sprites/props/wasteland/church_exterior.png",
    "z": -2
   },
@@ -161,7 +161,7 @@
    "type": "use",
    "id": "church_door",
    "x": 100,
-   "y": 18,
+   "y": 20,
    "prompt": "prompt_knock",
    "dialogue": "prologue_02_door",
    "then_room": "church_evening",
@@ -171,14 +171,14 @@
    "type": "inspect",
    "id": "church_windows",
    "x": 108,
-   "y": 18,
+   "y": 20,
    "inspect": "church_windows_outside"
   },
   {
    "type": "inspect",
    "id": "church_door_look",
    "x": 94,
-   "y": 18,
+   "y": 20,
    "inspect": "church_door_outside"
   }
  ]
