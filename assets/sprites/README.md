@@ -55,6 +55,10 @@
 | `backgrounds/bell_tower/` | Шахта колокольни **640×1080** (три экрана в высоту, для вертикального подъёма): `far.png` кладка с окнами-бойницами и лучами, `mid.png` балки, канаты, шестерни |
 | `props/bell_tower/` | great_bell (Колокол 140×130, без языка, с трещиной и тремя кольцами); листы gear_small (36×36), gear_big (68×68), анимация spin |
 
+| `tiles/lower_galleries/` | Сырой мшистый камень: floor_top/fill_0..2, ledge_broken (one-way) |
+| `props/lower_galleries/` | rubble, broken_statue (статуя без головы), cage (подвесная клетка с книгой), лагерь Ведрана: notes_board (доска с записками и тремя кольцами), camp_desk, bedroll; лист glow_fungus (светящиеся грибы, 16×12) |
+| `backgrounds/lower_galleries/` | `far.png` (обвалившиеся аркады, тёмные проходы, отсветы грибов), `mid.png` (сломанные колонны, балка, корни) |
+
 Свет от свечей (ореолы) в примере нарисован скриптом; в игре его лучше делать светом движка.
 
 ## Пересборка
@@ -70,6 +74,7 @@ python3 part1_areas.py <out>/sprites    # Подворье и Цистерны
 python3 npc2.py <out>/sprites            # жители части I
 python3 npc2.py <out>/sprites portraits  # все портреты
 python3 bell.py <out>/sprites            # колокольня и Хранитель
+python3 lower.py <out>/sprites           # нижние галереи
 python3 mech.py <out>/sprites      # враг, шипы, решётка, подбираемые, интерфейс
 ```
 Нужны Pillow и numpy. `hero24.py` — отклонённый вариант A, оставлен для истории.
