@@ -1,0 +1,66 @@
+extends Node
+## Музыка и звуки. Audio.play_music(Audio.MUSIC_SACRED_SPACE)
+
+const MUSIC_SACRED_SPACE := "res://assets/audio/music/Sacred Space.mp3"
+
+var _music: AudioStreamPlayer
+var _tween: Tween
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_music = AudioStreamPlayer.new()
+	_music.bus = &"Master"
+	add_child(_music)
+
+
+func play_music(path: String, fade_in: float = 0.0, from_position: float = 0.0) -> void:
+	var stream := load(path) as AudioStream
+	if stream == null:
+		push_error("Музыка не найдена: %s" % path)
+		return
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = false
+	_kill_tween()
+	_music.stream = stream
+	_music.volume_db = -40.0 if fade_in > 0.0 else 0.0
+	_music.play(from_position)
+	if fade_in > 0.0:
+		_tween = create_tween()
+		_tween.tween_property(_music, "volume_db", 0.0, fade_in)
+
+
+func stop_music(fade_out: float = 0.0) -> void:
+	_kill_tween()
+	if fade_out <= 0.0:
+		_music.stop()
+		return
+	_tween = create_tween()
+	_tween.tween_property(_music, "volume_db", -40.0, fade_out)
+	_tween.tween_callback(_music.stop)
+
+
+func is_music_playing() -> bool:
+	return _music.playing
+
+
+func music_position() -> float:
+	return _music.get_playback_position()
+
+
+func play_sfx(path: String, volume_db: float = 0.0) -> void:
+	var stream := load(path) as AudioStream
+	if stream == null:
+		push_warning("Звук не найден: %s" % path)
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = volume_db
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+func _kill_tween() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()

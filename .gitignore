@@ -1,1 +1,11 @@
+# Godot
+.godot/
+.import/
+export/
+*.translation
+export_presets.cfg
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
 __pycache__/
