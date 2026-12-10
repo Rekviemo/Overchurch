@@ -25,6 +25,12 @@ func _ready() -> void:
 		_ends = d.get("ends", [])
 	for id in _tracks:
 		Audio.MUSIC[id] = _tracks[id]
+	# Трек ещё не положили в проект — играет запасной (fallbacks), а не тишина/ошибка.
+	var fb: Dictionary = d.get("fallbacks", {}) if d is Dictionary else {}
+	for id in _tracks:
+		var path: String = String(_tracks[id])
+		if not ResourceLoader.exists(path) and fb.has(id) and _tracks.has(String(fb[id])):
+			Audio.MUSIC[id] = _tracks[String(fb[id])]
 	Game.room_entered.connect(_on_room_entered)
 	Dialogue.event_fired.connect(_on_event)
 	Audio.music_started.connect(_on_music_started)

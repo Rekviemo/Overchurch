@@ -12,7 +12,10 @@
   "archivist_boss": "res://assets/audio/music/Faceless Archivist.mp3",
   "eternal_nave": "res://assets/audio/music/Eternal Nave.mp3",
   "chorister_boss": "res://assets/audio/music/Last Chorister.mp3",
-  "the_exit": "res://assets/audio/music/The Exit.mp3"
+  "the_exit": "res://assets/audio/music/The Exit.mp3",
+  "lyria_reading_rooms": "res://assets/audio/music/Lyria - Reading Rooms.mp3",
+  "lyria_archive_stairs": "res://assets/audio/music/Lyria - Archive Stairs.mp3",
+  "lyria_galleries_deep": "res://assets/audio/music/Lyria - Galleries Deep.mp3"
  },
  "rooms": {
   "wasteland": "none",
@@ -22,13 +25,13 @@
   "church_court": "bell_echoes",
   "cistern_halls": "lower_galleries",
   "lower_galleries": "lower_galleries",
-  "galleries_deep": "lower_galleries",
+  "galleries_deep": "lyria_galleries_deep",
   "bell_tower": "bell_climb",
   "bell_top": "bell_climb",
-  "archive_stairs": "mystery",
+  "archive_stairs": "lyria_archive_stairs",
   "archive_halls": "mystery",
   "archive_heart": "mystery",
-  "reading_rooms": "mystery",
+  "reading_rooms": "lyria_reading_rooms",
   "copyists_quarter": "mystery",
   "still_gardens": "dual_of_fates",
   "threshold": "sacred_space",
@@ -46,5 +49,11 @@
   "bell_warden_fades",
   "archive_break",
   "time_break"
- ]
+ ],
+ "fallbacks": {
+  "_note": "Если файла трека нет (ещё не добавлен), играет этот.",
+  "lyria_reading_rooms": "mystery",
+  "lyria_archive_stairs": "mystery",
+  "lyria_galleries_deep": "lower_galleries"
+ }
 }
