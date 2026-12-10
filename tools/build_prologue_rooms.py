@@ -143,8 +143,11 @@ save({
   {"type": "scripture", "id": "scr_chronicle", "x": 42, "y": F, "scripture": "scr_chronicle_thirty_one", "prop": T + "books.png"},
   {"type": "inspect", "id": "shrine", "x": 46, "y": F, "inspect": "threshold_shrine", "prop": T + "candle_stand.png"},
   {"type": "scripture", "id": "scr_revelation", "x": 50, "y": F, "scripture": "scr_revelation_preserved", "prop": T + "lectern.png"},
-  {"type": "trigger", "id": "tessa_meet", "x": 56, "y": F, "w": 2, "h": 6, "dialogue": "prologue_07_tessa", "if": "learned_no_way_back"},
-  {"type": "npc", "id": "tessa", "x": 62, "y": F, "sprite": S + "npc/tessa/tessa.json", "dialogue": "prologue_07_tessa", "if": "learned_no_way_back !tessa_guides"},
+  {"type": "trigger", "id": "tessa_meet", "x": 56, "y": F, "w": 2, "h": 6, "dialogue": "prologue_07_tessa"},
+  {"type": "npc", "id": "tessa", "x": 62, "y": F, "sprite": S + "npc/tessa/tessa.json", "dialogue": "prologue_07_tessa", "if": "!tessa_guides"},
+  # Тесса всегда здесь (раньше ждала попытки выйти назад, и без неё дальше было не пройти).
+  # После разговора она ждёт у прохода в посёлок.
+  {"type": "prop", "id": "tessa_waits", "x": 74, "y": F, "sprite": S + "npc/tessa/tessa.json", "flip": True, "if": "tessa_guides"},
   {"type": "inspect", "id": "far_tower", "x": 66, "y": F, "inspect": "threshold_far_tower"},
   {"type": "scripture", "id": "scr_prophecy", "x": 16, "y": F, "scripture": "scr_prophecy_4113", "prop": T + "books.png"},
   {"type": "scripture", "id": "scr_paradox", "x": 59, "y": F, "scripture": "scr_paradox_end", "prop": T + "lectern.png"},

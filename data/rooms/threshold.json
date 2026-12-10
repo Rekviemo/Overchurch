@@ -175,8 +175,7 @@
    "y": 18,
    "w": 2,
    "h": 6,
-   "dialogue": "prologue_07_tessa",
-   "if": "learned_no_way_back"
+   "dialogue": "prologue_07_tessa"
   },
   {
    "type": "npc",
@@ -185,7 +184,16 @@
    "y": 18,
    "sprite": "res://assets/sprites/npc/tessa/tessa.json",
    "dialogue": "prologue_07_tessa",
-   "if": "learned_no_way_back !tessa_guides"
+   "if": "!tessa_guides"
+  },
+  {
+   "type": "prop",
+   "id": "tessa_waits",
+   "x": 74,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json",
+   "flip": true,
+   "if": "tessa_guides"
   },
   {
    "type": "inspect",

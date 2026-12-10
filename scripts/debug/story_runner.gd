@@ -235,7 +235,7 @@ func _player_to(world: World, x_cell: float, room_feet_y: float) -> void:
 
 
 func _boss_tests() -> void:
-	await _boss_fight("bell_top", "bell_warden", ["fight"], "order", "")
+	await _boss_fight("bell_top", "warden", ["fight"], "order", "")
 	await _boss_fight("archive_heart", "archivist", ["archivist_answer_right"], "memory", "")
 	Game.new_game()
 	await _boss_fight("singer_loft", "singer", ["singer_interrupted"], "time", "бой")
@@ -243,6 +243,7 @@ func _boss_tests() -> void:
 
 
 func _boss_fight(room: String, boss_id: String, prefer: Array, seal: String, tag: String) -> void:
+	Game.new_game()   # снимает и блокировки ввода, оставшиеся от прошлых частей теста
 	var w := await _world()
 	if w == null:
 		_check(false, "мир для %s" % room)

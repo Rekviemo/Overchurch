@@ -17,6 +17,42 @@ var _choices_box: VBoxContainer
 var _choices: Array = []
 var _selected: int = 0
 
+## Печать текста по буквам с «голосом» персонажа (в духе Undertale).
+const CHARS_PER_SEC := 42.0
+const SFX := "res://assets/audio/sfx/"
+## Голос: [тембр (voice_<тембр>.wav), высота, громкость дБ, разброс высоты].
+const VOICES := {
+	"traveler": ["square", 1.0, -6.0, 0.03],
+	"traveler_thought": ["soft", 0.85, -14.0, 0.02],
+	"narration": ["soft", 0.7, -14.0, 0.0],
+	"keeper": ["low", 0.78, -4.0, 0.03],
+	"tessa": ["square", 1.35, -7.0, 0.04],
+	"unknown": ["square", 1.35, -7.0, 0.04],
+	"abbot": ["low", 0.9, -5.0, 0.02],
+	"gash": ["low", 0.62, -3.0, 0.05],
+	"vedran": ["square", 0.8, -7.0, 0.03],
+	"court_guard": ["low", 0.7, -4.0, 0.02],
+	"villager_woman": ["soft", 1.25, -6.0, 0.04],
+	"villager_child": ["square", 1.75, -8.0, 0.06],
+	"villager_old": ["soft", 0.72, -6.0, 0.03],
+	"bell_warden": ["low", 0.48, -2.0, 0.02],
+	"noema": ["soft", 1.1, -6.0, 0.03],
+	"stranger": ["soft", 1.5, -7.0, 0.03],
+	"la": ["soft", 1.5, -7.0, 0.03],
+	"archivist": ["soft", 0.6, -6.0, 0.0],
+	"ivel": ["square", 1.15, -7.0, 0.03],
+	"singer": ["soft", 1.0, -5.0, 0.14],
+	"test_watcher": ["square", 1.0, -6.0, 0.03],
+}
+const SILENT_CHARS := " \n\t.,!?…—–-:;«»\"'()"
+
+var _voice: AudioStreamPlayer
+var _voice_streams := {}
+var _speaker := ""
+var _typing := false
+var _shown := 0.0
+var _blip_n := 0
+
 
 func _ready() -> void:
 	layer = 10
@@ -74,9 +110,18 @@ func _ready() -> void:
 	v.add_child(_text)
 	_choices_box = VBoxContainer.new()
 	v.add_child(_choices_box)
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = &"SFX"
+	add_child(_voice)
+	for t in ["square", "soft", "low"]:
+		var path := SFX + "voice_%s.wav" % t
+		if ResourceLoader.exists(path):
+			_voice_streams[t] = load(path)
 	_panel.hide()
 	Dialogue.line_shown.connect(_on_line)
-	Dialogue.dialogue_finished.connect(func(_id): _panel.hide())
+	Dialogue.dialogue_finished.connect(func(_id):
+		_typing = false
+		_panel.hide())
 
 
 func _on_line(line: Dictionary, choices: Array) -> void:
@@ -98,8 +143,50 @@ func _on_line(line: Dictionary, choices: Array) -> void:
 		body = "[i][color=#c9c2b0]%s[/color][/i]" % body
 	_text.text = body
 	_text.visible = body != ""
+	_speaker = sp
+	_shown = 0.0
+	_blip_n = 0
+	_typing = body != ""
+	_text.visible_characters = 0 if _typing else -1
+	_choices_box.visible = not _typing
 	_render_choices()
 	_panel.show()
+
+
+func _process(delta: float) -> void:
+	if not _typing:
+		return
+	var total := _text.get_total_character_count()
+	var before := int(_shown)
+	_shown += delta * CHARS_PER_SEC
+	var now := mini(int(_shown), total)
+	if now > before:
+		var plain := _text.get_parsed_text()
+		for i in range(before, now):
+			if i < plain.length() and not SILENT_CHARS.contains(plain[i]):
+				_blip_n += 1
+				if _blip_n % 2 == 1:
+					_blip()
+	_text.visible_characters = now
+	if now >= total:
+		_finish_typing()
+
+
+func _finish_typing() -> void:
+	_typing = false
+	_text.visible_characters = -1
+	_choices_box.visible = true
+
+
+func _blip() -> void:
+	var v: Array = VOICES.get(_speaker, ["square", 1.0, -8.0, 0.03])
+	var stream: AudioStream = _voice_streams.get(v[0])
+	if stream == null:
+		return
+	_voice.stream = stream
+	_voice.pitch_scale = float(v[1]) * (1.0 + randf_range(-float(v[3]), float(v[3])))
+	_voice.volume_db = float(v[2])
+	_voice.play()
 
 
 func _render_choices() -> void:
@@ -116,6 +203,12 @@ func _render_choices() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not Dialogue.is_active() or not _panel.visible:
+		return
+	if _typing:
+		# Нажатие во время печати показывает реплику целиком.
+		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+			get_viewport().set_input_as_handled()
+			_finish_typing()
 		return
 	if _choices.size() > 0:
 		if event.is_action_pressed(&"move_down"):
