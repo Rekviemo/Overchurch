@@ -219,9 +219,20 @@ var _ui_checked := false
 
 
 func _world() -> World:
+	var old: Node = get_tree().get_first_node_in_group("world")
 	Game.change_scene("res://scenes/rooms/test_room.tscn")
 	await _frames(10)
-	var w := get_tree().get_first_node_in_group("world") as World
+	# Ждём именно новый мир: старый может ещё доживать кадр, а новый — не успеть собраться.
+	var w: World = null
+	for i in 240:
+		var n: Node = get_tree().get_first_node_in_group("world")
+		if n != null and n != old and is_instance_valid(n) and not n.is_queued_for_deletion() and n.is_inside_tree():
+			w = n as World
+			break
+		await _frames(1)
+	if w == null:
+		_check(false, "мир загрузился (test_room)")
+		return null
 	if not _ui_checked:
 		# Если какой-то скрипт интерфейса не разобрался, World строит UI с ошибками — ловим это здесь.
 		_ui_checked = true
@@ -474,6 +485,10 @@ func _enemy_tests() -> void:
 				enemies.append(e)
 		if enemies.is_empty():
 			continue
+		if not is_instance_valid(w):
+			w = await _world()
+			if w == null:
+				return
 		w._load_room(rid, _first_spawn(rid))
 		await _frames(10)
 		for e in enemies:

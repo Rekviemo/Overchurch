@@ -1,7 +1,7 @@
 extends Node
 ## Снимки интерфейса для проверки вида: карта, дневник, пауза/настройки, диалог —
-## в окне и во весь экран. Кадр игры (640×360) и весь экран монитора
-## сохраняются в user://shots/. Сохранение игрока не трогает (новая игра, без записи).
+## в окне и во весь экран. Сохраняется кадр игры (640×360) в user://shots/.
+## Сохранение игрока не трогает (новая игра, без записи).
 ## godot --path . res://scenes/debug/ui_shots.tscn   (только с окном)
 
 var _dir := ""
@@ -17,10 +17,6 @@ func _shot(tag: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
 	img.save_png(_dir + "/" + tag + "_frame.png")
-	if DisplayServer.has_method("screen_get_image"):
-		var scr: Image = DisplayServer.screen_get_image(DisplayServer.window_get_current_screen())
-		if scr:
-			scr.save_png(_dir + "/" + tag + "_screen.png")
 	print("SHOT %s window=%s viewport=%s" % [tag, DisplayServer.window_get_size(), get_viewport().get_visible_rect().size])
 
 
@@ -43,6 +39,10 @@ func _ready() -> void:
 		Dialogue.advance(0)
 		await _f(2)
 	for mode in ["window", "fullscreen"]:
+		w = get_tree().get_first_node_in_group("world") as World
+		if w == null or not is_instance_valid(w):
+			print("SHOT ERROR: мира нет перед режимом " + mode)
+			break
 		if mode == "fullscreen":
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		else:
@@ -73,8 +73,8 @@ func _ready() -> void:
 		PauseMenu.close()
 		await _f(5)
 		# Диалог.
-		var ids: PackedStringArray = DirAccess.get_files_at("res://data/text/ru/dialogues")
-		Dialogue.start(ids[0].get_basename())
+		# Обычная реплика жителя: без событий сцены (концовки и т.п. сменили бы сцену).
+		Dialogue.start("part1_bark_woman")
 		await _f(60)
 		await _shot(mode + "_dialogue")
 		for i in 300:
