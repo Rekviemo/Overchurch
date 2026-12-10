@@ -153,6 +153,7 @@ func _start_fight() -> void:
 	_set_active_damage(true)
 	_bar.visible = true
 	_go(S.IDLE, 0.8)
+	RoomMusic.boss_started("boss_bell_warden_start")
 
 
 func _set_active_damage(on: bool) -> void:
