@@ -5,7 +5,10 @@ import os, sys, math
 import numpy as np
 from PIL import Image, ImageDraw
 from pix import PAL, hx, outline, glow
-from folk import figure, walk, FW, FH, PX, GY
+import folk
+folk.FW = 96   # wide frames so weapons are never clipped (pivot unchanged)
+from folk import figure, walk, FH, PX, GY
+FW = 96
 from mech import write_sheet
 import people  # noqa: registers extra ramps
 

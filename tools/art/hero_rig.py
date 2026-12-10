@@ -1,12 +1,12 @@
 """Traveler v3: rig-drawn pixel sprite. Proportions: small hooded head, broad shoulders with a mantle,
 narrow waist, long legs, forward lean, long scarf that trails behind. Dark clothes, burgundy scarf, staff.
-Frame 80x72, faces right, feet on y=69, pivot (36,70)."""
+Frame 112x112 (room for the full staff arc), faces right, feet on y=92, pivot (44,93)."""
 import json, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from pix import PAL, outline
 
-FW, FH, GY, PX = 80, 72, 69, 36
+FW, FH, GY, PX = 112, 112, 92, 44
 THIGH, SHIN, TORSO, UARM, FARM = 13, 14, 16, 9, 9
 
 def P(k): return PAL[k]
@@ -82,10 +82,14 @@ def hood(d, head, lean):
     d.polygon(pts, fill=P('H2'))
     d.line([(hx - 8, hy - 4), (hx - 5, hy - 5), (hx - 2, hy - 6), (hx + 1, hy - 5)], fill=P('H4'))
     d.line([(hx - 5, hy - 1), (hx - 8, hy - 4)], fill=P('H3'))
-    # face opening: shadow, sliver of jaw, one dim eye glint
-    d.polygon([(hx + 1, hy - 3), (hx + 3, hy - 2), (hx + 4, hy + 2), (hx + 2, hy + 3), (hx + 1, hy + 2)], fill=P('K'))
-    d.point((hx + 3, hy + 2), fill=P('S2'))
-    d.point((hx + 2, hy - 1), fill=P('Y3'))
+    # face: hood pushed back enough to show a calm profile (skin, brow, eye, nose, mouth)
+    d.polygon([(hx, hy - 3), (hx + 3, hy - 3), (hx + 4, hy - 1), (hx + 5, hy + 1), (hx + 4, hy + 2), (hx + 4, hy + 4), (hx + 2, hy + 5), (hx, hy + 4)], fill=P('S2'))
+    d.line([(hx + 3, hy - 2), (hx + 4, hy - 1)], fill=P('S3')); d.point((hx + 5, hy + 1), fill=P('S3'))   # lit brow ridge + nose tip
+    d.line([(hx + 1, hy - 2), (hx + 3, hy - 2)], fill=P('H1'))      # brow / hood shadow line
+    d.point((hx + 3, hy - 1), fill=P('K'))                           # eye
+    d.point((hx + 3, hy + 3), fill=P('S1'))                          # mouth
+    d.line([(hx, hy - 2), (hx, hy + 4)], fill=P('S1'))               # shadow under the hood edge
+    d.point((hx + 4, hy + 4), fill=P('S1'))                          # chin
 
 def torso(d, hip, neck, lean):
     up = (neck - hip) / np.linalg.norm(neck - hip); n = np.array([-up[1], up[0]])   # n points forward-ish
@@ -153,12 +157,12 @@ def pose(lean=6, bob=0, ff=(8, 4), bf=(-8, 4), fa=(30, -60), ba=(-15, -10), staf
     lk = np.zeros_like(op); lk[:, 1:] = K[:, :-1]
     uk = np.zeros_like(op); uk[1:, :] = K[:-1, :]
     a[inner & (lk | uk), :3] = a[inner & (lk | uk), :3] * 1.45 + 10
-    im = Image.fromarray(a.astype(np.uint8))
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     if slash:
         fx = Image.new('RGBA', (FW, FH)); fd = ImageDraw.Draw(fx)
-        c = hf
-        for r, col in ((34, 'B5'), (32, 'W'), (30, 'B4')):
-            fd.arc([c[0] - r, c[1] - r, c[0] + r, c[1] + r], -slash[1], -slash[0], fill=P(col))
+        c = hf + (np.array([0, 22]) if fa[0] > 120 else np.array([0, -14]) if staff is not None and staff < -60 else np.array([0, 0]))
+        for r, col, w in ((42, 'B4', 2), (39, 'W', 3), (35, 'B5', 2), (31, 'B3', 1)):
+            fd.arc([c[0] - r, c[1] - r, c[0] + r, c[1] + r], -slash[1], -slash[0], fill=P(col), width=w)
         im.alpha_composite(fx)
     if flash:
         a = np.array(im).astype(np.float32); m = a[..., 3] > 0
@@ -176,32 +180,40 @@ def walk_cycle(n=8, amp=24, run=False):
         bb = 8 + (50 if run else 30) * max(0, np.cos(t)) * (1 if -s < 0.3 else 0.3)
         bob = int(round(abs(np.cos(t)) * (2 if run else 1)))
         if run:
-            fr.append(pose(lean=16, bob=bob, ff=(ft, fb), bf=(bt, bb), fa=(-30 * s - 10, -80), ba=(30 * s, -70),
-                           staff=200, staff_back=False, scarf_flow=1.0, phase=t * 2))
+            fr.append(pose(lean=16, bob=bob, ff=(ft, fb), bf=(bt, bb), fa=(-30 * s - 10, -80), ba=(30 * s - 20, -40),
+                           staff=165, staff_back=True, scarf_flow=1.0, phase=t * 2))
         else:
-            fr.append(pose(lean=7, bob=bob, ff=(ft, fb), bf=(bt, bb), fa=(-12 * s + 20, -50), ba=(18 * s, -15),
-                           staff=95, scarf_flow=0.35, phase=t))
+            fr.append(pose(lean=7, bob=bob, ff=(ft, fb), bf=(bt, bb), fa=(-18 * s + 6, -30), ba=(14 * s - 4, -30),
+                           staff=100 + 6 * s, staff_back=True, scarf_flow=0.35, phase=t))
     return fr
 
 ANIMS = {
-    'idle': ([pose(phase=p, bob=b, staff=92) for p, b in ((0, 0), (0.8, 0), (1.6, 1), (2.4, 1))], 4, True),
+    'idle': ([pose(phase=p, bob=b, fa=(18, -40), ba=(-4, -40), staff=104, staff_back=True) for p, b in ((0, 0), (0.8, 0), (1.6, 1), (2.4, 1))], 4, True),
     'walk': (walk_cycle(8, 24), 10, True),
     'run': (walk_cycle(8, 38, run=True), 14, True),
-    'jump': ([pose(lean=8, ff=(55, 80), bf=(-15, 30), fa=(60, -40), ba=(-40, -30), staff=60, scarf_flow=0.1, phase=1)], 1, False),
-    'fall': ([pose(lean=4, ff=(18, 20), bf=(-12, 10), fa=(130, -30), ba=(-60, -20), staff=70, scarf_flow=0.0, phase=2, bob=-0)], 1, False),
-    'land': ([pose(lean=14, ff=(35, 70), bf=(-20, 60), fa=(30, -50), ba=(-20, -20), staff=95, crouch=5, phase=0.5)], 1, False),
-    'attack': ([pose(lean=-4, ff=(10, 6), bf=(-10, 6), fa=(-150, -20), ba=(-20, -20), staff=150, phase=0.3),
-                pose(lean=18, ff=(30, 20), bf=(-22, 6), fa=(80, -5), ba=(-40, -30), staff=2, dx=2, slash=(-20, 140), scarf_flow=0.8, phase=1),
-                pose(lean=18, ff=(30, 20), bf=(-22, 6), fa=(60, 10), ba=(-40, -30), staff=-35, dx=2, scarf_flow=0.6, phase=1.5),
-                pose(lean=8, ff=(14, 8), bf=(-12, 6), fa=(30, -40), ba=(-15, -15), staff=60, phase=2)], 16, False),
-    'attack_up': ([pose(lean=4, fa=(40, -40), staff=200, phase=0.3),
-                   pose(lean=0, fa=(170, 0), staff=90, slash=(30, 150), phase=1),
-                   pose(lean=2, fa=(150, -10), staff=95, phase=1.6)], 16, False),
-    'attack_down': ([pose(lean=6, ff=(55, 80), bf=(-15, 30), fa=(120, -20), staff=60, phase=0.3),
+    'jump': ([pose(lean=8, ff=(55, 80), bf=(-15, 30), fa=(60, -40), ba=(-40, -50), staff=150, staff_back=True, scarf_flow=0.1, phase=1)], 1, False),
+    'fall': ([pose(lean=4, ff=(18, 20), bf=(-12, 10), fa=(130, -30), ba=(-60, -40), staff=140, staff_back=True, scarf_flow=0.0, phase=2)], 1, False),
+    'land': ([pose(lean=14, ff=(35, 70), bf=(-20, 60), fa=(30, -50), ba=(-20, -40), staff=110, staff_back=True, crouch=5, phase=0.5)], 1, False),
+    # 7 frames @14fps (0.5 s): 0-1 wind-up, 2 STRIKE (active), 3 follow-through (active), 4 hold, 5-6 recover.
+    'attack': ([pose(lean=-2, ff=(10, 6), bf=(-12, 8), fa=(-40, -50), ba=(-20, -20), staff=172, phase=0.2),
+                pose(lean=-8, ff=(6, 10), bf=(-16, 10), fa=(-70, -40), ba=(-30, -20), staff=158, phase=0.3),
+                pose(lean=16, ff=(32, 24), bf=(-24, 6), fa=(90, -5), ba=(-40, -30), staff=12, dx=3, slash=(-25, 150), scarf_flow=0.9, phase=1),
+                pose(lean=20, ff=(34, 26), bf=(-26, 6), fa=(65, 10), ba=(-45, -30), staff=-25, dx=4, slash=(-60, 40), scarf_flow=0.8, phase=1.3),
+                pose(lean=20, ff=(34, 26), bf=(-26, 6), fa=(55, 10), ba=(-45, -30), staff=-40, dx=4, scarf_flow=0.6, phase=1.6),
+                pose(lean=12, ff=(20, 14), bf=(-16, 6), fa=(35, -20), ba=(-25, -20), staff=20, dx=2, phase=2),
+                pose(lean=7, ff=(12, 8), bf=(-10, 6), fa=(20, -40), ba=(-10, -30), staff=70, phase=2.3)], 14, False),
+    'attack_up': ([pose(lean=2, fa=(20, -20), staff=-60, phase=0.2),
+                   pose(lean=0, fa=(60, -40), staff=-20, phase=0.3),
+                   pose(lean=-2, fa=(170, 0), staff=90, slash=(20, 160), phase=1),
+                   pose(lean=-2, fa=(160, 0), staff=110, slash=(90, 190), phase=1.3),
+                   pose(lean=0, fa=(120, -30), staff=120, phase=1.6)], 14, False),
+    'attack_down': ([pose(lean=6, ff=(55, 80), bf=(-15, 30), fa=(140, -20), staff=80, phase=0.2),
+                     pose(lean=8, ff=(55, 80), bf=(-15, 30), fa=(150, -10), staff=100, phase=0.3),
                      pose(lean=10, ff=(55, 80), bf=(-15, 30), fa=(10, 0), staff=-88, slash=(200, 340), phase=1),
-                     pose(lean=10, ff=(55, 80), bf=(-15, 30), fa=(10, 0), staff=-92, phase=1.6)], 16, False),
-    'hurt': ([pose(lean=-14, ff=(-5, 20), bf=(-25, 10), fa=(60, -60), ba=(-70, -20), staff=110, dx=-3, flash=True, scarf_flow=0.6),
-              pose(lean=-14, ff=(-5, 20), bf=(-25, 10), fa=(60, -60), ba=(-70, -20), staff=110, dx=-3, scarf_flow=0.6)], 10, False),
+                     pose(lean=10, ff=(55, 80), bf=(-15, 30), fa=(10, 0), staff=-92, slash=(240, 320), phase=1.3),
+                     pose(lean=8, ff=(55, 80), bf=(-15, 30), fa=(20, -10), staff=-80, phase=1.6)], 14, False),
+    'hurt': ([pose(lean=-14, ff=(-5, 20), bf=(-25, 10), fa=(60, -60), ba=(-70, -40), staff=140, staff_back=True, dx=-3, flash=True, scarf_flow=0.6),
+              pose(lean=-14, ff=(-5, 20), bf=(-25, 10), fa=(60, -60), ba=(-70, -40), staff=140, staff_back=True, dx=-3, scarf_flow=0.6)], 10, False),
 }
 
 def frame(*a, **k):  # compatibility helper for demo scripts: standing frame

@@ -135,13 +135,16 @@ def figure(s, lean=0, bob=0, ff=(6, 3), bf=(-6, 3), fa=(10, -20), ba=(-8, -10), 
             d.polygon([(hx + 1, hy - 3), (hx + 3, hy - 2), (hx + 4, hy + 2), (hx + 1, hy + 3)], fill=PAL['K'])
             d.point((hx + 3, hy + 2), fill=sk2)
     else:
-        d.ellipse([hx - 4, hy - 4, hx + 4, hy + 5], fill=sk2)
-        d.line([hx + 4, hy - 1, hx + 4, hy + 3], fill=sk3)             # nose/face edge lit
-        d.point((hx + 2, hy - 1), fill=PAL['K'])                       # eye
-        d.line([hx + 1, hy - 2, hx + 3, hy - 2], fill=C(s.get('hair', ('D', 'G'))[0]) if s.get('brows', True) else sk1)
-        d.point((hx - 1, hy + 1), fill=sk1)                             # ear
-        if mouth: d.line([hx + 2, hy + 3, hx + 3, hy + 3], fill=PAL['R1'])
-        else: d.point((hx + 3, hy + 3), fill=sk1)
+        # friendlier face: lit skin, soft shading at the back, clear eye with brow, small nose, cheek warmth
+        d.ellipse([hx - 4, hy - 4, hx + 4, hy + 5], fill=sk3)
+        d.chord([hx - 4, hy - 4, hx + 4, hy + 5], 100, 260, fill=sk2)
+        d.point((hx + 5, hy + 1), fill=sk3); d.point((hx + 4, hy + 2), fill=sk2)        # nose
+        d.point((hx + 2, hy), fill=PAL['K']); d.point((hx + 3, hy), fill=PAL['W'] if s.get('eye_white', True) else sk3)
+        d.line([hx + 1, hy - 2, hx + 3, hy - 2], fill=C(s.get('hair', ('D', 'G'))[0]))  # brow
+        d.point((hx + 2, hy + 2), fill=PAL['R3'])                                         # cheek
+        d.point((hx - 1, hy + 1), fill=sk1)                                               # ear
+        if mouth: d.line([hx + 2, hy + 4, hx + 3, hy + 4], fill=PAL['R1'])
+        else: d.point((hx + 3, hy + 4), fill=sk1)
         h0, h1 = (C(x) for x in s.get('hair', ('D', 'G')))
         if ht in ('hair', 'cap', 'hat', 'helm'):
             d.chord([hx - 5, hy - 6, hx + 4, hy + 1], 180, 360, fill=h0)
