@@ -58,6 +58,7 @@ func _run_all() -> void:
 	await _save_load()
 	await _enemy_tests()
 	await _swap_tests()
+	await _map_tests()
 	print("STORY DONE ok=%d fail=%d (%.0f s)" % [ok, fail, (Time.get_ticks_msec() - t0) / 1000.0])
 	_speed(1.0)
 	get_tree().quit()
@@ -522,3 +523,46 @@ func _swap_tests() -> void:
 		await _secs(1.5)
 		_check(old != null and not old.visible, "%s: после %s %s исчез" % [c[0], c[3], c[1]])
 		_check(neu != null and neu.visible, "%s: после %s %s появился" % [c[0], c[3], c[2]])
+
+
+# ------------------------------------------------------------------ 8. карта
+
+func _press(action: StringName) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(2)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await _frames(2)
+
+
+## Карта открывается и закрывается в разных комнатах и раскладках, метки ставятся, игра не встаёт.
+func _map_tests() -> void:
+	for preset in Game.PRESET_ORDER:
+		Game.new_game()
+		Game.set_preset(preset)
+		for rid in ["threshold", "lantern_village", "archive_halls", "the_exit"]:
+			Game.set_flag(StringName("visited_" + rid))
+		Game.set_flag(&"knows_tower_path")
+		var w := await _world()
+		for rid in ["threshold", "lantern_village", "archive_halls"]:
+			w._load_room(rid, _first_spawn(rid))
+			await _frames(10)
+			var t0 := Time.get_ticks_msec()
+			await _press(&"map")
+			await _frames(30)
+			var ms := Time.get_ticks_msec() - t0
+			_check(w._map.visible and Game.is_input_locked(), "%s/%s: карта открылась" % [preset, rid])
+			_check(ms < 3000, "%s/%s: 30 кадров с картой за %d мс" % [preset, rid, ms])
+			await _press(&"move_right")
+			await _press(&"interact")
+			_check(Game.map_markers.size() >= 1, "%s/%s: метка поставлена" % [preset, rid])
+			await _press(&"interact")
+			await _press(&"map")
+			_check(not w._map.visible and not Game.is_input_locked(), "%s/%s: карта закрылась, управление вернулось" % [preset, rid])
+		Game.map_markers.clear()
+	Game.set_preset("classic")
