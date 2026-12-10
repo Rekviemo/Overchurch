@@ -2,6 +2,8 @@ extends Node
 ## Главное меню: Новая игра / Продолжить (если есть сохранение) / Настройки / Выход.
 ## Фон — зал Храма (временно, пока нет отдельного арта титульного экрана).
 
+const MENU_MUSIC := "res://assets/audio/music/Main Menu.mp3"
+
 var _main: MenuList
 var _settings: SettingsPanel
 
@@ -43,6 +45,9 @@ func _ready() -> void:
 	col.add_child(_settings)
 	_settings.back.connect(_show_main)
 	_show_main()
+	# Не через data/music.json: иначе тема меню стала бы «музыкой области» для комнат без записи.
+	Audio.MUSIC["main_menu"] = MENU_MUSIC
+	Audio.play_track("main_menu", 1.5)
 
 	var hint := Label.new()
 	hint.text = "A/D — ходить · Пробел — прыжок · E — действие · Esc — пауза"
@@ -68,8 +73,10 @@ func _on_chosen(id: String) -> void:
 	match id:
 		"continue":
 			if Game.load_game():
+				Audio.stop_music(1.0)
 				Flow.resume(Game.saved_flow_step)
 		"new":
+			Audio.stop_music(1.0)
 			Flow.start_intro()
 		"settings":
 			_main.visible = false

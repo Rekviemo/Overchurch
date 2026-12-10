@@ -1,19 +1,26 @@
 {
- "_note": "Музыка по комнатам (тред интеграции + тред музыки). rooms: id комнаты → id трека из tracks; \"none\" — тишина; комнаты без записи продолжают текущую область. bosses: событие сцены начала боя → трек; ends: события конца боя, после них возвращается музыка области.",
+ "_note": "Музыка по комнатам (тред интеграции + тред музыки). rooms: id комнаты → id трека из tracks; \"none\" — тишина; комнаты без записи продолжают текущую область. bosses: событие сцены начала боя → трек; ends: события конца боя, после них возвращается музыка области. Главное меню: трек main_menu задаётся в scripts/main/main.gd (не в tracks, чтобы не стать музыкой области).",
  "tracks": {
   "sacred_space": "res://assets/audio/music/Sacred Space.mp3",
   "noricum_sun": "res://assets/audio/music/The Song of Noricums Sun.mp3",
   "mystery": "res://assets/audio/music/Mystery.mp3",
-  "dual_of_fates": "res://assets/audio/music/Dual of fates.mp3"
+  "dual_of_fates": "res://assets/audio/music/Dual of fates.mp3",
+  "lantern_village": "res://assets/audio/music/Lantern Village.mp3",
+  "bell_climb": "res://assets/audio/music/Bell Tower Climb.mp3",
+  "bell_echoes": "res://assets/audio/music/Bell Tower Echoes.mp3",
+  "lower_galleries": "res://assets/audio/music/Lower Galleries.mp3"
  },
  "rooms": {
-  "lantern_village": "sacred_space",
-  "church_court": "sacred_space",
-  "cistern_halls": "sacred_space",
-  "lower_galleries": "sacred_space",
-  "galleries_deep": "sacred_space",
-  "bell_tower": "sacred_space",
-  "bell_top": "sacred_space",
+  "wasteland": "none",
+  "church_evening": "none",
+  "church_morning": "none",
+  "lantern_village": "lantern_village",
+  "church_court": "bell_echoes",
+  "cistern_halls": "lower_galleries",
+  "lower_galleries": "lower_galleries",
+  "galleries_deep": "lower_galleries",
+  "bell_tower": "bell_climb",
+  "bell_top": "bell_climb",
   "archive_stairs": "mystery",
   "archive_halls": "mystery",
   "archive_heart": "mystery",
@@ -24,5 +31,7 @@
  "bosses": {
   "boss_bell_warden_start": "noricum_sun"
  },
- "ends": ["bell_warden_fades"]
+ "ends": [
+  "bell_warden_fades"
+ ]
 }
