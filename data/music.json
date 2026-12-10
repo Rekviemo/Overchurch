@@ -26,7 +26,12 @@
   "archive_heart": "mystery",
   "reading_rooms": "mystery",
   "copyists_quarter": "mystery",
-  "still_gardens": "dual_of_fates"
+  "still_gardens": "dual_of_fates",
+  "threshold": "sacred_space",
+  "hourless_gallery": "sacred_space",
+  "eternal_nave": "sacred_space",
+  "singer_loft": "sacred_space",
+  "the_exit": "sacred_space"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun"
