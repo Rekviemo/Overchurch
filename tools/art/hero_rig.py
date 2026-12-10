@@ -82,14 +82,9 @@ def hood(d, head, lean):
     d.polygon(pts, fill=P('H2'))
     d.line([(hx - 8, hy - 4), (hx - 5, hy - 5), (hx - 2, hy - 6), (hx + 1, hy - 5)], fill=P('H4'))
     d.line([(hx - 5, hy - 1), (hx - 8, hy - 4)], fill=P('H3'))
-    # face: hood pushed back enough to show a calm profile (skin, brow, eye, nose, mouth)
-    d.polygon([(hx, hy - 3), (hx + 3, hy - 3), (hx + 4, hy - 1), (hx + 5, hy + 1), (hx + 4, hy + 2), (hx + 4, hy + 4), (hx + 2, hy + 5), (hx, hy + 4)], fill=P('S2'))
-    d.line([(hx + 3, hy - 2), (hx + 4, hy - 1)], fill=P('S3')); d.point((hx + 5, hy + 1), fill=P('S3'))   # lit brow ridge + nose tip
-    d.line([(hx + 1, hy - 2), (hx + 3, hy - 2)], fill=P('H1'))      # brow / hood shadow line
-    d.point((hx + 3, hy - 1), fill=P('K'))                           # eye
-    d.point((hx + 3, hy + 3), fill=P('S1'))                          # mouth
-    d.line([(hx, hy - 2), (hx, hy + 4)], fill=P('S1'))               # shadow under the hood edge
-    d.point((hx + 4, hy + 4), fill=P('S1'))                          # chin
+    # face hidden completely: the hood opening is solid shadow (author's request 2026-12-10)
+    d.polygon([(hx, hy - 3), (hx + 3, hy - 3), (hx + 4, hy - 1), (hx + 4, hy + 2), (hx + 3, hy + 4), (hx, hy + 4)], fill=P('K'))
+    d.line([(hx + 1, hy - 3), (hx + 3, hy - 3)], fill=P('H3'))      # hood rim catches a little light
 
 def torso(d, hip, neck, lean):
     up = (neck - hip) / np.linalg.norm(neck - hip); n = np.array([-up[1], up[0]])   # n points forward-ish
