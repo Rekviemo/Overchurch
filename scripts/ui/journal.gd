@@ -111,6 +111,12 @@ func _build() -> void:
 	_tabs = Label.new()
 	_tabs.add_theme_font_size_override("font_size", 12)
 	_tabs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tabs.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tabs.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_tab = 1 - _tab
+			_sel = 0
+			_refresh.call_deferred())
 	v.add_child(_tabs)
 	var h := HBoxContainer.new()
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -181,6 +187,11 @@ func _refresh() -> void:
 		l.add_theme_font_size_override("font_size", 11)
 		var col := Color("e8b860") if i == _sel else (Color(0.5, 0.48, 0.44) if _rows[i]["done"] else Color("c8c0ae"))
 		l.add_theme_color_override("font_color", col)
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				_sel = i
+				_refresh.call_deferred())
 		_list.add_child(l)
 	if _rows.is_empty():
 		_detail.text = ""
@@ -212,16 +223,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	var handled := true
-	if event.is_action_pressed(&"journal") or event.is_action_pressed(&"pause") or event.is_action_pressed(&"jump"):
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_sel = mini(_sel + 1, maxi(0, _rows.size() - 1))
+			_refresh()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_sel = maxi(_sel - 1, 0)
+			_refresh()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			close()
+	elif event.is_action_pressed(&"journal") or event.is_action_pressed(&"ui_cancel") \
+			or event.is_action_pressed(&"pause") or event.is_action_pressed(&"jump"):
 		close()
-	elif event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right"):
+	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right") \
+			or event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_right"):
 		_tab = 1 - _tab
 		_sel = 0
 		_refresh()
-	elif event.is_action_pressed(&"move_down"):
+	elif event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
 		_sel = mini(_sel + 1, maxi(0, _rows.size() - 1))
 		_refresh()
-	elif event.is_action_pressed(&"move_up"):
+	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up"):
 		_sel = maxi(_sel - 1, 0)
 		_refresh()
 	else:

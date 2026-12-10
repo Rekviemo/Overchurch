@@ -426,12 +426,24 @@ func _save_load() -> void:
 	Game.break_seal(&"order")
 	Game.set_flag(&"seal_order_broken")
 	_check(not "bell_tower" in Journal.hinted_rooms(), "дневник: после Колокола отметка снята")
-	# Управление: переназначение, обмен и сброс.
-	Game.reset_controls()
+	# Управление: раскладки, переназначение с обменом, запрет клавиш меню, сброс.
+	var was_preset := Settings.preset
+	Game.set_preset("right_hand")
+	_check(Game.key_name(&"jump") == "Z" and Game.key_name(&"interact") == "C", "управление: раскладка «правая рука»")
 	Game.rebind(&"attack", KEY_Z)
 	_check(Game.key_name(&"attack") == "Z" and Game.key_name(&"jump") == "X", "управление: обмен клавишами Z/X")
+	_check(Game.rebind(&"move_down", KEY_ENTER) == &"reserved" and Game.key_name(&"move_down") == "Down",
+		"управление: Enter занять нельзя")
 	Game.reset_controls()
 	_check(Game.key_name(&"jump") == "Z" and Game.key_name(&"attack") == "X", "управление: сброс")
+	Game.set_preset("classic")
+	_check(Game.key_name(&"move_left") == "A" and Game.key_name(&"interact") == "E", "управление: классическая раскладка")
+	var has_mouse := false
+	for ev in InputMap.action_get_events(&"attack"):
+		has_mouse = has_mouse or (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT)
+	_check(has_mouse, "управление: ЛКМ — удар")
+	_check(InputMap.has_action(&"ui_accept") and InputMap.has_action(&"ui_cancel"), "меню: ui_accept/ui_cancel есть")
+	Game.set_preset(was_preset)
 
 
 # ------------------------------------------------------------------ 6. рядовые враги

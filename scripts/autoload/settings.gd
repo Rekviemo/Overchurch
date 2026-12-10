@@ -7,8 +7,11 @@ const STEPS := 10
 var music_volume: int = 8  # 0..STEPS
 var sfx_volume: int = 8
 var fullscreen: bool = false
-## Переназначенные клавиши: имя действия → physical keycode (Game.rebind).
+## Раскладка ("classic" | "right_hand") и свои клавиши поверх неё: действие → physical keycode.
+var preset: String = "classic"
 var controls: Dictionary = {}
+## Версия формата клавиш: старые сохранённые назначения (до раскладок) сбрасываются.
+const CONTROLS_VERSION := 2
 
 
 var _loaded := false
@@ -31,7 +34,8 @@ func ensure_loaded() -> void:
 		music_volume = int(cfg.get_value("audio", "music", music_volume))
 		sfx_volume = int(cfg.get_value("audio", "sfx", sfx_volume))
 		fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
-		if cfg.has_section("controls"):
+		preset = String(cfg.get_value("input", "preset", preset))
+		if int(cfg.get_value("input", "version", 1)) >= CONTROLS_VERSION and cfg.has_section("controls"):
 			for k in cfg.get_section_keys("controls"):
 				controls[k] = int(cfg.get_value("controls", k))
 
@@ -49,6 +53,8 @@ func save() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("input", "preset", preset)
+	cfg.set_value("input", "version", CONTROLS_VERSION)
 	for k in controls:
 		cfg.set_value("controls", k, controls[k])
 	cfg.save(PATH)

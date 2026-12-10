@@ -23,23 +23,47 @@ const SEALS: Array[StringName] = [&"order", &"memory", &"time"]
 
 ## Действия ввода. Регистрируются в коде, чтобы project.godot оставался простым.
 ## Механики могут добавлять свои действия сюда же.
-## Раскладка по умолчанию: движение под правую руку (стрелки), действия под левую (Z X C A S).
-## Первая клавиша действия переназначается в настройках (Settings.controls), остальные — запасные.
-const INPUT_ACTIONS := {
-	&"move_left": [KEY_LEFT],
-	&"move_right": [KEY_RIGHT],
-	&"move_up": [KEY_UP],
-	&"move_down": [KEY_DOWN],
-	&"jump": [KEY_Z, KEY_SPACE],
-	&"attack": [KEY_X],
-	&"interact": [KEY_C, KEY_ENTER],
-	&"map": [KEY_A, KEY_TAB],
-	&"journal": [KEY_S],
-	&"pause": [KEY_ESCAPE],
+## Две раскладки (Settings.preset): «классическая» — как было с самого начала, и «правая рука» —
+## движение на стрелках, действия под левой рукой. Поверх раскладки — свои клавиши (Settings.controls,
+## меняется только основная клавиша действия; остальные — запасные).
+## Меню всегда управляются стрелками, Enter, Esc и мышью (ui_* Godot), что бы ни было переназначено.
+const PRESETS := {
+	"classic": {
+		&"move_left": [KEY_A, KEY_LEFT],
+		&"move_right": [KEY_D, KEY_RIGHT],
+		&"move_up": [KEY_W, KEY_UP],
+		&"move_down": [KEY_S, KEY_DOWN],
+		&"jump": [KEY_SPACE, KEY_Z],
+		&"attack": [KEY_J, KEY_X],
+		&"interact": [KEY_E, KEY_ENTER],
+		&"map": [KEY_M, KEY_TAB],
+		&"journal": [KEY_I],
+		&"pause": [KEY_ESCAPE],
+	},
+	"right_hand": {
+		&"move_left": [KEY_LEFT],
+		&"move_right": [KEY_RIGHT],
+		&"move_up": [KEY_UP],
+		&"move_down": [KEY_DOWN],
+		&"jump": [KEY_Z, KEY_SPACE],
+		&"attack": [KEY_X],
+		&"interact": [KEY_C, KEY_ENTER],
+		&"map": [KEY_A, KEY_TAB],
+		&"journal": [KEY_S],
+		&"pause": [KEY_ESCAPE],
+	},
 }
-## Порядок в экране «Управление».
+const PRESET_ORDER: Array[String] = ["classic", "right_hand"]
+## Мышь в игре: ЛКМ — удар, ПКМ — действие (говорить, читать, войти).
+const MOUSE_BUTTONS := {
+	&"attack": MOUSE_BUTTON_LEFT,
+	&"interact": MOUSE_BUTTON_RIGHT,
+}
+## Порядок в экране «Управление»; pause (Esc) не переназначается — им всегда можно выйти.
 const ACTION_ORDER: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
-	&"jump", &"attack", &"interact", &"map", &"journal", &"pause"]
+	&"jump", &"attack", &"interact", &"map", &"journal"]
+## Клавиши, которые нельзя забрать под действие: ими управляются меню.
+const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]
 const PAD_BUTTONS := {
 	&"jump": JOY_BUTTON_A,
 	&"interact": JOY_BUTTON_Y,
@@ -83,6 +107,12 @@ func _enter_tree() -> void:
 	_register_input()
 
 
+## Действия текущей раскладки: имя → [клавиши].
+var INPUT_ACTIONS: Dictionary:
+	get:
+		return PRESETS.get(Settings.preset, PRESETS["classic"])
+
+
 func _register_input() -> void:
 	var primary := {}
 	for action in INPUT_ACTIONS:
@@ -106,6 +136,10 @@ func _register_input() -> void:
 			var jb := InputEventJoypadButton.new()
 			jb.button_index = PAD_BUTTONS[action]
 			InputMap.action_add_event(action, jb)
+		if MOUSE_BUTTONS.has(action):
+			var mb := InputEventMouseButton.new()
+			mb.button_index = MOUSE_BUTTONS[action]
+			InputMap.action_add_event(action, mb)
 
 
 func _primary(action: StringName) -> int:
@@ -118,12 +152,27 @@ func key_name(action: StringName) -> String:
 
 
 ## Назначить основную клавишу. Если она была основной у другого действия, они меняются клавишами.
-func rebind(action: StringName, keycode: int) -> void:
+## Возвращает действие, с которым поменялись (или &""), либо &"reserved" — клавиша занята меню.
+func rebind(action: StringName, keycode: int) -> StringName:
+	if keycode in RESERVED_KEYS or action == &"pause":
+		return &"reserved"
 	var old := _primary(action)
+	var swapped: StringName = &""
 	for other in INPUT_ACTIONS:
 		if other != action and _primary(other) == keycode:
 			_set_primary(other, old)
+			swapped = other
 	_set_primary(action, keycode)
+	Settings.save()
+	_register_input()
+	return swapped
+
+
+func set_preset(preset: String) -> void:
+	if not PRESETS.has(preset):
+		return
+	Settings.preset = preset
+	Settings.controls.clear()
 	Settings.save()
 	_register_input()
 

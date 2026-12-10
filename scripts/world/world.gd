@@ -189,7 +189,7 @@ func toast(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _map.visible:
 		if event.is_action_pressed(&"map") or event.is_action_pressed(&"pause") \
-				or event.is_action_pressed(&"jump"):
+				or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"jump"):
 			_map.visible = false
 			Game.unlock_input(&"map")
 		elif not _map.handle_input(event):

@@ -118,6 +118,13 @@ func _ready() -> void:
 		var path := SFX + "voice_%s.wav" % t
 		if ResourceLoader.exists(path):
 			_voice_streams[t] = load(path)
+	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_panel.accept_event()
+			_click_next())
 	_panel.hide()
 	Dialogue.line_shown.connect(_on_line)
 	Dialogue.dialogue_finished.connect(func(_id):
@@ -206,30 +213,57 @@ func _render_choices() -> void:
 		l.text = ("› " if i == _selected else "   ") + str(_choices[i].get("text", ""))
 		if i == _selected:
 			l.add_theme_color_override("font_color", Color("e8b860"))
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.gui_input.connect(_on_choice_mouse.bind(i))
 		_choices_box.add_child(l)
+
+
+func _on_choice_mouse(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseMotion and _selected != i:
+		_selected = i
+		_render_choices()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		_panel.hide()
+		Dialogue.advance(i)
+
+
+## Клик по окну: допечатать реплику или перейти дальше (если нет вариантов).
+func _click_next() -> void:
+	if _typing:
+		_finish_typing()
+	elif _choices.is_empty() and Dialogue.is_active():
+		_panel.hide()
+		Dialogue.advance(-1)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not Dialogue.is_active() or not _panel.visible:
 		return
+	# ЛКМ по окну — дальше (выбор варианта — кликом по нему, см. _render_choices).
+	var click := event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var next := click or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact") \
+			or event.is_action_pressed(&"jump")
 	if _typing:
 		# Нажатие во время печати показывает реплику целиком.
-		if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+		if next:
 			get_viewport().set_input_as_handled()
 			_finish_typing()
 		return
 	if _choices.size() > 0:
-		if event.is_action_pressed(&"move_down"):
+		if event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
 			_selected = (_selected + 1) % _choices.size()
 			_render_choices()
 			get_viewport().set_input_as_handled()
 			return
-		if event.is_action_pressed(&"move_up"):
+		if event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up"):
 			_selected = (_selected - 1 + _choices.size()) % _choices.size()
 			_render_choices()
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+		if click:
+			return   # клик по самому варианту обрабатывает его Label
+	if next:
 		get_viewport().set_input_as_handled()
 		_panel.hide()
 		Dialogue.advance(_selected if _choices.size() > 0 else -1)

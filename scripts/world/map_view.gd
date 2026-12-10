@@ -63,15 +63,28 @@ func _process(delta: float) -> void:
 ## Ввод открытой карты (World передаёт сюда всё, кроме закрытия). true — событие наше.
 func handle_input(event: InputEvent) -> bool:
 	var d := Vector2.ZERO
-	if event.is_action_pressed(&"move_left", true):
+	if event is InputEventMouseButton and event.pressed:
+		# Мышь: ЛКМ — метка там, куда кликнули; ПКМ — сменить вид метки; колесо — ничего.
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			_cursor += ((event as InputEventMouseButton).position - size * 0.5) / CELL
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				_toggle_marker()
+			else:
+				var j := _marker_at_cursor()
+				if j >= 0:
+					Game.map_markers[j]["kind"] = (int(Game.map_markers[j].get("kind", 0)) + 1) % MARK_COLORS.size()
+			queue_redraw()
+			return true
+		return false
+	if event.is_action_pressed(&"ui_left", true) or event.is_action_pressed(&"move_left", true):
 		d.x = -1
-	elif event.is_action_pressed(&"move_right", true):
+	elif event.is_action_pressed(&"ui_right", true) or event.is_action_pressed(&"move_right", true):
 		d.x = 1
-	elif event.is_action_pressed(&"move_up", true):
+	elif event.is_action_pressed(&"ui_up", true) or event.is_action_pressed(&"move_up", true):
 		d.y = -1
-	elif event.is_action_pressed(&"move_down", true):
+	elif event.is_action_pressed(&"ui_down", true) or event.is_action_pressed(&"move_down", true):
 		d.y = 1
-	elif event.is_action_pressed(&"interact"):
+	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"ui_accept"):
 		_toggle_marker()
 		return true
 	elif event.is_action_pressed(&"attack"):

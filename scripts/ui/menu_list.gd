@@ -1,8 +1,9 @@
 class_name MenuList
 extends VBoxContainer
 ## Простое вертикальное меню для клавиатуры и геймпада.
-## move_up/move_down — выбор, interact/jump — подтвердить, move_left/right — изменить значение,
-## pause — назад.
+## Стрелки (ui_*) и move_up/move_down — выбор, Enter (ui_accept)/interact/jump — подтвердить,
+## ←/→ — изменить значение, Esc — назад. Мышь: наведение выбирает, ЛКМ — подтвердить,
+## ПКМ — изменить значение в обратную сторону. Фиксированные ui_* работают при любой раскладке.
 ##   var m := MenuList.new(); add_child(m)
 ##   m.set_items([{"id": "new", "text": "Новая игра"}, ...])
 ##   m.chosen.connect(func(id): ...)
@@ -40,27 +41,49 @@ func _render() -> void:
 		var active := i == selected
 		l.text = ("›  %s  ‹" if active else "%s") % str(items[i].get("text", ""))
 		l.add_theme_color_override("font_color", Color("e8b860") if active else Color("b8b2a2"))
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		l.gui_input.connect(_on_item_mouse.bind(i))
 		add_child(l)
+
+
+func _on_item_mouse(event: InputEvent, i: int) -> void:
+	if event is InputEventMouseMotion and selected != i:
+		selected = i
+		_render()
+	elif event is InputEventMouseButton and event.pressed:
+		selected = i
+		var id := str(items[i].get("id"))
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			chosen.emit(id)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			adjusted.emit(id, -1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			adjusted.emit(id, 1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			adjusted.emit(id, -1)
+		accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or items.is_empty():
 		return
 	var handled := true
-	if event.is_action_pressed(&"move_down"):
+	if event is InputEventMouse:
+		return   # мышь обрабатывают сами пункты
+	if event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down"):
 		selected = (selected + 1) % items.size()
 		_render()
-	elif event.is_action_pressed(&"move_up"):
+	elif event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up"):
 		selected = (selected - 1 + items.size()) % items.size()
 		_render()
-	elif event.is_action_pressed(&"move_left"):
+	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left"):
 		adjusted.emit(str(items[selected].get("id")), -1)
-	elif event.is_action_pressed(&"move_right"):
+	elif event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"move_right"):
 		adjusted.emit(str(items[selected].get("id")), 1)
-	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
-		chosen.emit(str(items[selected].get("id")))
-	elif event.is_action_pressed(&"pause"):
+	elif event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		back.emit()
+	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+		chosen.emit(str(items[selected].get("id")))
 	else:
 		handled = false
 	if handled:

@@ -52,7 +52,7 @@
   "toast_locked_other_side": "Заперто с другой стороны.",
   "toast_test_health": "[ЗАГЛУШКА] Запас сил увеличен",
   "toast_health_up": "Запас сил увеличен",
-  "controls_press": "нажмите клавишу… (Esc — отмена)",
+  "controls_press": "нажмите клавишу… (Esc или клик — отмена)",
   "controls_reset": "Сбросить по умолчанию",
   "action_move_left": "Влево",
   "action_move_right": "Вправо",
@@ -69,6 +69,12 @@
   "journal_scriptures": "Писания",
   "journal_empty": "Пока пусто.",
   "journal_where": "Отмечено на карте",
-  "journal_hint": "←/→ — вкладка · ↑/↓ — запись · {key} или Esc — закрыть",
-  "map_hint": "стрелки — курсор · {mark} — поставить/убрать метку · {kind} — вид метки · {key} или Esc — закрыть"
+  "journal_hint": "←/→ — вкладка · ↑/↓ или колесо — запись · {key}, Esc или ПКМ — закрыть",
+  "map_hint": "стрелки — курсор · {mark} или ЛКМ — поставить/убрать метку · {kind} или ПКМ — цвет метки · {key} или Esc — закрыть",
+  "controls_preset": "Раскладка",
+  "controls_preset_classic": "Классическая (WASD + стрелки)",
+  "controls_preset_right_hand": "Правая рука (стрелки + Z X C)",
+  "controls_mouse": "Мышь: ЛКМ — удар, ПКМ — действие; в меню — клики",
+  "controls_reserved": "{key} занята меню (Enter/Esc), выберите другую",
+  "controls_swapped": "{key} была у «{other}» — теперь там {old}"
 }
