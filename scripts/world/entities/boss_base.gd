@@ -196,6 +196,7 @@ func _start_fight() -> void:
 	set_contact(true)
 	_bar.visible = true
 	stage = Stage.FIGHT
+	RoomMusic.boss_started(String(data.get("start_event", "")))
 
 
 func _physics_process(delta: float) -> void:

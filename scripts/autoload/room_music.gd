@@ -45,11 +45,19 @@ func _on_event(ev: Dictionary) -> void:
 		return
 	var id := String(ev.get("id", ""))
 	if _bosses.has(id):
-		_boss = true
-		Audio.play_track(String(_bosses[id]), BOSS_FADE)
+		boss_started(id)
 	elif id in _ends and _boss:
 		_boss = false
 		_play_area(3.0)
+
+
+## Бой начался. Зовут и сами боссы из _start_fight: повторный бой после гибели
+## начинается без диалога, и события сцены тогда нет.
+func boss_started(start_event: String) -> void:
+	if not _bosses.has(start_event):
+		return
+	_boss = true
+	Audio.play_track(String(_bosses[start_event]), BOSS_FADE)
 
 
 ## Музыку запустили в обход (например Sacred Space в катсцене): она становится музыкой области.

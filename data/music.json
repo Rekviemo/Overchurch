@@ -8,7 +8,11 @@
   "lantern_village": "res://assets/audio/music/Lantern Village.mp3",
   "bell_climb": "res://assets/audio/music/Bell Tower Climb.mp3",
   "bell_echoes": "res://assets/audio/music/Bell Tower Echoes.mp3",
-  "lower_galleries": "res://assets/audio/music/Lower Galleries.mp3"
+  "lower_galleries": "res://assets/audio/music/Lower Galleries.mp3",
+  "archivist_boss": "res://assets/audio/music/Faceless Archivist.mp3",
+  "eternal_nave": "res://assets/audio/music/Eternal Nave.mp3",
+  "chorister_boss": "res://assets/audio/music/Last Chorister.mp3",
+  "the_exit": "res://assets/audio/music/The Exit.mp3"
  },
  "rooms": {
   "wasteland": "none",
@@ -29,14 +33,18 @@
   "still_gardens": "dual_of_fates",
   "threshold": "sacred_space",
   "hourless_gallery": "sacred_space",
-  "eternal_nave": "sacred_space",
-  "singer_loft": "sacred_space",
-  "the_exit": "sacred_space"
+  "eternal_nave": "eternal_nave",
+  "singer_loft": "eternal_nave",
+  "the_exit": "the_exit"
  },
  "bosses": {
-  "boss_bell_warden_start": "noricum_sun"
+  "boss_bell_warden_start": "noricum_sun",
+  "boss_archivist_start": "archivist_boss",
+  "boss_singer_start": "chorister_boss"
  },
  "ends": [
-  "bell_warden_fades"
+  "bell_warden_fades",
+  "archive_break",
+  "time_break"
  ]
 }
