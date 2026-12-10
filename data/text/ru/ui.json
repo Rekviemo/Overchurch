@@ -51,5 +51,17 @@
   "toast_path_closed": "Путь пока закрыт.",
   "toast_locked_other_side": "Заперто с другой стороны.",
   "toast_test_health": "[ЗАГЛУШКА] Запас сил увеличен",
-  "toast_health_up": "Запас сил увеличен"
+  "toast_health_up": "Запас сил увеличен",
+  "controls_press": "нажмите клавишу… (Esc — отмена)",
+  "controls_reset": "Сбросить по умолчанию",
+  "action_move_left": "Влево",
+  "action_move_right": "Вправо",
+  "action_move_up": "Вверх / смотреть вверх",
+  "action_move_down": "Вниз / спрыгнуть",
+  "action_jump": "Прыжок",
+  "action_attack": "Удар",
+  "action_interact": "Действие (говорить, читать, войти)",
+  "action_map": "Карта",
+  "action_journal": "Дневник",
+  "action_pause": "Пауза / назад"
 }

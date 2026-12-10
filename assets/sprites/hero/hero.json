@@ -1,9 +1,9 @@
 {
-  "frame_w": 80,
-  "frame_h": 72,
+  "frame_w": 112,
+  "frame_h": 112,
   "pivot": [
-    36,
-    70
+    44,
+    93
   ],
   "facing": "right",
   "note": "pivot = ground point under the hip",
@@ -46,20 +46,20 @@
     },
     "attack": {
       "row": 6,
-      "frames": 4,
-      "fps": 16,
+      "frames": 7,
+      "fps": 14,
       "loop": false
     },
     "attack_up": {
       "row": 7,
-      "frames": 3,
-      "fps": 16,
+      "frames": 5,
+      "fps": 14,
       "loop": false
     },
     "attack_down": {
       "row": 8,
-      "frames": 3,
-      "fps": 16,
+      "frames": 5,
+      "fps": 14,
       "loop": false
     },
     "hurt": {

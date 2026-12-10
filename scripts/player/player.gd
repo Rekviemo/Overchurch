@@ -42,7 +42,7 @@ const SPRITE_SHEETS: Array[String] = [
 
 # --- Бой ---
 @export var attack_damage := 1
-@export var attack_cooldown := 0.32
+@export var attack_cooldown := 0.45
 @export var attack_active_time := 0.10
 @export var pogo_height_tiles := 2.4
 @export var invuln_time := 1.0
@@ -61,6 +61,16 @@ var _jumping := false
 var _attack_cd := 0.0
 var _attack_show := 0.0
 var _attack_dir := Vector2.RIGHT
+const ATTACK_FPS := 14.0
+var _sheet_path := ""
+## Окно удара: зона бьёт только на «ударных» кадрах анимации (не в момент нажатия).
+var _swing_t := -1.0
+var _swing_from := 0.0
+var _swing_to := 0.0
+var _swing_size := Vector2.ZERO
+var _swing_offset := Vector2.ZERO
+var _swing_hit: Array = []
+var _swing_pogo := false
 var _invuln := 0.0
 var _stun := 0.0
 var _was_locked := false
@@ -117,6 +127,11 @@ func _ready() -> void:
 		_sprite.centered = false
 		_sprite.offset = sheet["offset"]
 		_sprite_faces_left = sheet["facing"] == "left"
+		_sheet_path = sheet_path
+		# Удар не быстрее 14 к/с: на 16 к/с он читался слишком коротким.
+		for an in ["attack", "attack_up", "attack_down"]:
+			if _sprite.sprite_frames.has_animation(an):
+				_sprite.sprite_frames.set_animation_speed(an, minf(_sprite.sprite_frames.get_animation_speed(an), ATTACK_FPS))
 		add_child(_sprite)
 		break
 
@@ -241,6 +256,7 @@ func _tick_timers(delta: float) -> void:
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
 	_attack_show = maxf(_attack_show - delta, 0.0)
+	_update_swing(delta)
 	_invuln = maxf(_invuln - delta, 0.0)
 	_stun = maxf(_stun - delta, 0.0)
 	if _drop_timer > 0.0:
@@ -290,20 +306,63 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 		_attack_dir = Vector2.DOWN
 		size = Vector2(1.2 * U, 1.6 * U)
 		offset = Vector2(0, size.y * 0.5)
+	_swing_from = 0.0
+	_swing_to = attack_active_time
 
-	# С листом спрайтов держим состояние удара, пока идёт анимация.
+	# С листом спрайтов: зона и время удара — по нарисованным кадрам.
 	if _sprite:
 		var an := "attack_up" if _attack_dir == Vector2.UP else ("attack_down" if _attack_dir == Vector2.DOWN else "attack")
 		var fr := _sprite.sprite_frames
 		if fr.has_animation(an) and fr.get_animation_speed(an) > 0.0:
-			_attack_show = maxf(attack_active_time, fr.get_frame_count(an) / fr.get_animation_speed(an))
+			var fps := fr.get_animation_speed(an)
+			var n := fr.get_frame_count(an)
+			_attack_show = maxf(attack_active_time, n / fps)
+			_attack_cd = maxf(attack_cooldown, _attack_show * 0.9)
+			# Ударные кадры (лист героя v4): 7 кадров — замах 0-1, удар 2-3, затем возврат;
+			# 5 кадров (вверх/вниз) — удар 2-3; старые 3-4 кадра — удар 1(-2).
+			var first := 2 if n >= 5 else (1 if n > 1 else 0)
+			var last := 3 if n >= 5 else (2 if n == 4 else first)
+			_swing_from = first / fps
+			_swing_to = (last + 1) / fps
+			var art := Rect2()
+			for f in range(first, last + 1):
+				var r := SpriteFramesLoader.opaque_rect(_sheet_path, an, f)
+				art = r if art.size == Vector2.ZERO else art.merge(r)
+			if art.size != Vector2.ZERO:
+				if _attack_dir == Vector2.UP:
+					var top := minf(art.position.y, -body_size.y - 8.0)
+					size = Vector2(maxf(art.size.x, 1.0 * U), -body_size.y - top + 6.0)
+					offset = Vector2(0, -body_size.y - size.y * 0.5 + 6.0)
+				elif _attack_dir == Vector2.DOWN:
+					size = Vector2(maxf(art.size.x, 1.0 * U), maxf(art.end.y, 0.0) + 0.8 * U)
+					offset = Vector2(0, size.y * 0.5)
+				else:
+					var reach := maxf(art.end.x + 8.0, body_size.x * 0.5 + 0.8 * U)   # +8: дуга взмаха
+					size = Vector2(reach, 1.2 * U)
+					offset = Vector2(facing * reach * 0.5, -body_size.y * 0.55)
 			_sprite.stop()   # перезапуск, даже если та же анимация
+	_swing_size = size
+	_swing_offset = offset
+	_swing_hit = []
+	_swing_pogo = false
+	_swing_t = 0.0
 
+
+## Каждый физический кадр, пока идёт окно удара: бьём всё, что в зоне (каждую цель один раз).
+func _update_swing(delta: float) -> void:
+	if _swing_t < 0.0:
+		return
+	_swing_t += delta
+	if _swing_t < _swing_from:
+		return
+	if _swing_t > _swing_to:
+		_swing_t = -1.0
+		return
 	var params := PhysicsShapeQueryParameters2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = size
+	shape.size = _swing_size
 	params.shape = shape
-	params.transform = Transform2D(0.0, global_position + offset)
+	params.transform = Transform2D(0.0, global_position + _swing_offset)
 	# WORLD — чтобы бить разрушаемые стены (у них meta hit_target).
 	params.collision_mask = WorldConst.LAYER_ENEMIES | WorldConst.LAYER_HAZARDS | WorldConst.LAYER_WORLD
 	params.collide_with_areas = true
@@ -311,22 +370,24 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 	var hits := get_world_2d().direct_space_state.intersect_shape(params, 16)
 
 	var pogo := false
-	var damaged: Array = []
 	for h in hits:
 		var col: Object = h["collider"]
 		if col == null:
 			continue
 		var target: Variant = col.get_meta("hit_target") if col.has_meta("hit_target") else null
-		if target and not damaged.has(target) and target.has_method("take_hit"):
-			damaged.append(target)
+		if target and not _swing_hit.has(target) and target.has_method("take_hit"):
+			_swing_hit.append(target)
 			target.take_hit(attack_damage, global_position)
 			pogo = true
 		elif col.has_meta("pogo"):
 			pogo = true
-	if pogo and _attack_dir == Vector2.DOWN:
+	if not pogo or _swing_pogo:
+		return
+	_swing_pogo = true
+	if _attack_dir == Vector2.DOWN:
 		velocity.y = -sqrt(2.0 * gravity * pogo_height_tiles * U)
 		_jumping = false
-	elif pogo and _attack_dir.x != 0.0 and is_on_floor():
+	elif _attack_dir.x != 0.0 and is_on_floor():
 		velocity.x = -facing * 2.0 * U   # лёгкая отдача
 
 

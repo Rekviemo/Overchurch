@@ -50,6 +50,9 @@ func make_area(size: Vector2, layer: int, mask: int) -> Area2D:
 	return a
 
 
+const PROP_SINK := 3.0
+
+
 ## Картинка-пропс из data["prop"] (PNG), низом-центром в точке опоры.
 func try_prop() -> Sprite2D:
 	var path := String(data.get("prop", ""))
@@ -58,9 +61,38 @@ func try_prop() -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(path)
 	s.centered = false
-	s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height())
+	# На PROP_SINK пикселей в пол: у героя и NPC ступни тоже заходят на 2 px ниже опоры,
+	# без этого двери и аналои рядом с ними кажутся висящими над полом.
+	s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height() + (PROP_SINK if float(data.get("oy", 0)) == 0.0 else 0.0))
 	add_child(s)
+	_add_doorway(path, s)
 	return s
+
+
+const DOOR_PROPS := ["door_closed.png", "door_open.png", "gate.png"]
+const DOORWAY_TEMPLE := "res://assets/sprites/props/common/doorway_temple.png"
+const DOORWAY_VILLAGE := "res://assets/sprites/props/lantern_village/doorway_village.png"
+
+
+## Дверь посреди зала стоит в проёме стены, а не сама по себе («двери в воздухе»).
+## Отключить: "doorway": false у сущности.
+func _add_doorway(path: String, door: Sprite2D) -> void:
+	if not bool(data.get("doorway", true)) or not path.get_file() in DOOR_PROPS:
+		return
+	var loc := String(room.data.get("location", "")) if room else ""
+	if loc in ["little_church", "wasteland"]:
+		return   # в церкви пролога дверь и так в стене
+	var wall_path := DOORWAY_VILLAGE if loc == "lantern_village" else DOORWAY_TEMPLE
+	if not ResourceLoader.exists(wall_path):
+		return
+	var w := Sprite2D.new()
+	w.texture = load(wall_path)
+	w.centered = false
+	w.offset = Vector2(-w.texture.get_width() * 0.5, -w.texture.get_height() + PROP_SINK)
+	w.position = door.position
+	w.show_behind_parent = true
+	add_child(w)
+	move_child(w, 0)
 
 
 ## Подключает лист спрайтов, если в data есть "sprite" и файл существует.

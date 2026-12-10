@@ -50,7 +50,10 @@ func _ready() -> void:
 	Audio.play_track("main_menu", 1.5)
 
 	var hint := Label.new()
-	hint.text = "A/D — ходить · Пробел — прыжок · E — действие · Esc — пауза"
+	hint.text = "%s/%s — ходить · %s — прыжок · %s — удар · %s — действие · %s — карта · %s — дневник · %s — пауза" % [
+		Game.key_name(&"move_left"), Game.key_name(&"move_right"), Game.key_name(&"jump"),
+		Game.key_name(&"attack"), Game.key_name(&"interact"), Game.key_name(&"map"),
+		Game.key_name(&"journal"), Game.key_name(&"pause")]
 	hint.add_theme_font_size_override("font_size", 9)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.68, 0.62, 0.7))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

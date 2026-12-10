@@ -23,23 +23,30 @@ const SEALS: Array[StringName] = [&"order", &"memory", &"time"]
 
 ## Действия ввода. Регистрируются в коде, чтобы project.godot оставался простым.
 ## Механики могут добавлять свои действия сюда же.
+## Раскладка по умолчанию: движение под правую руку (стрелки), действия под левую (Z X C A S).
+## Первая клавиша действия переназначается в настройках (Settings.controls), остальные — запасные.
 const INPUT_ACTIONS := {
-	&"move_left": [KEY_A, KEY_LEFT],
-	&"move_right": [KEY_D, KEY_RIGHT],
-	&"move_up": [KEY_W, KEY_UP],
-	&"move_down": [KEY_S, KEY_DOWN],
-	&"jump": [KEY_SPACE, KEY_Z],
-	&"interact": [KEY_E, KEY_ENTER],
-	&"attack": [KEY_J, KEY_X],
+	&"move_left": [KEY_LEFT],
+	&"move_right": [KEY_RIGHT],
+	&"move_up": [KEY_UP],
+	&"move_down": [KEY_DOWN],
+	&"jump": [KEY_Z, KEY_SPACE],
+	&"attack": [KEY_X],
+	&"interact": [KEY_C, KEY_ENTER],
+	&"map": [KEY_A, KEY_TAB],
+	&"journal": [KEY_S],
 	&"pause": [KEY_ESCAPE],
-	&"map": [KEY_M, KEY_TAB],
 }
+## Порядок в экране «Управление».
+const ACTION_ORDER: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
+	&"jump", &"attack", &"interact", &"map", &"journal", &"pause"]
 const PAD_BUTTONS := {
 	&"jump": JOY_BUTTON_A,
 	&"interact": JOY_BUTTON_Y,
 	&"attack": JOY_BUTTON_X,
 	&"pause": JOY_BUTTON_START,
 	&"map": JOY_BUTTON_BACK,
+	&"journal": JOY_BUTTON_RIGHT_SHOULDER,
 	&"move_left": JOY_BUTTON_DPAD_LEFT,
 	&"move_right": JOY_BUTTON_DPAD_RIGHT,
 	&"move_up": JOY_BUTTON_DPAD_UP,
@@ -70,14 +77,26 @@ var input_locked: bool:
 
 
 func _enter_tree() -> void:
+	Settings.ensure_loaded()
 	_register_input()
 
 
 func _register_input() -> void:
+	var primary := {}
 	for action in INPUT_ACTIONS:
-		if not InputMap.has_action(action):
+		primary[action] = int(Settings.controls.get(String(action), INPUT_ACTIONS[action][0]))
+	var used := primary.values()
+	for action in INPUT_ACTIONS:
+		if InputMap.has_action(action):
+			InputMap.action_erase_events(action)
+		else:
 			InputMap.add_action(action, 0.2)
-		for key in INPUT_ACTIONS[action]:
+		var keys: Array = [primary[action]]
+		for k in INPUT_ACTIONS[action].slice(1):
+			# Запасная клавиша, если её не заняли основной у другого действия.
+			if not int(k) in used:
+				keys.append(int(k))
+		for key in keys:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
@@ -85,6 +104,39 @@ func _register_input() -> void:
 			var jb := InputEventJoypadButton.new()
 			jb.button_index = PAD_BUTTONS[action]
 			InputMap.action_add_event(action, jb)
+
+
+func _primary(action: StringName) -> int:
+	return int(Settings.controls.get(String(action), INPUT_ACTIONS[action][0]))
+
+
+## Основная клавиша действия (для подсказок и экрана управления).
+func key_name(action: StringName) -> String:
+	return OS.get_keycode_string(_primary(action))
+
+
+## Назначить основную клавишу. Если она была основной у другого действия, они меняются клавишами.
+func rebind(action: StringName, keycode: int) -> void:
+	var old := _primary(action)
+	for other in INPUT_ACTIONS:
+		if other != action and _primary(other) == keycode:
+			_set_primary(other, old)
+	_set_primary(action, keycode)
+	Settings.save()
+	_register_input()
+
+
+func _set_primary(action: StringName, keycode: int) -> void:
+	if keycode == int(INPUT_ACTIONS[action][0]):
+		Settings.controls.erase(String(action))
+	else:
+		Settings.controls[String(action)] = keycode
+
+
+func reset_controls() -> void:
+	Settings.controls.clear()
+	Settings.save()
+	_register_input()
 
 
 # --- Флаги ---------------------------------------------------------------

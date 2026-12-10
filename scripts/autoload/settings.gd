@@ -7,17 +7,33 @@ const STEPS := 10
 var music_volume: int = 8  # 0..STEPS
 var sfx_volume: int = 8
 var fullscreen: bool = false
+## Переназначенные клавиши: имя действия → physical keycode (Game.rebind).
+var controls: Dictionary = {}
+
+
+var _loaded := false
 
 
 func _ready() -> void:
 	_ensure_bus(&"Music")
 	_ensure_bus(&"SFX")
+	ensure_loaded()
+	apply()
+
+
+## Читает user://settings.cfg один раз (Game зовёт это раньше, чтобы применить клавиши).
+func ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) == OK:
 		music_volume = int(cfg.get_value("audio", "music", music_volume))
 		sfx_volume = int(cfg.get_value("audio", "sfx", sfx_volume))
 		fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
-	apply()
+		if cfg.has_section("controls"):
+			for k in cfg.get_section_keys("controls"):
+				controls[k] = int(cfg.get_value("controls", k))
 
 
 func apply() -> void:
@@ -33,6 +49,8 @@ func save() -> void:
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	for k in controls:
+		cfg.set_value("controls", k, controls[k])
 	cfg.save(PATH)
 
 

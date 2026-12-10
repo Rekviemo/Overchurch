@@ -188,10 +188,7 @@ save({
   insp("boat", 30, "cisterns_boat", CH + "boat.png", oy=-40),
   prop(36, CH + "floating_candle.json", oy=-45, z=-1),
   prop(42, CH + "floating_candle.json", oy=-45, z=-1),
-  # Утопленники лежат в воде невидимыми и поднимаются рядом с путником (enemy тред механик).
-  {"type": "drowned", "id": "drowned_1", "x": 33, "y": F, "lurk": True},
-  {"type": "drowned", "id": "drowned_2", "x": 39, "y": F, "lurk": True},
-  {"type": "candle_wisp", "id": "wisp_1", "x": 28, "y": F},
+  # Цистерны — мирное место (здесь Тесса), врагов нет: утопленники живут в Нижних галереях.
   {"type": "trigger", "id": "tessa_talk", "x": 16, "y": F, "w": 3, "h": 4, "dialogue": "part1_05_cisterns", "if": "!" + BROKEN},
   npc("tessa", 24, "part1_02_tessa_workshop", "!" + BROKEN, TESSA),
   {"type": "trigger", "id": "new_water", "x": 50, "y": F, "w": 3, "h": 4, "dialogue": "part1_14_new_water",

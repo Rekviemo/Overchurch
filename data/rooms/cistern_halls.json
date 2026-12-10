@@ -140,26 +140,6 @@
    "z": -1
   },
   {
-   "type": "drowned",
-   "id": "drowned_1",
-   "x": 33,
-   "y": 18,
-   "lurk": true
-  },
-  {
-   "type": "drowned",
-   "id": "drowned_2",
-   "x": 39,
-   "y": 18,
-   "lurk": true
-  },
-  {
-   "type": "candle_wisp",
-   "id": "wisp_1",
-   "x": 28,
-   "y": 18
-  },
-  {
    "type": "trigger",
    "id": "tessa_talk",
    "x": 16,

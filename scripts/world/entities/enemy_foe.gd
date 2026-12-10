@@ -72,6 +72,14 @@ func setup() -> void:
 	touch.set_meta("damage", 1)
 	body.add_child(touch)
 
+	# Зона удара по нарисованному оружию: кадр 2 анимации attack (фаза ACTIVE).
+	var art := SpriteFramesLoader.opaque_rect(String(data["sprite"]), "attack", 2)
+	if art.size != Vector2.ZERO:
+		var reach := art.end.x + 2.0
+		var top := art.position.y
+		# Оружие — верхние две трети фигуры перед телом; по высоте как раньше, если кадр узкий.
+		cfg["hit"] = Vector2(reach, maxf(18.0, minf(cfg["hit"].y, -top * 0.6)))
+		cfg["reach"] = minf(cfg["reach"], reach / U)
 	# Зона удара: включается только в фазе ACTIVE.
 	_hit = _area(cfg["hit"], Vector2.ZERO)
 	_hit.set_meta("damage", 2 if kind == "bell_bearer" else 1)
