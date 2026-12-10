@@ -5,7 +5,7 @@ signal music_started(path: String)
 
 const MUSIC_SACRED_SPACE := "res://assets/audio/music/Sacred Space.mp3"
 ## id музыки из текстов (events play_music) → файл.
-const MUSIC := {
+var MUSIC := {
 	"sacred_space": MUSIC_SACRED_SPACE,
 }
 const SFX_DIR := "res://assets/audio/sfx"
@@ -23,6 +23,7 @@ var _music_b: AudioStreamPlayer      # второй, для стыка петл�
 var _tween: Tween
 var _loop_tween: Tween
 var _looping := false
+var _current_path := ""
 
 
 func _ready() -> void:
@@ -50,6 +51,7 @@ func play_music(path: String, fade_in: float = 0.0, from_position: float = 0.0, 
 	_music_b.stop()
 	_music_b.stream = null
 	_looping = loop
+	_current_path = path
 	_music.stream = stream
 	_music.volume_db = SILENT_DB if fade_in > 0.0 else 0.0
 	_music.play(from_position)
@@ -91,6 +93,7 @@ func stop_music(fade_out: float = 0.0) -> void:
 	_kill_tween()
 	_kill_loop()
 	_looping = false
+	_current_path = ""
 	_music_b.stop()
 	if fade_out <= 0.0:
 		_music.stop()
@@ -106,6 +109,42 @@ func is_music_playing() -> bool:
 
 func music_position() -> float:
 	return _music.get_playback_position()
+
+
+## Трек по id с плавным переходом от текущего. Тот же трек уже играет — ничего не делаем.
+func play_track(id: String, fade: float = 2.0) -> void:
+	if not MUSIC.has(id):
+		push_warning("Неизвестная музыка: %s" % id)
+		return
+	var path: String = MUSIC[id]
+	if path == _current_path and _music.playing:
+		return
+	if not _music.playing or fade <= 0.0:
+		play_music(path, fade)
+		return
+	var stream := load(path) as AudioStream
+	if stream == null:
+		push_error("Музыка не найдена: %s" % path)
+		return
+	if stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = false
+	_kill_tween()
+	_kill_loop()
+	var old := _music
+	var fresh := _music_b
+	fresh.stream = stream
+	fresh.volume_db = SILENT_DB
+	fresh.play()
+	_music = fresh
+	_music_b = old
+	_looping = true
+	_current_path = path
+	music_started.emit(path)
+	# Перекрёстный переход, через _loop_tween: пока он идёт, петля не перезапускается.
+	_loop_tween = create_tween().set_parallel(true)
+	_loop_tween.tween_property(fresh, "volume_db", 0.0, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_loop_tween.tween_property(old, "volume_db", SILENT_DB, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_loop_tween.chain().tween_callback(old.stop)
 
 
 func play_music_id(id: String, fade_in: float = 0.0) -> void:

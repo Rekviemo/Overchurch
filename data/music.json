@@ -1,0 +1,28 @@
+{
+ "_note": "Музыка по комнатам (тред интеграции + тред музыки). rooms: id комнаты → id трека из tracks; \"none\" — тишина; комнаты без записи продолжают текущую область. bosses: событие сцены начала боя → трек; ends: события конца боя, после них возвращается музыка области.",
+ "tracks": {
+  "sacred_space": "res://assets/audio/music/Sacred Space.mp3",
+  "noricum_sun": "res://assets/audio/music/The Song of Noricums Sun.mp3",
+  "mystery": "res://assets/audio/music/Mystery.mp3",
+  "dual_of_fates": "res://assets/audio/music/Dual of fates.mp3"
+ },
+ "rooms": {
+  "lantern_village": "sacred_space",
+  "church_court": "sacred_space",
+  "cistern_halls": "sacred_space",
+  "lower_galleries": "sacred_space",
+  "galleries_deep": "sacred_space",
+  "bell_tower": "sacred_space",
+  "bell_top": "sacred_space",
+  "archive_stairs": "mystery",
+  "archive_halls": "mystery",
+  "archive_heart": "mystery",
+  "reading_rooms": "mystery",
+  "copyists_quarter": "mystery",
+  "still_gardens": "dual_of_fates"
+ },
+ "bosses": {
+  "boss_bell_warden_start": "noricum_sun"
+ },
+ "ends": ["bell_warden_fades"]
+}
