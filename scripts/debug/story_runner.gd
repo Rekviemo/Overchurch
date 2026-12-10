@@ -224,7 +224,11 @@ func _world() -> World:
 		# Если какой-то скрипт интерфейса не разобрался, World строит UI с ошибками — ловим это здесь.
 		_ui_checked = true
 		_check(w != null and w._map != null and w._fade != null and w._reader != null, "мир: интерфейс собран (карта, затемнение, окно писаний)")
-		_check(get_node_or_null("/root/Journal") != null and get_node("/root/Journal").has_method("hinted_rooms"), "дневник загружен")
+		# Автозагрузки интерфейса: если скрипт не разобрался, узел есть, но без методов.
+		for au in [["Journal", "hinted_rooms"], ["DialogueBox", "_on_line"], ["PauseMenu", "_ready"],
+				["AreaTitle", "_ready"], ["RoomMusic", "boss_started"], ["Moments", "_on_event"]]:
+			var n := get_node_or_null("/root/" + String(au[0]))
+			_check(n != null and n.get_script() != null and n.has_method(String(au[1])), "автозагрузка %s со скриптом" % au[0])
 	return w
 
 

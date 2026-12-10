@@ -241,8 +241,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not Dialogue.is_active() or not _panel.visible:
 		return
 	# ЛКМ по окну — дальше (выбор варианта — кликом по нему, см. _render_choices).
-	var click := event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
-	var next := click or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact") \
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var next: bool = click or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"interact") \
 			or event.is_action_pressed(&"jump")
 	if _typing:
 		# Нажатие во время печати показывает реплику целиком.
