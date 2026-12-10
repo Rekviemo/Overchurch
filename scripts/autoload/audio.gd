@@ -145,8 +145,9 @@ func _exit_tree() -> void:
 	# Освобождаем поток, чтобы при выходе не оставалось удерживаемых ресурсов.
 	_kill_tween()
 	_kill_loop()
-	for p in [_music, _music_b]:
-		if p:
+	# И музыка, и недоигранные звуки: иначе при выходе остаются удерживаемые потоки.
+	for p in get_children():
+		if p is AudioStreamPlayer:
 			p.stop()
 			p.stream = null
 

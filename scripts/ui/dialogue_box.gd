@@ -154,6 +154,13 @@ func _on_line(line: Dictionary, choices: Array) -> void:
 	_panel.show()
 
 
+func _exit_tree() -> void:
+	if _voice:
+		_voice.stop()
+		_voice.stream = null
+	_voice_streams.clear()
+
+
 func _process(delta: float) -> void:
 	if not _typing:
 		return
