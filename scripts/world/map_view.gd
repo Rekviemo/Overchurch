@@ -5,6 +5,8 @@ extends Control
 ## координаты левого верхнего угла в «экранах» (40×23 клеток). Размер на
 ## карте считается по размеру комнаты. Показываются только посещённые
 ## комнаты (флаг visited_<id>), текущая подсвечена, путник — точкой.
+## Цели дневника отмечают свои комнаты: «!» (посещённая) или пунктир с «?» (ещё нет).
+## Свои метки: стрелки двигают курсор, «Действие» ставит/убирает метку, «Удар» меняет её вид.
 
 const CELL := 20.0                 # пикселей карты на один экран комнаты
 const SCREEN_CELLS := Vector2(40, 23)
@@ -12,6 +14,12 @@ const SCREEN_CELLS := Vector2(40, 23)
 var current_room := ""
 var player_pos := Vector2.ZERO     # в пикселях комнаты
 var _rooms: Dictionary = {}        # id -> Rect2 в экранах
+var _cursor := Vector2.ZERO        # в экранах карты
+var _origin := Vector2.ZERO
+var _t := 0.0
+const CURSOR_STEP := 0.5
+const MARK_COLORS: Array[Color] = [Color("#e8b860"), Color("#d0574f"), Color("#6fb0d8"), Color("#9fd07a")]
+const MARK_DIST := 0.4             # метка под курсором, если ближе (в экранах)
 
 
 func _ready() -> void:
@@ -37,13 +45,80 @@ func _scan() -> void:
 		_rooms[f.get_basename()] = Rect2(Vector2(float(pos[0]), float(pos[1])), size)
 
 
+## Карту открыли: курсор — на путнике.
+func open() -> void:
+	if _rooms.has(current_room):
+		var cur: Rect2 = _rooms[current_room]
+		var room_px := Vector2(cur.size.x * SCREEN_CELLS.x, cur.size.y * SCREEN_CELLS.y) * WorldConst.TILE
+		_cursor = cur.position + Vector2(player_pos.x / room_px.x, player_pos.y / room_px.y) * cur.size
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_t += delta
+		queue_redraw()
+
+
+## Ввод открытой карты (World передаёт сюда всё, кроме закрытия). true — событие наше.
+func handle_input(event: InputEvent) -> bool:
+	var d := Vector2.ZERO
+	if event.is_action_pressed(&"move_left", true):
+		d.x = -1
+	elif event.is_action_pressed(&"move_right", true):
+		d.x = 1
+	elif event.is_action_pressed(&"move_up", true):
+		d.y = -1
+	elif event.is_action_pressed(&"move_down", true):
+		d.y = 1
+	elif event.is_action_pressed(&"interact"):
+		_toggle_marker()
+		return true
+	elif event.is_action_pressed(&"attack"):
+		var i := _marker_at_cursor()
+		if i >= 0:
+			Game.map_markers[i]["kind"] = (int(Game.map_markers[i].get("kind", 0)) + 1) % MARK_COLORS.size()
+		queue_redraw()
+		return true
+	else:
+		return false
+	_cursor += d * CURSOR_STEP
+	queue_redraw()
+	return true
+
+
+func _marker_at_cursor() -> int:
+	for i in Game.map_markers.size():
+		var m: Dictionary = Game.map_markers[i]
+		if Vector2(float(m["x"]), float(m["y"])).distance_to(_cursor) < MARK_DIST:
+			return i
+	return -1
+
+
+func _toggle_marker() -> void:
+	var i := _marker_at_cursor()
+	if i >= 0:
+		Game.map_markers.remove_at(i)
+	else:
+		Game.map_markers.append({"x": _cursor.x, "y": _cursor.y, "kind": 0})
+	queue_redraw()
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.04, 0.88))
 	if not _rooms.has(current_room):
 		return
 	var center := size * 0.5
 	var cur: Rect2 = _rooms[current_room]
-	var origin := center - (cur.position + cur.size * 0.5) * CELL
+	# Карта едет за курсором, чтобы можно было ставить метки далеко от путника.
+	var origin := center - _cursor * CELL
+	_origin = origin
+	var hints: Array = Journal.hinted_rooms()
+	for id in hints:
+		if _rooms.has(id) and id != current_room and not Game.has_flag(StringName("visited_" + id)):
+			var hr := Rect2(origin + _rooms[id].position * CELL, _rooms[id].size * CELL).grow(-1.0)
+			_dashed_rect(hr, Color("#b89b5e"))
+			draw_string(ThemeDB.fallback_font, hr.get_center() + Vector2(-3, 4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#e8b860"))
 	for id in _rooms:
 		if id != current_room and not Game.has_flag(StringName("visited_" + id)):
 			continue
@@ -56,3 +131,32 @@ func _draw() -> void:
 	var rel := Vector2(player_pos.x / room_px.x, player_pos.y / room_px.y)
 	var dot := origin + (cur.position + rel * cur.size) * CELL
 	draw_circle(dot, 2.5, Color("#f4e8d0"))
+	# Цели дневника в посещённых комнатах: мигающий «!».
+	var pulse := 0.6 + 0.4 * sin(_t * 4.0)
+	for id in hints:
+		if _rooms.has(id) and (id == current_room or Game.has_flag(StringName("visited_" + id))):
+			var c := origin + (_rooms[id].position + _rooms[id].size * 0.5) * CELL
+			draw_string(ThemeDB.fallback_font, c + Vector2(-2, 5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
+				Color(0.95, 0.75, 0.35, pulse))
+	# Свои метки.
+	for m in Game.map_markers:
+		var p := origin + Vector2(float(m["x"]), float(m["y"])) * CELL
+		var col: Color = MARK_COLORS[int(m.get("kind", 0)) % MARK_COLORS.size()]
+		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -5), p + Vector2(4, 0), p + Vector2(0, 5), p + Vector2(-4, 0)]), col)
+		draw_polyline(PackedVector2Array([p + Vector2(0, -5), p + Vector2(4, 0), p + Vector2(0, 5), p + Vector2(-4, 0), p + Vector2(0, -5)]), Color(0, 0, 0, 0.7), 1.0)
+	# Курсор.
+	var cp := center
+	draw_line(cp + Vector2(-7, 0), cp + Vector2(-3, 0), Color("#f4e8d0"), 1.0)
+	draw_line(cp + Vector2(3, 0), cp + Vector2(7, 0), Color("#f4e8d0"), 1.0)
+	draw_line(cp + Vector2(0, -7), cp + Vector2(0, -3), Color("#f4e8d0"), 1.0)
+	draw_line(cp + Vector2(0, 3), cp + Vector2(0, 7), Color("#f4e8d0"), 1.0)
+	var hint := Dialogue.ui("map_hint", {"mark": Game.key_name(&"interact"), "kind": Game.key_name(&"attack"),
+		"key": Game.key_name(&"map")})
+	draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 8), hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 9,
+		Color(0.75, 0.72, 0.65, 0.85))
+
+
+func _dashed_rect(r: Rect2, c: Color) -> void:
+	var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y), r.position]
+	for i in 4:
+		draw_dashed_line(pts[i], pts[i + 1], c, 1.0, 3.0)

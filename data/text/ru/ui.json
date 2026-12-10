@@ -63,5 +63,12 @@
   "action_interact": "Действие (говорить, читать, войти)",
   "action_map": "Карта",
   "action_journal": "Дневник",
-  "action_pause": "Пауза / назад"
+  "action_pause": "Пауза / назад",
+  "journal_updated": "Дневник обновлён ({key})",
+  "journal_goals": "Цели",
+  "journal_scriptures": "Писания",
+  "journal_empty": "Пока пусто.",
+  "journal_where": "Отмечено на карте",
+  "journal_hint": "←/→ — вкладка · ↑/↓ — запись · {key} или Esc — закрыть",
+  "map_hint": "стрелки — курсор · {mark} — поставить/убрать метку · {kind} — вид метки · {key} или Esc — закрыть"
 }

@@ -60,6 +60,16 @@ for did, d in dialogues.items():
             if t == "break_seal":
                 set_flags.add("seal_" + str(e.get("id")))
 
+# --- дневник: условия целей и комнаты
+jpath = TXT / "journal.json"
+if jpath.exists():
+    for g in json.loads(jpath.read_text("utf-8")).get("goals", []):
+        for k in ("when", "done"):
+            for c in as_list(g.get(k)):
+                cond(c, f"journal {g['id']}.{k}")
+        if "room" in g and g["room"] not in rooms:
+            errors.append(f"journal {g['id']}: нет комнаты '{g['room']}'")
+
 # --- писания, осмотры с переопределениями _after_<flag>
 for k in inspects:
     m = re.match(r".+_after_(.+)$", k)

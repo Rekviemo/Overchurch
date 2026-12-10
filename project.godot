@@ -25,6 +25,7 @@ PauseMenu="*res://scripts/ui/pause_menu.gd"
 Endings="*res://scripts/autoload/endings.gd"
 Moments="*res://scripts/autoload/moments.gd"
 RoomMusic="*res://scripts/autoload/room_music.gd"
+Journal="*res://scripts/ui/journal.gd"
 
 [display]
 

@@ -189,14 +189,17 @@ func toast(text: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _map.visible:
 		if event.is_action_pressed(&"map") or event.is_action_pressed(&"pause") \
-				or event.is_action_pressed(&"interact") or event.is_action_pressed(&"jump"):
+				or event.is_action_pressed(&"jump"):
 			_map.visible = false
 			Game.unlock_input(&"map")
-			get_viewport().set_input_as_handled()
+		elif not _map.handle_input(event):
+			return
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"map") and not Game.is_input_locked() and room:
 		_map.current_room = room.room_id
 		_map.player_pos = player.position
+		_map.open()
 		_map.visible = true
 		_map.queue_redraw()
 		Game.lock_input(&"map")

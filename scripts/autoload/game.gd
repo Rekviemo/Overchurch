@@ -65,6 +65,8 @@ var max_health: int = 5
 var health: int = 5
 ## Где возрождаться: путь сцены комнаты и имя точки появления в ней.
 var respawn_room: String = ""
+## Свои метки на карте: [{"x": экраны, "y": экраны, "kind": 0..3}], сохраняются в save.json.
+var map_markers: Array = []
 var respawn_spawn: StringName = &""
 
 ## Блокировка управления по причинам ("dialogue", "cutscene", ...).
@@ -285,6 +287,7 @@ func save_game() -> void:
 		"respawn_room": respawn_room,
 		"respawn_spawn": str(respawn_spawn),
 		"flow_step": Flow.current_step(),
+		"map_markers": map_markers,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -319,6 +322,7 @@ func load_game() -> bool:
 	respawn_room = str(data.get("respawn_room", ""))
 	respawn_spawn = StringName(data.get("respawn_spawn", ""))
 	saved_flow_step = int(data.get("flow_step", 0))
+	map_markers = data.get("map_markers", [])
 	flags_changed.emit()
 	health_changed.emit(health, max_health)
 	return true
@@ -334,6 +338,7 @@ func new_game() -> void:
 	set_max_health(5)
 	respawn_room = ""
 	respawn_spawn = &""
+	map_markers = []
 	flags_changed.emit()
 
 

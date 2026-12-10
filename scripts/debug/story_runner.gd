@@ -404,6 +404,25 @@ func _save_load() -> void:
 	_check(Game.is_seal_broken(&"order"), "загрузка: печать на месте")
 	_check(Game.has_item(&"bread"), "загрузка: предмет на месте")
 	_check(Game.respawn_room == "church_court", "загрузка: комната возрождения")
+	# Метки карты сохраняются.
+	Game.map_markers = [{"x": 1.5, "y": -2.0, "kind": 2}]
+	Game.save_game()
+	Game.new_game()
+	Game.load_game()
+	_check(Game.map_markers.size() == 1 and int(Game.map_markers[0]["kind"]) == 2, "загрузка: метки карты")
+	# Дневник: цель появляется по флагу и отмечает комнату, выполнение снимает отметку.
+	Game.new_game()
+	Game.set_flag(&"knows_tower_path")
+	_check("bell_tower" in Journal.hinted_rooms(), "дневник: цель «Колокол» отмечает колокольню")
+	Game.break_seal(&"order")
+	Game.set_flag(&"seal_order_broken")
+	_check(not "bell_tower" in Journal.hinted_rooms(), "дневник: после Колокола отметка снята")
+	# Управление: переназначение, обмен и сброс.
+	Game.reset_controls()
+	Game.rebind(&"attack", KEY_Z)
+	_check(Game.key_name(&"attack") == "Z" and Game.key_name(&"jump") == "X", "управление: обмен клавишами Z/X")
+	Game.reset_controls()
+	_check(Game.key_name(&"jump") == "Z" and Game.key_name(&"attack") == "X", "управление: сброс")
 
 
 # ------------------------------------------------------------------ 6. рядовые враги
