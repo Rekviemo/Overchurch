@@ -24,7 +24,7 @@ const SFX := "res://assets/audio/sfx/"
 ## voice_square/soft около 440 Гц, voice_low около 150 Гц (звуки из ElevenLabs).
 const VOICES := {
 	"traveler": ["square", 1.0, -6.0, 0.03],
-	"traveler_thought": ["soft", 0.85, -14.0, 0.02],
+	"traveler_thought": ["square", 1.0, -13.0, 0.03],   # тот же голос героя, только тише
 	"narration": ["soft", 0.7, -14.0, 0.0],
 	"keeper": ["low", 1.14, -4.0, 0.03],
 	"tessa": ["square", 1.35, -7.0, 0.04],

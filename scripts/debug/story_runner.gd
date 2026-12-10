@@ -57,6 +57,7 @@ func _run_all() -> void:
 	await _ending_tests()
 	await _save_load()
 	await _enemy_tests()
+	await _swap_tests()
 	print("STORY DONE ok=%d fail=%d (%.0f s)" % [ok, fail, (Time.get_ticks_msec() - t0) / 1000.0])
 	_speed(1.0)
 	get_tree().quit()
@@ -458,3 +459,22 @@ func _enemy_dead(n: Node) -> bool:
 	if "hp" in n:
 		return int(n.hp) <= 0
 	return false
+
+
+# ------------------------------------------------------------------ 7. смена NPC по флагу
+
+## Сущность, у которой погасло условие, должна исчезнуть, а не остаться дублем рядом со сменщицей.
+func _swap_tests() -> void:
+	for c in [["church_evening", "keeper", "keeper_after", "supper_done"],
+			["threshold", "tessa", "tessa_waits", "tessa_guides"]]:
+		Game.new_game()
+		var w := await _world()
+		w._load_room(c[0], _first_spawn(c[0]))
+		await _frames(10)
+		var old := _find(w, c[1])
+		var neu := _find(w, c[2])
+		_check(old != null and old.visible and neu != null and not neu.visible, "%s: до флага виден только %s" % [c[0], c[1]])
+		Game.set_flag(StringName(c[3]))
+		await _secs(1.5)
+		_check(old != null and not old.visible, "%s: после %s %s исчез" % [c[0], c[3], c[1]])
+		_check(neu != null and neu.visible, "%s: после %s %s появился" % [c[0], c[3], c[2]])

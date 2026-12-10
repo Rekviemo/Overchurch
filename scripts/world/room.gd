@@ -286,7 +286,9 @@ func _refresh_conditions() -> void:
 		if not on and e.visible and _conditions_ready:
 			# Посреди игры (например после диалога) сущность не пропадает рывком, а тает.
 			e.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
-			var tw := e.create_tween()
+			# Твин держит комната: у выключенной сущности твин стоял бы на паузе,
+			# и она оставалась бы видимой рядом со своей сменщицей (дубли NPC).
+			var tw := create_tween()
 			tw.tween_property(e, "modulate:a", 0.0, 0.8)
 			tw.tween_callback(func() -> void:
 				if not Game.check_condition(String(e.data["if"])):
