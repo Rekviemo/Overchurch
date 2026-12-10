@@ -21,21 +21,22 @@ var _selected: int = 0
 const CHARS_PER_SEC := 42.0
 const SFX := "res://assets/audio/sfx/"
 ## Голос: [тембр (voice_<тембр>.wav), высота, громкость дБ, разброс высоты].
+## voice_square/soft около 440 Гц, voice_low около 150 Гц (звуки из ElevenLabs).
 const VOICES := {
 	"traveler": ["square", 1.0, -6.0, 0.03],
 	"traveler_thought": ["soft", 0.85, -14.0, 0.02],
 	"narration": ["soft", 0.7, -14.0, 0.0],
-	"keeper": ["low", 0.78, -4.0, 0.03],
+	"keeper": ["low", 1.14, -4.0, 0.03],
 	"tessa": ["square", 1.35, -7.0, 0.04],
 	"unknown": ["square", 1.35, -7.0, 0.04],
-	"abbot": ["low", 0.9, -5.0, 0.02],
-	"gash": ["low", 0.62, -3.0, 0.05],
+	"abbot": ["low", 1.32, -5.0, 0.02],
+	"gash": ["low", 0.91, -3.0, 0.05],
 	"vedran": ["square", 0.8, -7.0, 0.03],
-	"court_guard": ["low", 0.7, -4.0, 0.02],
+	"court_guard": ["low", 1.03, -4.0, 0.02],
 	"villager_woman": ["soft", 1.25, -6.0, 0.04],
 	"villager_child": ["square", 1.75, -8.0, 0.06],
 	"villager_old": ["soft", 0.72, -6.0, 0.03],
-	"bell_warden": ["low", 0.48, -2.0, 0.02],
+	"bell_warden": ["low", 0.70, -2.0, 0.02],
 	"noema": ["soft", 1.1, -6.0, 0.03],
 	"stranger": ["soft", 1.5, -7.0, 0.03],
 	"la": ["soft", 1.5, -7.0, 0.03],

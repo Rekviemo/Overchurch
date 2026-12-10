@@ -217,9 +217,11 @@ func _check_landing() -> void:
 	if on and not _was_on_floor and _fall_speed > 6.0 * U:
 		_land_show = 0.1
 		landed.emit()
+		Audio.play_sfx_id("player_land", -6.0)
 		_spawn_dust(clampf(_fall_speed / (max_fall_tiles * U), 0.3, 1.0))
 	if not on and _was_on_floor and velocity.y < 0.0:
 		_spawn_dust(0.35)
+		Audio.play_sfx_id("player_jump", -8.0)
 	_was_on_floor = on
 
 
@@ -276,6 +278,7 @@ func _drop_through() -> void:
 func _attack(hold_up: bool, hold_down: bool) -> void:
 	_attack_cd = attack_cooldown
 	_attack_show = attack_active_time
+	Audio.play_sfx_id("player_swing", -4.0)
 	var size := Vector2(1.6 * U, 1.2 * U)
 	var offset := Vector2(facing * (body_size.x * 0.5 + size.x * 0.5), -body_size.y * 0.55)
 	_attack_dir = Vector2(facing, 0)
@@ -350,6 +353,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	velocity = Vector2(dir * 8.0 * U, -9.0 * U)
 	_jumping = false
 	damaged.emit()
+	Audio.play_sfx_id("player_hurt", -2.0)
 	Game.damage(amount)
 	if Game.health <= 0:
 		died.emit()
