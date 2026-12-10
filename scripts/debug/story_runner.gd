@@ -213,10 +213,19 @@ func _flow_steps() -> void:
 
 # ------------------------------------------------------------------ 3. боссы
 
+var _ui_checked := false
+
+
 func _world() -> World:
 	Game.change_scene("res://scenes/rooms/test_room.tscn")
 	await _frames(10)
-	return get_tree().get_first_node_in_group("world") as World
+	var w := get_tree().get_first_node_in_group("world") as World
+	if not _ui_checked:
+		# Если какой-то скрипт интерфейса не разобрался, World строит UI с ошибками — ловим это здесь.
+		_ui_checked = true
+		_check(w != null and w._map != null and w._fade != null and w._reader != null, "мир: интерфейс собран (карта, затемнение, окно писаний)")
+		_check(get_node_or_null("/root/Journal") != null and get_node("/root/Journal").has_method("hinted_rooms"), "дневник загружен")
+	return w
 
 
 func _god(on: bool) -> void:

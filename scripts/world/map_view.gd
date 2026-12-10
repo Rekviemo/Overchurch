@@ -116,7 +116,8 @@ func _draw() -> void:
 	var hints: Array = Journal.hinted_rooms()
 	for id in hints:
 		if _rooms.has(id) and id != current_room and not Game.has_flag(StringName("visited_" + id)):
-			var hr := Rect2(origin + _rooms[id].position * CELL, _rooms[id].size * CELL).grow(-1.0)
+			var rr: Rect2 = _rooms[id]
+			var hr := Rect2(origin + rr.position * CELL, rr.size * CELL).grow(-1.0)
 			_dashed_rect(hr, Color("#b89b5e"))
 			draw_string(ThemeDB.fallback_font, hr.get_center() + Vector2(-3, 4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#e8b860"))
 	for id in _rooms:
@@ -135,7 +136,8 @@ func _draw() -> void:
 	var pulse := 0.6 + 0.4 * sin(_t * 4.0)
 	for id in hints:
 		if _rooms.has(id) and (id == current_room or Game.has_flag(StringName("visited_" + id))):
-			var c := origin + (_rooms[id].position + _rooms[id].size * 0.5) * CELL
+			var r: Rect2 = _rooms[id]
+			var c: Vector2 = origin + (r.position + r.size * 0.5) * CELL
 			draw_string(ThemeDB.fallback_font, c + Vector2(-2, 5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13,
 				Color(0.95, 0.75, 0.35, pulse))
 	# Свои метки.
