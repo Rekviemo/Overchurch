@@ -304,10 +304,9 @@ func _die() -> void:
 	_hit.set_deferred("collision_layer", 0)
 	body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 	Audio.play_sfx_id("%s_death" % kind)
-	if _sprite and _sprite.sprite_frames.has_animation("death"):
-		_sprite.speed_scale = 1.0
-		_sprite.play("death")
-		await _sprite.animation_finished
+	if _sprite:
+		_sprite.position.x = 0.0
+		await DeathFx.play(self, _sprite, DeathFx.away_from_player(self), false)
 	queue_free()
 
 

@@ -188,7 +188,7 @@
   {
    "type": "prop",
    "id": "guard",
-   "x": 47,
+   "x": 43,
    "y": 18,
    "sprite": "res://assets/sprites/npc/court_guard/court_guard.json",
    "flip": true
@@ -196,7 +196,7 @@
   {
    "type": "inspect",
    "id": "gate",
-   "x": 51,
+   "x": 48,
    "y": 18,
    "inspect": "court_gate",
    "prop": "res://assets/sprites/props/church_court/court_gates.png"

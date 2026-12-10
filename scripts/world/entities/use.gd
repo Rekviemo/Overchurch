@@ -22,6 +22,10 @@ func setup() -> void:
 	Dialogue.dialogue_finished.connect(_on_dialogue_finished)
 
 
+func is_passage() -> bool:
+	return data.has("then_room") and not data.has("dialogue") and not data.has("inspect")
+
+
 func interact(_player: Player) -> void:
 	if Dialogue.is_active() or _waiting != "":
 		return

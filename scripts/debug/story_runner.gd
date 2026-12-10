@@ -59,6 +59,7 @@ func _run_all() -> void:
 	await _enemy_tests()
 	await _swap_tests()
 	await _map_tests()
+	await _passage_tests()
 	print("STORY DONE ok=%d fail=%d (%.0f s)" % [ok, fail, (Time.get_ticks_msec() - t0) / 1000.0])
 	_speed(1.0)
 	get_tree().quit()
@@ -580,4 +581,31 @@ func _map_tests() -> void:
 				await _press(&"ui_cancel")
 			_check(not w._map.visible and not Game.is_input_locked(), "%s/%s: Esc закрывает карту" % [preset, rid])
 		Game.map_markers.clear()
+	Game.set_preset("classic")
+
+
+# ------------------------------------------------------------------ 9. проходы
+## Спуск в галереи из посёлка: кнопкой «Действие», стрелкой вниз и вверх, в обеих раскладках.
+func _passage_tests() -> void:
+	for preset in Game.PRESET_ORDER:
+		for key in [&"interact", &"move_down", &"move_up"]:
+			Game.new_game()
+			Game.set_preset(preset)
+			Game.set_flag(&"visited_lantern_village")
+			var w := await _world()
+			w._load_room("lantern_village", "from_galleries")
+			await _frames(20)
+			for i in 300:
+				if not Dialogue.is_active():
+					break
+				Dialogue.advance(0)
+				await _frames(2)
+			await _frames(10)
+			await _press(key)
+			for i in 120:
+				if w.room and w.room.room_id == "lower_galleries" and not Game.is_input_locked():
+					break
+				await _frames(2)
+			_check(w.room != null and w.room.room_id == "lower_galleries",
+				"%s/%s: из посёлка в галереи (комната: %s, замки: %s)" % [preset, key, w.room.room_id if w.room else "-", Game._locks.keys()])
 	Game.set_preset("classic")

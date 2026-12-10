@@ -130,10 +130,10 @@ save({
   # Спуск в Нижние галереи (комнаты делает тред механик).
   {"type": "use", "id": "to_galleries", "x": 62, "y": F, "prompt": "prompt_enter", "prop": S + "props/common/gate.png",
    "then_room": "lower_galleries", "then_spawn": "from_village"},
-  prop(68, LV + "house.png", z=-2),
-  npc("villager_old", 72, "part1_bark_old", "!seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
-  npc("villager_old_after", 72, "part3_08_bark_old_after", "seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
-  prop(76, LV + "crate.png"), prop(77, LV + "barrel.png"),
+  prop(70, LV + "house.png", z=-2),
+  npc("villager_old", 75, "part1_bark_old", "!seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
+  npc("villager_old_after", 75, "part3_08_bark_old_after", "seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
+  prop(78, LV + "crate.png"), prop(79, LV + "barrel.png"),
   prop(82, LV + "lantern_big.json", oy=-110, chain=270),
  ]})
 
@@ -160,8 +160,8 @@ save({
   {"type": "scripture", "id": "bell_voice", "x": 19, "y": F, "scripture": "scr_revelation_bell_voice"},
   {"type": "scripture", "id": "blank_after_bell", "x": 44, "y": F, "scripture": "scr_blank_after_bell", "if": "seal:order"},
   prop(40, CC + "brazier.png"),
-  {"type": "prop", "id": "guard", "x": 47, "y": F, "sprite": S + "npc/court_guard/court_guard.json", "flip": True},
-  insp("gate", 51, "court_gate", CC + "court_gates.png"),
+  {"type": "prop", "id": "guard", "x": 43, "y": F, "sprite": S + "npc/court_guard/court_guard.json", "flip": True},
+  insp("gate", 48, "court_gate", CC + "court_gates.png"),
   {"type": "spawn", "id": "from_archive", "x": 56, "y": F},
   {"type": "use", "id": "to_archive", "x": 56, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "archive_stairs", "then_spawn": "from_court", "if": "seal:order"},

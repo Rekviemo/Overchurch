@@ -157,6 +157,7 @@ func _physics_process(delta: float) -> void:
 	var hold_jump := false
 	var want_attack := false
 	var want_interact := false
+	var want_pass := false
 	var hold_down := false
 	var hold_up := false
 	if not locked and _stun <= 0.0:
@@ -169,6 +170,7 @@ func _physics_process(delta: float) -> void:
 			want_jump = Input.is_action_just_pressed("jump")
 			want_attack = Input.is_action_just_pressed("attack")
 			want_interact = Input.is_action_just_pressed("interact")
+			want_pass = Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
 
 	if want_jump:
 		_jump_buffer = jump_buffer_time
@@ -213,9 +215,10 @@ func _physics_process(delta: float) -> void:
 	# --- Действия ---
 	if want_attack and _attack_cd <= 0.0:
 		_attack(hold_up, hold_down)
-	if want_interact and is_on_floor():
+	if (want_interact or want_pass) and is_on_floor():
 		var target_node := get_current_interactable()
-		if target_node:
+		# Вверх/вниз у двери или спуска — тоже войти (привычно по другим играм).
+		if target_node and (want_interact or (target_node.has_method("is_passage") and target_node.is_passage())):
 			target_node.interact(self)
 
 	_fall_speed = velocity.y

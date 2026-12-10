@@ -91,9 +91,8 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	if hp <= 0:
 		_dead = true
 		body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
-		if _sprite and _sprite.sprite_frames.has_animation("death"):
-			_sprite.play("death")
-			await _sprite.animation_finished
+		if _sprite:
+			await DeathFx.play(self, _sprite, DeathFx.away_from_player(self), true)
 		queue_free()
 
 

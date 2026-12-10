@@ -349,7 +349,7 @@
   },
   {
    "type": "prop",
-   "x": 68,
+   "x": 70,
    "y": 18,
    "prop": "res://assets/sprites/props/lantern_village/house.png",
    "z": -2
@@ -357,7 +357,7 @@
   {
    "type": "npc",
    "id": "villager_old",
-   "x": 72,
+   "x": 75,
    "y": 18,
    "dialogue": "part1_bark_old",
    "if": "!seal_time_broken",
@@ -366,7 +366,7 @@
   {
    "type": "npc",
    "id": "villager_old_after",
-   "x": 72,
+   "x": 75,
    "y": 18,
    "dialogue": "part3_08_bark_old_after",
    "if": "seal_time_broken",
@@ -374,13 +374,13 @@
   },
   {
    "type": "prop",
-   "x": 76,
+   "x": 78,
    "y": 18,
    "prop": "res://assets/sprites/props/lantern_village/crate.png"
   },
   {
    "type": "prop",
-   "x": 77,
+   "x": 79,
    "y": 18,
    "prop": "res://assets/sprites/props/lantern_village/barrel.png"
   },
