@@ -47,6 +47,7 @@ func _scan() -> void:
 
 ## Карту открыли: курсор — на путнике.
 func open() -> void:
+	_fit()
 	if _rooms.has(current_room):
 		var cur: Rect2 = _rooms[current_room]
 		var room_px := Vector2(cur.size.x * SCREEN_CELLS.x, cur.size.y * SCREEN_CELLS.y) * WorldConst.TILE
@@ -56,8 +57,19 @@ func open() -> void:
 	queue_redraw()
 
 
+## Карта всегда во весь кадр 640×360. Скрытый Control под CanvasLayer мог остаться
+## нулевого размера — тогда всё рисовалось от левого верхнего угла.
+func _fit() -> void:
+	var vs: Vector2 = get_viewport_rect().size
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	position = Vector2.ZERO
+	size = vs
+
+
 func _process(delta: float) -> void:
 	if visible:
+		if size != get_viewport_rect().size:
+			_fit()
 		_t += delta
 		queue_redraw()
 
