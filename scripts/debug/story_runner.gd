@@ -552,17 +552,32 @@ func _map_tests() -> void:
 		for rid in ["threshold", "lantern_village", "archive_halls"]:
 			w._load_room(rid, _first_spawn(rid))
 			await _frames(10)
+			# Сцена при входе (диалог-триггер) законно запирает ввод — доигрываем её.
+			for i in 300:
+				if not Dialogue.is_active():
+					break
+				Dialogue.advance(0)
+				await _frames(2)
+			await _frames(5)
+			var locks_before: Array = Game._locks.keys()
 			var t0 := Time.get_ticks_msec()
 			await _press(&"map")
 			await _frames(30)
 			var ms := Time.get_ticks_msec() - t0
-			_check(w._map.visible and Game.is_input_locked(), "%s/%s: карта открылась" % [preset, rid])
+			_check(w._map.visible and Game.is_input_locked(), "%s/%s: карта открылась (замки до: %s)" % [preset, rid, locks_before])
+			_check(w.room.process_mode == Node.PROCESS_MODE_DISABLED, "%s/%s: мир стоит, пока открыта карта" % [preset, rid])
 			_check(ms < 3000, "%s/%s: 30 кадров с картой за %d мс" % [preset, rid, ms])
 			await _press(&"move_right")
 			await _press(&"interact")
 			_check(Game.map_markers.size() >= 1, "%s/%s: метка поставлена" % [preset, rid])
 			await _press(&"interact")
 			await _press(&"map")
-			_check(not w._map.visible and not Game.is_input_locked(), "%s/%s: карта закрылась, управление вернулось" % [preset, rid])
+			_check(not w._map.visible and not Game.is_input_locked() and w.room.process_mode == Node.PROCESS_MODE_INHERIT,
+				"%s/%s: карта закрылась, управление вернулось" % [preset, rid])
+			# Esc тоже закрывает.
+			await _press(&"map")
+			if w._map.visible:
+				await _press(&"ui_cancel")
+			_check(not w._map.visible and not Game.is_input_locked(), "%s/%s: Esc закрывает карту" % [preset, rid])
 		Game.map_markers.clear()
 	Game.set_preset("classic")

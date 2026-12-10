@@ -186,12 +186,19 @@ func toast(text: String) -> void:
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 
+func _close_map() -> void:
+	_map.visible = false
+	if room:
+		room.process_mode = Node.PROCESS_MODE_INHERIT
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	Game.unlock_input(&"map")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _map.visible:
 		if event.is_action_pressed(&"map") or event.is_action_pressed(&"pause") \
 				or event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"jump"):
-			_map.visible = false
-			Game.unlock_input(&"map")
+			_close_map()
 		elif not _map.handle_input(event):
 			return
 		get_viewport().set_input_as_handled()
@@ -203,6 +210,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_map.visible = true
 		_map.queue_redraw()
 		Game.lock_input(&"map")
+		# Пока открыта карта, комната и путник стоят: враги не бьют, таймеры не идут.
+		room.process_mode = Node.PROCESS_MODE_DISABLED
+		player.process_mode = Node.PROCESS_MODE_DISABLED
 		get_viewport().set_input_as_handled()
 		return
 	if _reader.visible:

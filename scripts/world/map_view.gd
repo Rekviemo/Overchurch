@@ -51,6 +51,8 @@ func open() -> void:
 		var cur: Rect2 = _rooms[current_room]
 		var room_px := Vector2(cur.size.x * SCREEN_CELLS.x, cur.size.y * SCREEN_CELLS.y) * WorldConst.TILE
 		_cursor = cur.position + Vector2(player_pos.x / room_px.x, player_pos.y / room_px.y) * cur.size
+	else:
+		_cursor = Vector2.ZERO
 	queue_redraw()
 
 
@@ -119,10 +121,20 @@ func _toggle_marker() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.04, 0.88))
-	if not _rooms.has(current_room):
-		return
+	# Заголовок и подсказка рисуются всегда, даже там, где карты нет:
+	# иначе экран просто темнеет и кажется, что игра зависла.
+	draw_string(ThemeDB.fallback_font, Vector2(8, 16), Dialogue.ui("map_title"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+		Color("#e8b860"))
+	var hint := Dialogue.ui("map_hint", {"mark": Game.key_name(&"interact"), "kind": Game.key_name(&"attack"),
+		"key": Game.key_name(&"map")})
+	draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 8), hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 9,
+		Color(0.75, 0.72, 0.65, 0.85))
 	var center := size * 0.5
-	var cur: Rect2 = _rooms[current_room]
+	var here := _rooms.has(current_room)
+	if not here:
+		draw_string(ThemeDB.fallback_font, Vector2(0, center.y - 30), Dialogue.ui("map_no_room"),
+			HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color(0.85, 0.8, 0.7, 0.9))
+	var cur: Rect2 = _rooms[current_room] if here else Rect2(Vector2.ZERO, Vector2.ONE)
 	# Карта едет за курсором, чтобы можно было ставить метки далеко от путника.
 	var origin := center - _cursor * CELL
 	_origin = origin
@@ -141,10 +153,11 @@ func _draw() -> void:
 		var fill := Color("#3a3d4a") if id != current_room else Color("#6b5a3a")
 		draw_rect(px, fill)
 		draw_rect(px, Color("#b89b5e"), false, 1.0)
-	var room_px := Vector2(cur.size.x * SCREEN_CELLS.x, cur.size.y * SCREEN_CELLS.y) * WorldConst.TILE
-	var rel := Vector2(player_pos.x / room_px.x, player_pos.y / room_px.y)
-	var dot := origin + (cur.position + rel * cur.size) * CELL
-	draw_circle(dot, 2.5, Color("#f4e8d0"))
+	if here:
+		var room_px := Vector2(cur.size.x * SCREEN_CELLS.x, cur.size.y * SCREEN_CELLS.y) * WorldConst.TILE
+		var rel := Vector2(player_pos.x / room_px.x, player_pos.y / room_px.y)
+		var dot: Vector2 = origin + (cur.position + rel * cur.size) * CELL
+		draw_circle(dot, 2.5, Color("#f4e8d0"))
 	# Цели дневника в посещённых комнатах: мигающий «!».
 	var pulse := 0.6 + 0.4 * sin(_t * 4.0)
 	for id in hints:
@@ -165,10 +178,6 @@ func _draw() -> void:
 	draw_line(cp + Vector2(3, 0), cp + Vector2(7, 0), Color("#f4e8d0"), 1.0)
 	draw_line(cp + Vector2(0, -7), cp + Vector2(0, -3), Color("#f4e8d0"), 1.0)
 	draw_line(cp + Vector2(0, 3), cp + Vector2(0, 7), Color("#f4e8d0"), 1.0)
-	var hint := Dialogue.ui("map_hint", {"mark": Game.key_name(&"interact"), "kind": Game.key_name(&"attack"),
-		"key": Game.key_name(&"map")})
-	draw_string(ThemeDB.fallback_font, Vector2(8, size.y - 8), hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 9,
-		Color(0.75, 0.72, 0.65, 0.85))
 
 
 func _dashed_rect(r: Rect2, c: Color) -> void:
