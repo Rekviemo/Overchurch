@@ -8,7 +8,7 @@ extends Node2D
 ## рывок, прыжок с рывком, Нить. Приёмы исполняет настоящий Player
 ## (player.gd, те же скорости, гравитация, койот-тайм, столкновения),
 ## клонами: все клоны одного шага получают один и тот же ввод.
-## Цели: выходы по краям комнаты (exits) и двери. Если от какой-то точки
+## Цели: выходы по краям комнаты (exits), двери и проходы «use» с then_room. Если от какой-то точки
 ## появления не достижим какой-то выход или дверь — FAIL, кроме записанных
 ## в ALLOW исключений с причиной.
 ##
@@ -162,9 +162,23 @@ func _targets() -> Dictionary:
 		r["exit:" + String(side)] = true
 	for c in room.get_children():
 		var d: Variant = c.get("data")
-		if d is Dictionary and String((d as Dictionary).get("type", "")) == "door":
-			r["door:" + String((d as Dictionary).get("id", ""))] = (c as Node2D).position
+		var dk := _passage_key(d)
+		if dk != "":
+			r[dk] = (c as Node2D).position
 	return r
+
+
+## Проход в другую комнату: дверь или «use» с then_room (двери в нефе, садах и т.п.).
+func _passage_key(d: Variant) -> String:
+	if not d is Dictionary:
+		return ""
+	var dd: Dictionary = d
+	var ty := String(dd.get("type", ""))
+	if ty == "door":
+		return "door:" + String(dd.get("id", ""))
+	if ty == "use" and dd.has("then_room"):
+		return "use:" + String(dd.get("id", ""))
+	return ""
 
 
 # ---------------------------------------------------------------- поиск
@@ -233,8 +247,9 @@ func _explore_positions(seeds: Array, reached: Dictionary, known: Dictionary = {
 	var doors := {}
 	for c in room.get_children():
 		var d: Variant = c.get("data")
-		if d is Dictionary and String((d as Dictionary).get("type", "")) == "door":
-			doors["door:" + String((d as Dictionary).get("id", ""))] = (c as Node2D).position
+		var dk := _passage_key(d)
+		if dk != "":
+			doors[dk] = (c as Node2D).position
 	_mark_doors(start, doors, reached)
 	var rounds := 0
 	while not frontier.is_empty() and rounds < 200:
