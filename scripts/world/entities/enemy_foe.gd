@@ -302,7 +302,7 @@ func _die() -> void:
 	# Враги возвращаются при повторном входе в комнату.
 	st = St.DEAD
 	_hit.set_deferred("collision_layer", 0)
-	body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+	DeathFx.disarm(body)
 	Audio.play_sfx_id("%s_death" % kind)
 	if _sprite:
 		_sprite.position.x = 0.0

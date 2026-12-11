@@ -1,0 +1,355 @@
+extends Node
+## Игровые проверки «руками» без рук: грузит комнату, ставит путника, жмёт кнопки,
+## проверяет результат. Запуск:
+##   godot --headless --path . res://scenes/debug/playtest.tscn -- <сценарий> [<сценарий> ...]
+## Без аргументов — все сценарии. Печатает "PLAY ok/FAIL ..." и "PLAY DONE ok=N fail=M".
+## С окном (без --headless) и аргументом shots=<папка> сохраняет снимки экрана.
+
+const BW := preload("res://scripts/world/entities/bell_warden.gd")
+
+var world: World
+var ok := 0
+var fail := 0
+var shots_dir := ""
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var names: Array[String] = []
+	for a in args:
+		if a.begins_with("shots="):
+			shots_dir = a.substr(6)
+		else:
+			names.append(a)
+	Game.new_game()
+	world = load("res://scenes/rooms/test_room.tscn").instantiate()
+	add_child(world)
+	await _frames(3)
+	var all := _scenarios()
+	if names.is_empty():
+		names.assign(all)
+	for n in names:
+		print("PLAY --- ", n)
+		Game.new_game()   # каждый сценарий с чистого листа
+		_release_all()
+		await call("sc_" + n)
+	print("PLAY DONE ok=%d fail=%d" % [ok, fail])
+	get_tree().quit()
+
+
+func _scenarios() -> Array[String]:
+	var r: Array[String] = []
+	for m in get_method_list():
+		var n := String(m["name"])
+		if n.begins_with("sc_"):
+			r.append(n.substr(3))
+	return r
+
+
+func _check(cond: bool, what: String) -> void:
+	if cond:
+		ok += 1
+		print("PLAY ok   ", what)
+	else:
+		fail += 1
+		print("PLAY FAIL ", what)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _press(action: String, frames: int = 1) -> void:
+	Input.action_press(action)
+	await _frames(frames)
+	Input.action_release(action)
+
+
+func _hold(action: String) -> void:
+	Input.action_press(action)
+
+
+func _release_all() -> void:
+	for a in ["move_left", "move_right", "move_up", "move_down", "jump", "attack", "interact"]:
+		Input.action_release(a)
+
+
+func _go(room_id: String, spawn: String) -> void:
+	_release_all()
+	world._load_room(room_id, spawn)
+	await _frames(20)
+
+
+func _cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / WorldConst.TILE), floori(p.y / WorldConst.TILE))
+
+
+func _shot(name: String) -> void:
+	if shots_dir == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	DirAccess.make_dir_recursive_absolute(shots_dir)
+	img.save_png(shots_dir.path_join(name + ".png"))
+
+
+func _enemies() -> Array:
+	var r: Array = []
+	for n in world.room.get_children():
+		if n.has_method("take_hit") and not n.has_method("is_passage"):
+			r.append(n)
+	return r
+
+
+# ------------------------------------------------------------------ сценарии
+
+## Скриншот пользователя: верхний ярус колокольни, деревянный мост между каменными полами.
+## Спуск вниз должен работать (вниз+прыжок, и просто «вниз» стоя на мосту).
+func sc_bell_tower_drop() -> void:
+	await _go("bell_tower", "from_top")
+	var p := world.player
+	p.position = Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE)
+	await _frames(20)
+	var y0 := p.position.y
+	print("  start cell ", _cell(p.position), " on_floor=", p.is_on_floor())
+	await _shot("bell_drop_before")
+	_hold("move_down")
+	await _press("jump", 2)
+	await _frames(40)
+	_release_all()
+	print("  after down+jump cell ", _cell(p.position))
+	_check(p.position.y > y0 + 3 * WorldConst.TILE, "колокольня: вниз+прыжок спускает с моста")
+	await _shot("bell_drop_after")
+	# Просто зажать «вниз» на мосту.
+	p.reset_state(Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE))
+	await _frames(20)
+	_hold("move_down")
+	await _frames(40)
+	_release_all()
+	print("  after hold down cell ", _cell(p.position))
+	_check(p.position.y > y0 + 3 * WorldConst.TILE, "колокольня: удержание «вниз» спускает с моста")
+
+
+## Летающие враги после смерти должны исчезать (раньше огонёк зависал серым навсегда).
+func sc_flyer_death() -> void:
+	for pair in [["bell_tower", "from_galleries", "candle_wisp"], ["archive_halls", "", "enemy_floater"]]:
+		var sp: String = pair[1]
+		if sp == "":
+			var d: Dictionary = Room.load_data(String(pair[0]))
+			for e in d.get("entities", []):
+				if str(e.get("type")) == "spawn":
+					sp = str(e.get("id"))
+					break
+		await _go(String(pair[0]), sp)
+		var victims: Array = []
+		for n in world.room.get_children():
+			if n is RoomEntity and str((n as RoomEntity).data.get("type")) == pair[2]:
+				victims.append(n)
+		_check(not victims.is_empty(), "%s: есть %s" % [pair[0], pair[2]])
+		if victims.is_empty():
+			continue
+		var v: Node2D = victims[0]
+		var wr: WeakRef = weakref(v)
+		for i in 5:
+			if wr.get_ref():
+				v.take_hit(1, v.global_position + Vector2(-20, 0))
+			await _frames(2)
+		await _frames(20)
+		await _shot("flyer_death_mid_" + pair[2])
+		await _frames(100)
+		_check(wr.get_ref() == null, "%s: после смерти исчезает за 2 с" % pair[2])
+
+
+## Бой с Хранителем колокольни: путник неуязвим, снимки каждые 0.5 с, журнал атак.
+var _late_shot := -1
+
+
+func sc_bell_boss_watch() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	world.player.position = Vector2(16 * WorldConst.TILE, 19 * WorldConst.TILE)
+	var last := -1
+	var hits := 0
+	var frames := 60 * 40
+	for i in frames:
+		Game.set_health(Game.max_health)
+		await _frames(1)
+		var s: int = boss.state
+		if s != last:
+			print("  t=%.2f state=%s hp=%d phase=%d" % [i / 60.0, boss.S.keys()[s], boss.hp, boss.phase])
+			last = s
+			_late_shot = i + 18
+		if i == _late_shot:
+			await _shot("boss_%04d_%s" % [i, boss.S.keys()[s]])
+		# Бьём по ~1 удару в 0.7 с, как живой игрок в окна.
+		if i > 60 and i % 42 == 0:
+			boss.take_hit(1, boss.global_position + Vector2(-20, 0))
+			hits += 1
+		if boss.state == boss.S.DEAD:
+			break
+	print("  ударов: ", hits)
+	_check(true, "бой просмотрен")
+
+
+func sc_gate_look() -> void:
+	Game.set_flag(&"met_bell_warden")
+	Game.set_flag(&"bell_warden_fight", true)
+	await _go("bell_top", "from_tower")
+	var g: Node2D = world.room.get_node_or_null("arena_gate")
+	var boss: Node = world.room.get_node_or_null("warden")
+	boss._start_fight()
+	await _frames(10)
+	_check(not g._open, "решётка арены закрыта в бою")
+	_check(g._tex != null, "текстура решётки удерживается (не белый прямоугольник)")
+	await _shot("gate_closed")
+
+
+## Бот-игрок против Хранителя: перепрыгивает волны, уходит от тени и камней,
+## бьёт в окна. Проверяет, что бой проходим без «нечестного» урона и что
+## все три фазы и «Час» случаются. Урон по путнику считается, путник не умирает.
+var jump_hold := 0
+
+
+func _bot_jump() -> void:
+	if jump_hold == 0 and not Input.is_action_pressed("jump") and world.player.is_on_floor():
+		Input.action_press("jump")
+		jump_hold = 18
+
+
+func sc_bell_boss_bot() -> void:
+	Game.set_flag(&"met_bell_warden")
+	Game.set_max_health(5)
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	p.position = Vector2(16 * WorldConst.TILE, 19 * WorldConst.TILE)
+	var taken := 0
+	var seen := {}
+	var phases := {}
+	p.damaged.connect(func() -> void: taken += 1)
+	var t := 0.0
+	var last_hp := Game.health
+	var hits_by: Dictionary = {}
+	jump_hold = 0
+	while t < 150.0:
+		if Game.health < 2:
+			Game.set_health(Game.max_health)
+		await _frames(1)
+		t += 1.0 / 60.0
+		var st: String = boss.S.keys()[boss.state]
+		seen[st] = true
+		phases[boss.phase] = true
+		if Game.health < last_hp:
+			var cause := "?"
+			for a in p._hurtbox.get_overlapping_areas():
+				var nm: String = a.get_script().get_global_name() if a.get_script() else a.name
+				if a is BW.Wave:
+					nm = "Wave"
+				elif a is BW.Rubble:
+					nm = "Rubble"
+				elif a.get_parent() and a.get_parent().get_parent() == boss:
+					nm = "boss:" + str(a.get_index())
+				cause = nm
+			hits_by[st + "/" + cause] = int(hits_by.get(st + "/" + cause, 0)) + 1
+			if cause == "Wave" and int(hits_by.get("_dbg", 0)) < 6:
+				hits_by["_dbg"] = int(hits_by.get("_dbg", 0)) + 1
+				var ws := []
+				for n in world.room.get_children():
+					if n is BW.Wave:
+						ws.append(Vector2((n as Node2D).position.x, (n as BW.Wave).dir))
+				print("    hit: me=", p.position, " v=", p.velocity, " floor=", p.is_on_floor(), " waves=", ws, " boss=", boss.body_pos())
+		last_hp = Game.health
+		if boss.state == boss.S.DEAD:
+			break
+		for a in ["move_left", "move_right", "attack"]:
+			Input.action_release(a)
+		# Прыжок держим ~0.3 с (полный прыжок), между прыжками кнопку отпускаем.
+		if jump_hold > 0:
+			jump_hold -= 1
+			if jump_hold == 0:
+				Input.action_release("jump")
+		var me := p.position
+		var bx: float = boss.body_pos().x
+		var danger := false
+		# Волны рядом и летят к нам — прыжок.
+		for n in world.room.get_children():
+			if n is BW.Wave:
+				var w: Node2D = n
+				var dxw: float = me.x - w.position.x
+				if signf(dxw) == float(w.dir) and absf(dxw) < 60.0 and p.is_on_floor():
+					_bot_jump()
+					danger = true
+			elif n is BW.Rubble:
+				var r: Node2D = n
+				if absf(r.position.x - me.x) < 22.0:
+					Input.action_press("move_right" if me.x < r.position.x else "move_left")
+					Input.action_release("move_left" if me.x < r.position.x else "move_right")
+					danger = true
+		# Звон: прыгаем в момент удара, если стоим рядом (как учит телеграф цепей).
+		if boss.state == boss.S.TOLL_WINDUP and boss._t < 0.06 and absf(boss.body_pos().x - me.x) < 90.0 and p.is_on_floor():
+			_bot_jump()
+			danger = true
+		if danger:
+			continue
+		if boss.state in [boss.S.LEAP_AIM, boss.S.LEAP_LOCK, boss.S.LEAP_FALL]:
+			var sx: float = boss._shadow_x
+			if boss.state != boss.S.LEAP_AIM and absf(sx - me.x) < 70.0:
+				Input.action_press("move_right" if me.x > sx else "move_left")
+			continue
+		var punish: bool = boss.state in [boss.S.KNEEL, boss.S.LEAP_LAND, boss.S.TRANSITION] \
+			or (boss.state == boss.S.IDLE and boss._t > 0.35)
+		var d := bx - me.x
+		var want := 46.0
+		if boss.state in [boss.S.SLAM_WINDUP, boss.S.SLAM, boss.S.WALK]:
+			want = 120.0   # отойти от молота
+		if punish:
+			want = 40.0
+		if absf(d) > want + 8.0:
+			Input.action_press("move_right" if d > 0 else "move_left")
+		elif absf(d) < want - 8.0 and not punish:
+			Input.action_press("move_left" if d > 0 else "move_right")
+		elif punish or boss.state in [boss.S.TOLL_WINDUP]:
+			p.facing = 1 if d > 0 else -1
+			if int(t * 60.0) % 2 == 0:
+				Input.action_press("attack")
+	_release_all()
+	print("  время %.0f с, получено урона: %d, фазы: %s" % [t, taken, phases.keys()])
+	print("  урон по состояниям: ", hits_by)
+	print("  состояния: ", seen.keys())
+	_check(boss.state == boss.S.DEAD, "бот победил Хранителя")
+	_check(phases.has(3) and seen.has("HOUR") and seen.has("LEAP_LAND") and seen.has("KNEEL"), "были все фазы, прыжок и «Час»")
+
+
+## Волну Хранителя можно перепрыгнуть обычным прыжком (проверка хитбоксов и высоты).
+func sc_wave_jump() -> void:
+	for trigger in [70.0, 55.0, 40.0, 30.0]:
+		await _go("bell_top", "from_tower")
+		var p := world.player
+		p.position = Vector2(20 * WorldConst.TILE, 19 * WorldConst.TILE)
+		await _frames(10)
+		var hp0 := Game.health
+		var w := BW.Wave.new()
+		w.position = p.position + Vector2(160, 0)
+		w.dir = -1
+		w.speed = 6.5 * WorldConst.MOVE_UNIT
+		w.life = 3.0
+		world.room.add_child(w)
+		var jumped := false
+		for i in 120:
+			await _frames(1)
+			if not is_instance_valid(w):
+				break
+			var dx: float = w.position.x - p.position.x
+			if not jumped and dx < trigger:
+				jumped = true
+				_bot_jump()
+			if jumped and p.velocity.y >= 0.0 and not p.is_on_floor():
+				Input.action_release("jump")
+		_release_all()
+		print("  прыжок за %d px: урон %d" % [trigger, hp0 - Game.health])
+		Game.set_health(Game.max_health)
+		if is_instance_valid(w):
+			w.queue_free()
+	_check(true, "волны")

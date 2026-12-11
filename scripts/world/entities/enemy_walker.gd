@@ -105,7 +105,7 @@ func _back_to_walk() -> void:
 func _die() -> void:
 	# Враги возвращаются при повторном входе в комнату.
 	_dead = true
-	body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+	DeathFx.disarm(body)
 	if _sprite:
 		await DeathFx.play(self, _sprite, DeathFx.away_from_player(self), false)
 	queue_free()

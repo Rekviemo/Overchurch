@@ -78,5 +78,7 @@
   "controls_preset_right_hand": "Правая рука (стрелки + Z X C)",
   "controls_mouse": "Мышь: ЛКМ — удар, ПКМ — действие; в меню — клики",
   "controls_reserved": "{key} занята меню (Enter/Esc), выберите другую",
-  "controls_swapped": "{key} была у «{other}» — теперь там {old}"
+  "controls_swapped": "{key} была у «{other}» — теперь там {old}",
+  "bw_bark_phase2": "Удар. Удар. Удар.",
+  "bw_bark_phase3": "Пробил час."
 }

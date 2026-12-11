@@ -21,12 +21,31 @@ static func away_from_player(owner: Node2D) -> float:
 	return 1.0 if me.x >= p.global_position.x else -1.0
 
 
-static func play(owner: Node2D, sprite: AnimatedSprite2D, dir: float, flying: bool) -> void:
+## Убирает мёртвое тело из физики, НЕ выключая обработку узла.
+## Раньше тело выключали через process_mode = DISABLED — вместе с ним «засыпал»
+## и спрайт внутри: кадры смерти стояли на месте, а огонёк, ждавший конца
+## анимации, так и висел в воздухе серым навсегда.
+static func disarm(body: CollisionObject2D) -> void:
+	if body == null:
+		return
+	body.set_deferred("collision_layer", 0)
+	body.set_deferred("collision_mask", 0)
+	for c in body.get_children():
+		if c is Area2D:
+			(c as Area2D).set_deferred("collision_layer", 0)
+			(c as Area2D).set_deferred("monitoring", false)
+
+
+static func play(owner: Node2D, sprite: AnimatedSprite2D, dir: float, flying: bool, style: String = "") -> void:
 	if sprite == null or not is_instance_valid(owner):
 		return
+	sprite.process_mode = Node.PROCESS_MODE_ALWAYS
 	if sprite.sprite_frames and sprite.sprite_frames.has_animation("death"):
 		sprite.speed_scale = 1.0
 		sprite.play("death")
+	if style == "flame":
+		await _flame_out(owner, sprite)
+		return
 	var side := 1.0 if dir >= 0.0 else -1.0
 	var tw := owner.create_tween()
 	if flying:
@@ -57,6 +76,51 @@ static func play(owner: Node2D, sprite: AnimatedSprite2D, dir: float, flying: bo
 	tw2.tween_property(owner, "modulate:a", 0.0, FADE_TIME)
 	tw2.tween_property(sprite, "scale:y", sprite.scale.y * 0.3, FADE_TIME)
 	await tw2.finished
+
+
+## Огонёк гаснет: кадры death (пламя сникает, тело бледнеет), лёгкий подъём,
+## искры и дымок, затем растворение. Не зависит от того, дошла ли анимация до конца.
+static func _flame_out(owner: Node2D, sprite: AnimatedSprite2D) -> void:
+	var base: Vector2 = sprite.position
+	var par := sprite.get_parent() as Node2D
+	if par and par != owner:
+		base += par.position
+	_sparks(owner, base + Vector2(0, -6))
+	var dur := 0.5
+	if sprite.sprite_frames and sprite.sprite_frames.has_animation("death"):
+		var fps := maxf(sprite.sprite_frames.get_animation_speed("death"), 1.0)
+		dur = sprite.sprite_frames.get_frame_count("death") / fps
+	var tw := owner.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(sprite, "position:y", sprite.position.y - 6.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(sprite, "scale", sprite.scale * Vector2(1.0, 0.9), dur)
+	tw.set_parallel(false)
+	tw.tween_callback(func() -> void: _dust(owner, base + Vector2(0, -8)))
+	tw.tween_property(owner, "modulate:a", 0.0, 0.3)
+	await tw.finished
+
+
+static func _sparks(owner: Node2D, at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.one_shot = true
+	p.amount = 14
+	p.lifetime = 0.5
+	p.explosiveness = 1.0
+	p.direction = Vector2(0, -1)
+	p.spread = 180.0
+	p.gravity = Vector2(0, 120)
+	p.initial_velocity_min = 40.0
+	p.initial_velocity_max = 90.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.85, 0.45, 1.0))
+	ramp.set_color(1, Color(1.0, 0.5, 0.2, 0.0))
+	p.color_ramp = ramp
+	p.z_index = 3
+	owner.add_child(p)
+	p.emitting = true
 
 
 static func _dust(owner: Node2D, at: Vector2) -> void:

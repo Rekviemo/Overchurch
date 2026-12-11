@@ -11,6 +11,9 @@ const GATE_TEX := "res://assets/sprites/props/common/gate.png"
 var _body: StaticBody2D
 var _size := Vector2.ZERO
 var _open := false
+## Текстура держится ссылкой: загруженная прямо в _draw() она освобождалась
+## сразу после отрисовки, и решётка рисовалась белым прямоугольником.
+var _tex: Texture2D = null
 
 
 func setup() -> void:
@@ -48,8 +51,10 @@ func _draw() -> void:
 	if _open:
 		draw_rect(Rect2(Vector2.ZERO, _size), Color(0.6, 0.55, 0.4, 0.12), false, 1.0)
 		return
-	if ResourceLoader.exists(GATE_TEX):
-		var tex: Texture2D = load(GATE_TEX)
+	if _tex == null and ResourceLoader.exists(GATE_TEX):
+		_tex = load(GATE_TEX)
+	if _tex:
+		var tex := _tex
 		# Решётка 32×64: по ширине растягиваем, по высоте повторяем.
 		var y := 0.0
 		while y < _size.y:

@@ -79,6 +79,10 @@ var _was_on_floor := true
 var _land_show := 0.0
 var _fall_speed := 0.0
 var _dropping_through: Array[Node] = []
+## Сколько держится «вниз» стоя на деревянном уступе: после DROP_HOLD — спрыгнуть
+## (так же работает «вниз + прыжок»). Без этого спуск с мостов был неочевиден.
+var _down_held := 0.0
+const DROP_HOLD := 0.14
 
 var last_safe_position := Vector2.ZERO
 var room: Room = null   # текущая комната, выставляет WorldController
@@ -199,6 +203,13 @@ func _physics_process(delta: float) -> void:
 		g *= apex_gravity_mult
 	velocity.y = minf(velocity.y + g * delta, max_fall_tiles * U)
 
+	if hold_down and is_on_floor() and _standing_on_one_way() and not _near_passage():
+		_down_held += delta
+		if _down_held >= DROP_HOLD:
+			_drop_through()
+			_down_held = 0.0
+	else:
+		_down_held = 0.0
 	if _jump_buffer > 0.0:
 		if hold_down and is_on_floor() and _standing_on_one_way():
 			_drop_through()
@@ -279,6 +290,11 @@ func _standing_on_one_way() -> bool:
 		if c.get_normal().y < -0.5 and c.get_collider() is Node and (c.get_collider() as Node).is_in_group("one_way"):
 			return true
 	return false
+
+
+func _near_passage() -> bool:
+	var n := get_current_interactable()
+	return n != null and n.has_method("is_passage") and n.is_passage()
 
 
 func _drop_through() -> void:

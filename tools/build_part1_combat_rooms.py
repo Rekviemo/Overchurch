@@ -270,7 +270,7 @@ def bell_top():
         {"type": "door", "id": "down", "x": 3, "y": 18, "target_room": "bell_tower", "target_spawn": "from_top"},
         {"type": "gate", "id": "arena_gate", "x": 8, "y": 11, "w": 1, "h": 8, "open_if": "!bell_warden_fight"},
         {"type": "bell_warden", "id": "warden", "x": 30, "y": 18, "arena": [9, 37], "start_x": 13,
-         "ceiling": 16, "bell_x": 22, "bell_y": 6, "hp": 24,
+         "ceiling": 16, "bell_x": 22, "bell_y": 6, "hp": 30,
          "sprite": "res://assets/sprites/enemies/bell_warden/bell_warden.json",
          "bell_prop": BT + "great_bell.png",
          "dialogue_before": "part1_08_bell_warden_before", "dialogue_after": "part1_09_bell_warden_after"},

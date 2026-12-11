@@ -123,10 +123,13 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	_knock = (body.global_position - from_pos).normalized() * 7.0 * U
 	if hp <= 0:
 		_dead = true
-		body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
-		if _sprite and _sprite.sprite_frames.has_animation("death"):
-			_sprite.play("death")
-			await _sprite.animation_finished
+		_flash = 0.0
+		DeathFx.disarm(body)
+		Audio.play_sfx_id("wisp_death")
+		queue_redraw()
+		if _sprite:
+			_sprite.modulate = Color.WHITE
+			await DeathFx.play(self, _sprite, 0.0, true, "flame")
 		queue_free()
 
 

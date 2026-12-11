@@ -61,6 +61,7 @@ func setup() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _dead:
+		queue_redraw()
 		return
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
@@ -90,10 +91,25 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	_knock = (body.global_position - from_pos).normalized() * 7.0 * U
 	if hp <= 0:
 		_dead = true
-		body.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
+		_flash = 0.0
+		DeathFx.disarm(body)
 		if _sprite:
+			_sprite.modulate = Color.WHITE
 			await DeathFx.play(self, _sprite, DeathFx.away_from_player(self), true)
+		else:
+			await _scatter()
 		queue_free()
+
+
+## Без листа спрайтов: вихрь распадается, страницы разлетаются и опадают.
+var _scatter_t := -1.0
+
+
+func _scatter() -> void:
+	_scatter_t = 0.0
+	var tw := create_tween()
+	tw.tween_property(self, "_scatter_t", 1.0, 0.7)
+	await tw.finished
 
 
 func _draw() -> void:
@@ -101,6 +117,15 @@ func _draw() -> void:
 		_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
 		return
 	if _dead:
+		if _scatter_t >= 0.0:
+			var c0 := body.position
+			var a0 := 1.0 - _scatter_t
+			for i in 4:
+				var ang := i * TAU / 4.0 + 0.4
+				var o := c0 + Vector2(cos(ang), sin(ang) * 0.6) * (10.0 + 30.0 * _scatter_t) + Vector2(0, 40.0 * _scatter_t * _scatter_t)
+				draw_set_transform(o, _scatter_t * 3.0 * (1.0 if i % 2 == 0 else -1.0))
+				draw_rect(Rect2(Vector2(-4, -3), Vector2(8, 6)), Color(0.85, 0.8, 0.65, a0))
+			draw_set_transform(Vector2.ZERO)
 		return
 	# Заглушка: вихрь из нескольких страниц вокруг тёмной середины.
 	var c := body.position
