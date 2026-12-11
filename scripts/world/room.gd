@@ -52,6 +52,8 @@ const ENTITY_SCRIPTS := {
 	"candle_wisp": preload("res://scripts/world/entities/candle_wisp.gd"),
 }
 
+const FG_SHADER := preload("res://assets/shaders/fg_seethrough.gdshader")
+var _fg_mats: Array[ShaderMaterial] = []
 const BREAKABLE_SCRIPT := preload("res://scripts/world/entities/breakable.gd")
 
 var room_id := ""
@@ -338,6 +340,12 @@ func _build_parallax(layers: Array) -> void:
 		spr.texture = tex
 		spr.centered = false
 		spr.modulate.a = float(l.get("alpha", 1.0))
+		if px.z_index > 0:
+			# Передний план становится прозрачным вокруг путника (не прячет бой).
+			var mat := ShaderMaterial.new()
+			mat.shader = FG_SHADER
+			spr.material = mat
+			_fg_mats.append(mat)
 		px.add_child(spr)
 		add_child(px)
 		_has_parallax = true
@@ -425,3 +433,40 @@ func _draw_tiled() -> void:
 						draw_colored_polygon(PackedVector2Array([
 							Vector2(bx, p.y + T), Vector2(bx + w * 0.5, p.y + T * 0.3), Vector2(bx + w, p.y + T)
 						]), spike)
+
+
+func _process(_delta: float) -> void:
+	if _fg_mats.is_empty():
+		return
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	if p == null:
+		return
+	# Центры — грудь путника и ближайших живых врагов в пикселях экрана
+	# (с учётом камеры и масштаба окна).
+	var vp := get_viewport()
+	var ct: Transform2D = vp.get_canvas_transform()
+	var k: float = vp.get_visible_rect().size.x
+	var scale_px: float = 1.0
+	if k > 0.0:
+		scale_px = float(vp.get_texture().get_width()) / k
+	var holes: Array[Vector4] = []
+	var pp: Vector2 = p.global_position + Vector2(0, -28)
+	holes.append(_hole(ct * pp, 64.0, scale_px))
+	var foes: Array[Vector2] = []
+	for n in get_children():
+		var b: Variant = n.get("body")
+		if b is CollisionObject2D and (b as CollisionObject2D).collision_layer & 4:
+			var at: Vector2 = (b as Node2D).global_position + Vector2(0, -24)
+			if at.distance_to(pp) < 400.0:
+				foes.append(at)
+	foes.sort_custom(func(a: Vector2, c: Vector2) -> bool: return a.distance_to(pp) < c.distance_to(pp))
+	for i in mini(3, foes.size()):
+		holes.append(_hole(ct * foes[i], 48.0, scale_px))
+	while holes.size() < 4:
+		holes.append(Vector4.ZERO)
+	for m in _fg_mats:
+		m.set_shader_parameter("holes", holes)
+
+
+func _hole(at: Vector2, r: float, scale_px: float) -> Vector4:
+	return Vector4(at.x * scale_px, at.y * scale_px, r * scale_px, 0.0)
