@@ -542,3 +542,95 @@ func sc_boss_dodge() -> void:
 	_release_all()
 	await _frames(60)
 	_check(Game.health == Game.max_health, "столб хорала: шаг в сторону спасает")
+
+
+## Воск: удары копят, удержание лечит, отпускание и урон прерывают.
+func sc_wax_heal() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(5)
+	for i in 3:
+		Game.set_health(Game.max_health)
+		_press("attack", 2)
+		await _frames(30)
+	_check(Game.wax >= 3, "три удара — три капли воска (%d)" % Game.wax)
+	Game.set_wax(3)
+	Game.set_health(2)
+	p.reset_state(Vector2(13 * WorldConst.TILE, 24 * WorldConst.TILE))
+	await _frames(10)
+	_hold("heal")
+	await _frames(20)
+	_release_all()
+	await _frames(5)
+	_check(Game.health == 2 and Game.wax == 3, "отпустил рано — не лечит")
+	_hold("heal")
+	await _frames(60)
+	_release_all()
+	_check(Game.health == 3 and Game.wax == 0, "держал ~1 с — свеча зажглась, воск потрачен")
+	_hold("heal")
+	await _frames(70)
+	_release_all()
+	_check(Game.health == 3, "без воска лечения нет")
+
+
+## Рывок: без способности не работает; со способностью — ~3.5 U; пропасть к
+## оплывшей свече без рывка не перепрыгнуть, с рывком — да.
+func sc_dash() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	var T := WorldConst.TILE
+	p.reset_state(Vector2(8 * T, 24 * T))
+	await _frames(10)
+	var x0: float = p.position.x
+	p.facing = 1
+	_press("dash", 2)
+	await _frames(20)
+	_check(absf(p.position.x - x0) < 4.0, "без «Лёгкого шага» рывка нет")
+	# Подбираем: путь наверх по уступам к полке.
+	p.reset_state(Vector2(6 * T, 14 * T))
+	await _frames(20)
+	_check(Game.has_ability(&"dash"), "«Лёгкий шаг» на полке подобран")
+	await _shot("dash_shelf")
+	p.reset_state(Vector2(4 * T, 14 * T))
+	await _frames(10)
+	x0 = p.position.x
+	_press("dash", 2)
+	await _frames(20)
+	var dist: float = p.position.x - x0
+	print("  рывок: ", dist)
+	_check(dist > 3.0 * WorldConst.MOVE_UNIT and dist < 4.2 * WorldConst.MOVE_UNIT, "рывок ~3.5 U")
+	var w: Node = world.room.get_node_or_null("wisp_1")
+	if w:
+		w.queue_free()   # здесь проверяем только расстояние, не бой
+	for use_dash in [false, true]:
+		Game.set_health(Game.max_health)
+		p.reset_state(Vector2(45 * T, 14 * T))
+		await _frames(10)
+		_hold("move_right")
+		var hurt := false
+		var reached := false
+		for i in 120:
+			await _frames(1)
+			if p.position.x > 49.6 * T and p.position.x < 50.5 * T:
+				if use_dash:
+					_press("dash", 2)
+				else:
+					_press("jump", 3)
+			if Game.health < Game.max_health:
+				hurt = true
+				break
+			if p.position.x > 58 * T:
+				reached = true
+				break
+		_release_all()
+		if use_dash:
+			_check(reached and not hurt, "лаз с шипами: рывком проходится")
+		else:
+			_check(hurt and not reached, "лаз с шипами: прыжком не перепрыгнуть")
+	await _frames(30)
+	_check(Game.wax_max == 12, "оплывшая свеча: запас воска 12")
+	await _shot("dash_ledge")

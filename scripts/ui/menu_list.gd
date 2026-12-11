@@ -15,6 +15,9 @@ signal back
 var items: Array = []
 var selected: int = 0
 var font_size: int = 14
+## Сколько пунктов видно сразу; длинный список (управление) листается за выбором.
+var max_visible: int = 10
+var _first: int = 0
 
 
 func _ready() -> void:
@@ -34,7 +37,19 @@ func _render() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	for i in items.size():
+	var last := items.size()
+	if max_visible > 0 and items.size() > max_visible:
+		if selected < _first:
+			_first = selected
+		elif selected >= _first + max_visible:
+			_first = selected - max_visible + 1
+		_first = clampi(_first, 0, items.size() - max_visible)
+		last = _first + max_visible
+	else:
+		_first = 0
+	if _first > 0:
+		add_child(_more("▲"))
+	for i in range(_first, last):
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_size_override("font_size", font_size)
@@ -44,6 +59,17 @@ func _render() -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		l.gui_input.connect(_on_item_mouse.bind(i))
 		add_child(l)
+	if last < items.size():
+		add_child(_more("▼"))
+
+
+func _more(mark: String) -> Label:
+	var l := Label.new()
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_size - 4)
+	l.add_theme_color_override("font_color", Color("6b6558"))
+	l.text = mark
+	return l
 
 
 func _on_item_mouse(event: InputEvent, i: int) -> void:

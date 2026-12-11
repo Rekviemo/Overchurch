@@ -70,6 +70,14 @@ func _ready() -> void:
 		await _shot(mode + "_pause")
 		PauseMenu._on_chosen("settings")
 		await _shot(mode + "_settings")
+		var sp: Node = PauseMenu.get("_settings")
+		sp.call("_on_chosen", "controls")
+		await _shot(mode + "_controls")
+		for k in 14:
+			sp.set("selected", k)
+			sp.call("_render")
+		await _shot(mode + "_controls_end")
+		sp.call("_on_chosen", "controls_back")
 		PauseMenu.close()
 		await _f(5)
 		# Диалог.

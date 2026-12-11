@@ -183,6 +183,9 @@ func _tick_hints() -> void:
 	_hint_cool = maxf(_hint_cool - get_physics_process_delta_time(), 0.0)
 	if _hint_cool > 0.0:
 		return
+	if not Game.has_flag(&"hint_heal") and Game.wax >= Game.WAX_HEAL and Game.health < Game.max_health:
+		_show_hint(&"hint_heal", {"heal": Game.key_name(&"heal")})
+		return
 	if not Game.has_flag(&"hint_drop") and player.is_on_floor() and player.call("_standing_on_one_way"):
 		_show_hint(&"hint_drop", {"down": Game.key_name(&"move_down")})
 		return
@@ -402,6 +405,7 @@ class HealthPips extends Control:
 		if ResourceLoader.exists("res://assets/sprites/ui/health_empty.png"):
 			_empty = load("res://assets/sprites/ui/health_empty.png")
 		Game.health_changed.connect(func(_h: int, _m: int) -> void: queue_redraw())
+		Game.wax_changed.connect(func(_w: int, _m: int) -> void: queue_redraw())
 
 	func _draw() -> void:
 		for i in Game.max_health:
@@ -415,3 +419,18 @@ class HealthPips extends Control:
 			else:
 				pts.append(pts[0])
 				draw_polyline(pts, Color("#6b5a3a"), 1.0)
+		_draw_wax()
+
+	## Воск под свечами: по ячейке на свечу лечения, каждая из WAX_HEAL капель.
+	func _draw_wax() -> void:
+		var cells := Game.wax_max / Game.WAX_HEAL
+		var y := 19.0
+		for c in cells:
+			var x := c * 22.0
+			draw_rect(Rect2(x, y, 20, 5), Color(0.05, 0.04, 0.04, 0.7))
+			var fill := clampi(Game.wax - c * Game.WAX_HEAL, 0, Game.WAX_HEAL)
+			if fill > 0:
+				var full := fill == Game.WAX_HEAL
+				draw_rect(Rect2(x + 1, y + 1, 18.0 * fill / Game.WAX_HEAL, 3),
+					Color("#f0d9a0") if full else Color("#a8916a"))
+			draw_rect(Rect2(x, y, 20, 5), Color("#6b5a3a"), false, 1.0)

@@ -123,12 +123,23 @@ def lower_galleries():
     r.box(0, 24, 20, 25)                     # входной уступ
     r.plat(22, 28, 30)
     r.plat(24, 31, 36)
+    # Подъём в верхний зал (раньше — пустота): уступы к каменной полке слева,
+    # на ней «Лёгкий шаг» (рывок). Справа — карниз и низкий лаз в толщу.
+    r.plat(16, 22, 19)
+    r.box(2, 14, 12, 15)
+    r.plat(23, 28, 14)
+    r.box(40, 14, 47, 15)
+    r.plat(30, 37, 8)                        # верхний уступ: огонёк и вид на зал
     # Тайник под уступом: стена 'B' (3 удара).
     r.box(2, 26, 10, 33)
     r.box(10, 26, 10, 35)
     r.box(10, 36, 10, 41, "B")
     # Каменная толща, под ней низкий коридор.
     r.box(48, 2, 72, 33)
+    # Лаз в толще: высота 4 клетки — дугой не перепрыгнуть, шипы на 6 клеток;
+    # проходится только рывком. В конце — оплывшая свеча.
+    r.clear(48, 10, 61, 13)
+    r.box(51, 14, 56, 14, "^")
     r.box(40, 41, 44, 41, "^")
     # Правый колодец: подъём к проходу, который откроется после Колокола.
     r.plat(76, 82, 36)
@@ -147,6 +158,10 @@ def lower_galleries():
         walker("acolyte_2", 58, 41),
         walker("bearer_1", 84, 41, kind="bell_bearer"),
         {"type": "pickup", "id": "vessel", "x": 5, "y": 41, "max_health": 1, "message": "toast_health_up"},
+        {"type": "pickup", "id": "light_step", "x": 6, "y": 13, "ability": "dash", "message": "toast_dash"},
+        {"type": "pickup", "id": "wax_candle", "x": 59, "y": 13, "wax_max": 3, "message": "toast_wax_up"},
+        wisp("wisp_1", 34, 5),
+        fungus("fungus_6", 10, 13), fungus("fungus_7", 42, 13),
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
         {"type": "door", "id": "upper_passage", "x": 76, "y": 17, "target_room": "galleries_deep",
          "target_spawn": "from_upper", "if": "seal:order"},
@@ -160,6 +175,7 @@ def lower_galleries():
     save("lower_galleries", r, "lower_galleries", [0, 1],
          {"right": {"room": "galleries_deep", "spawn": "from_galleries"}}, entities,
          "Нижние галереи, вход из посёлка. Спуск, коридор со Служителями, тайник за стеной 'B' под уступом, "
+         "подъём к «Лёгкому шагу» (рывок) и низкий лаз с шипами (только рывком) к оплывшей свече, "
          "наверху справа проход, который открывается после разрушения Колокола (печать Порядка).",
          tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken")
 

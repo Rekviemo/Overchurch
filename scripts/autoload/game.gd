@@ -7,6 +7,7 @@ signal flags_changed
 signal seal_broken(seal: StringName)
 signal ability_granted(id: StringName)
 signal health_changed(health: int, max_health: int)
+signal wax_changed(wax: int, wax_max: int)
 signal input_lock_changed(locked: bool)
 signal inventory_changed
 signal item_received(id: StringName)
@@ -20,6 +21,8 @@ const SAVE_PATH := "user://save.json"
 
 ## Три печати Храма (GDD §4.3). Порядок разрушения не зашит в код.
 const SEALS: Array[StringName] = [&"order", &"memory", &"time"]
+## Способность, которую путник уносит из сломанной печати.
+const SEAL_ABILITY := {&"order": &"bell_call", &"memory": &"thread", &"time": &"echo"}
 
 ## Действия ввода. Регистрируются в коде, чтобы project.godot оставался простым.
 ## Механики могут добавлять свои действия сюда же.
@@ -36,6 +39,8 @@ const PRESETS := {
 		&"jump": [KEY_SPACE, KEY_Z],
 		&"attack": [KEY_J, KEY_X],
 		&"interact": [KEY_E, KEY_ENTER],
+		&"dash": [KEY_K, KEY_SHIFT],
+		&"heal": [KEY_F],
 		&"map": [KEY_M, KEY_TAB],
 		&"journal": [KEY_I],
 		&"pause": [KEY_ESCAPE],
@@ -48,6 +53,8 @@ const PRESETS := {
 		&"jump": [KEY_Z, KEY_SPACE],
 		&"attack": [KEY_X],
 		&"interact": [KEY_C, KEY_ENTER],
+		&"dash": [KEY_D, KEY_SHIFT],
+		&"heal": [KEY_V],
 		&"map": [KEY_A, KEY_TAB],
 		&"journal": [KEY_S],
 		&"pause": [KEY_ESCAPE],
@@ -61,12 +68,14 @@ const MOUSE_BUTTONS := {
 }
 ## Порядок в экране «Управление»; pause (Esc) не переназначается — им всегда можно выйти.
 const ACTION_ORDER: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
-	&"jump", &"attack", &"interact", &"map", &"journal"]
+	&"jump", &"attack", &"interact", &"dash", &"heal", &"map", &"journal"]
 ## Клавиши, которые нельзя забрать под действие: ими управляются меню.
 const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]
 const PAD_BUTTONS := {
 	&"jump": JOY_BUTTON_A,
 	&"interact": JOY_BUTTON_Y,
+	&"dash": JOY_BUTTON_LEFT_SHOULDER,
+	&"heal": JOY_BUTTON_B,
 	&"attack": JOY_BUTTON_X,
 	&"pause": JOY_BUTTON_START,
 	&"map": JOY_BUTTON_BACK,
@@ -87,6 +96,10 @@ var ui_hidden: bool = false
 var saved_flow_step: int = 0
 var max_health: int = 5
 var health: int = 5
+## Воск: удары по врагам копят его, WAX_HEAL воска — одна свеча здоровья.
+const WAX_HEAL := 3
+var wax: int = 0
+var wax_max: int = 9
 ## Где возрождаться: путь сцены комнаты и имя точки появления в ней.
 var respawn_room: String = ""
 ## Свои метки на карте: [{"x": экраны, "y": экраны, "kind": 0..3}], сохраняются в save.json.
@@ -235,6 +248,8 @@ func break_seal(seal: StringName) -> void:
 	broken_seals.append(seal)
 	set_flag(StringName("seal_%s" % seal))
 	seal_broken.emit(seal)
+	if SEAL_ABILITY.has(seal):
+		grant_ability(SEAL_ABILITY[seal])
 
 
 func is_seal_broken(seal: StringName) -> bool:
@@ -298,6 +313,15 @@ func heal(amount: int) -> void:
 	set_health(health + amount)
 
 
+func set_wax(value: int) -> void:
+	wax = clampi(value, 0, wax_max)
+	wax_changed.emit(wax, wax_max)
+
+
+func add_wax(amount: int) -> void:
+	set_wax(wax + amount)
+
+
 func set_max_health(value: int, refill: bool = true) -> void:
 	max_health = maxi(1, value)
 	set_health(max_health if refill else health)
@@ -333,6 +357,8 @@ func save_game() -> void:
 		"inventory": inventory,
 		"health": health,
 		"max_health": max_health,
+		"wax": wax,
+		"wax_max": wax_max,
 		"respawn_room": respawn_room,
 		"respawn_spawn": str(respawn_spawn),
 		"flow_step": Flow.current_step(),
@@ -368,12 +394,15 @@ func load_game() -> bool:
 		inventory[StringName(k)] = int(inv[k])
 	max_health = int(data.get("max_health", 5))
 	health = int(data.get("health", max_health))
+	wax_max = int(data.get("wax_max", 9))
+	wax = clampi(int(data.get("wax", 0)), 0, wax_max)
 	respawn_room = str(data.get("respawn_room", ""))
 	respawn_spawn = StringName(data.get("respawn_spawn", ""))
 	saved_flow_step = int(data.get("flow_step", 0))
 	map_markers = data.get("map_markers", [])
 	flags_changed.emit()
 	health_changed.emit(health, max_health)
+	wax_changed.emit(wax, wax_max)
 	return true
 
 
@@ -385,6 +414,8 @@ func new_game() -> void:
 	_locks.clear()
 	set_ui_hidden(false)
 	set_max_health(5)
+	wax_max = 9
+	set_wax(0)
 	respawn_room = ""
 	respawn_spawn = &""
 	map_markers = []

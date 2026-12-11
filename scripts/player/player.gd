@@ -17,6 +17,7 @@ signal died
 signal damaged
 signal landed
 signal hazard_respawned
+signal healed
 
 const U := WorldConst.MOVE_UNIT
 const SPRITE_SHEETS: Array[String] = [
@@ -83,6 +84,21 @@ var _dropping_through: Array[Node] = []
 ## (так же работает «вниз + прыжок»). Без этого спуск с мостов был неочевиден.
 var _down_held := 0.0
 const DROP_HOLD := 0.14
+
+## Воск: удержание heal стоя на земле — через HEAL_TIME зажигает свечу
+## (Game.WAX_HEAL воска). Удар по путнику или отпускание кнопки прерывает.
+const HEAL_TIME := 0.9
+var _heal_t := 0.0
+## Рывок (способность "dash"): короткий бросок по горизонтали без гравитации,
+## в воздухе — один до приземления.
+const DASH_TIME := 0.17
+const DASH_SPEED := 21.0   # U/с: ~3.5 U за рывок
+const DASH_COOLDOWN := 0.42
+var _dash_t := 0.0
+var _dash_cd := 0.0
+var _dash_dir := 1.0
+var _air_dash := true
+var _ghost_t := 0.0
 
 var last_safe_position := Vector2.ZERO
 var room: Room = null   # текущая комната, выставляет WorldController
@@ -164,6 +180,8 @@ func _physics_process(delta: float) -> void:
 	var want_pass := false
 	var hold_down := false
 	var hold_up := false
+	var want_dash := false
+	var hold_heal := false
 	if not locked and _stun <= 0.0:
 		input_x = Input.get_axis("move_left", "move_right")
 		hold_jump = Input.is_action_pressed("jump")
@@ -175,6 +193,59 @@ func _physics_process(delta: float) -> void:
 			want_attack = Input.is_action_just_pressed("attack")
 			want_interact = Input.is_action_just_pressed("interact")
 			want_pass = Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
+			want_dash = Input.is_action_just_pressed("dash")
+		hold_heal = Input.is_action_pressed("heal")
+
+	# --- Воск: лечение стоя ---
+	if hold_heal and is_on_floor() and _dash_t <= 0.0 and _attack_show <= 0.0 \
+			and Game.wax >= Game.WAX_HEAL and Game.health < Game.max_health:
+		if _heal_t <= 0.0:
+			Audio.play_sfx_id("wax_drop", -6.0)
+		_heal_t += delta
+		input_x = 0.0
+		want_jump = false
+		want_attack = false
+		if _heal_t >= HEAL_TIME:
+			_heal_t = 0.0
+			Game.add_wax(-Game.WAX_HEAL)
+			Game.heal(1)
+			healed.emit()
+			Audio.play_sfx_id("wax_drop", -1.0)
+			_spawn_dust(0.4)
+	else:
+		_heal_t = 0.0
+
+	# --- Рывок ---
+	if is_on_floor():
+		_air_dash = true
+	if want_dash and Game.has_ability(&"dash") and _dash_cd <= 0.0 and _dash_t <= 0.0 and (is_on_floor() or _air_dash):
+		_dash_dir = float(facing)
+		if absf(input_x) > 0.1:
+			_dash_dir = signf(input_x)
+			facing = int(_dash_dir)
+		_dash_t = DASH_TIME
+		_dash_cd = DASH_COOLDOWN
+		if not is_on_floor():
+			_air_dash = false
+		_jumping = false
+		Audio.play_sfx_id("player_jump", -5.0)
+		_spawn_dust(0.5)
+	if _dash_t > 0.0:
+		_dash_t -= delta
+		velocity = Vector2(_dash_dir * DASH_SPEED * U, 0.0)
+		if _dash_t <= 0.0:
+			# Выход из рывка — обычная скорость бега (если держат направление).
+			velocity.x = _dash_dir * run_speed_tiles * U * clampf(absf(input_x), 0.0, 1.0)
+		_ghost_t -= delta
+		if _ghost_t <= 0.0:
+			_ghost_t = 0.04
+			_spawn_ghost()
+		_fall_speed = 0.0
+		move_and_slide()
+		_update_safe_position()
+		_check_hurtbox()
+		_update_visual()
+		return
 
 	if want_jump:
 		_jump_buffer = jump_buffer_time
@@ -269,6 +340,7 @@ func _tick_timers(delta: float) -> void:
 	_coyote = maxf(_coyote - delta, 0.0)
 	_jump_buffer = maxf(_jump_buffer - delta, 0.0)
 	_attack_cd = maxf(_attack_cd - delta, 0.0)
+	_dash_cd = maxf(_dash_cd - delta, 0.0)
 	_attack_show = maxf(_attack_show - delta, 0.0)
 	_update_swing(delta)
 	_invuln = maxf(_invuln - delta, 0.0)
@@ -401,7 +473,12 @@ func _update_swing(delta: float) -> void:
 		var target: Variant = col.get_meta("hit_target") if col.has_meta("hit_target") else null
 		if target and not _swing_hit.has(target) and target.has_method("take_hit"):
 			_swing_hit.append(target)
+			var hp_before: Variant = target.get("hp")
 			target.take_hit(attack_damage, global_position)
+			# Воск — только за настоящее попадание по живому (не стена, не неуязвимый).
+			var hp_after: Variant = target.get("hp")
+			if hp_before is int and hp_after is int and int(hp_after) < int(hp_before) and not col.has_meta("breakable"):
+				Game.add_wax(1)
 			pogo = true
 			_hit_feedback(target, col)
 		elif col.has_meta("pogo"):
@@ -456,6 +533,8 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 		return
 	_invuln = invuln_time
 	_stun = hurt_stun_time
+	_heal_t = 0.0
+	_dash_t = 0.0
 	var dir := signf(global_position.x - from_pos.x)
 	if dir == 0.0:
 		dir = -facing
@@ -498,6 +577,8 @@ func reset_state(at: Vector2) -> void:
 	velocity = Vector2.ZERO
 	last_safe_position = at
 	_stun = 0.0
+	_dash_t = 0.0
+	_heal_t = 0.0
 	_jumping = false
 	_interactables.clear()
 
@@ -561,6 +642,15 @@ func _update_visual() -> void:
 func _draw() -> void:
 	if not _sprite:
 		_draw_placeholder()
+	if _heal_t > 0.0:
+		# Воск собирается к груди: капли тянутся внутрь, огонёк растёт.
+		var k := _heal_t / HEAL_TIME
+		var c := Vector2(0, -body_size.y * 0.55)
+		for i in 6:
+			var ang := i * TAU / 6.0 + _heal_t * 3.0
+			var r := lerpf(26.0, 4.0, k)
+			draw_circle(c + Vector2(cos(ang), sin(ang) * 0.7) * r, 1.5, Color(1.0, 0.86, 0.55, 0.4 + 0.5 * k))
+		draw_circle(c, 2.0 + 5.0 * k, Color(1.0, 0.8, 0.45, 0.25 + 0.35 * k))
 	if _attack_show > 0.0 and not _sprite:
 		var c := Color(0.95, 0.88, 0.62, 0.8)
 		var center := Vector2(0, -body_size.y * 0.55)
@@ -586,6 +676,24 @@ func _draw_placeholder() -> void:
 	draw_rect(Rect2(-w * 0.5, -h * 0.98, w, h * 0.12), Color(0.25, 0.21, 0.18))  # капюшон
 	draw_rect(Rect2(facing * w * 0.15 - 1.0, -h * 0.84, 2, 2), Color(0.1, 0.1, 0.12))  # взгляд
 	draw_rect(Rect2(-facing * w * 0.6 - 2.0, -h * 0.7, 4, h * 0.4), Color(0.45, 0.38, 0.28))  # заплечный мешок
+
+
+func _spawn_ghost() -> void:
+	var p := get_parent()
+	if p == null or _sprite == null:
+		return
+	var g := Sprite2D.new()
+	g.texture = _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	g.centered = false
+	g.offset = _sprite.offset
+	g.scale = _sprite.scale
+	g.position = position
+	g.modulate = Color(0.75, 0.55, 0.5, 0.45)
+	g.z_index = z_index - 1
+	p.add_child(g)
+	var tw := g.create_tween()
+	tw.tween_property(g, "modulate:a", 0.0, 0.22)
+	tw.tween_callback(g.queue_free)
 
 
 ## Облачко пыли при приземлении и толчке. Само исчезает.
