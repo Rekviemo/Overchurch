@@ -23,6 +23,11 @@ extends BossBase
 ##  III. «Дайте допеть»: + Хорал — столбы звука падают сверху один за другим,
 ##       догоняя путника; всё чуть быстрее.
 ##  После каждой атаки он переводит дыхание — окно для удара.
+##
+## Дыхание (этап 2): пока он поёт, голос его защищает — удары отскакивают
+## (как от брони, воск не копится). Уязвим он только на вдохе: к груди
+## тянутся бледные струйки, и тогда его можно бить. Над хорами висят закладки
+## для Нити: по ним быстро добраться до кафедры, пока вдох не кончился.
 
 enum A { IDLE, NOTES, BAND, SONG, CANON, CHORALE, TRANSITION }
 
@@ -35,6 +40,8 @@ var _glow := 0.0
 var _song := false
 var _dust: Array[Vector2] = []
 var _time_broken := false
+var _breath_hint := false
+const BREATH := 1.35   # окно вдоха (до множителя _k)
 
 
 func _hurtbox_size() -> Vector2:
@@ -110,7 +117,7 @@ func _fight(delta: float) -> void:
 	elif act != A.IDLE and _t <= 0.0:
 		# Переводит дыхание: окно для удара.
 		act = A.IDLE
-		_t = 1.0 * _k()
+		_t = BREATH * _k()
 
 
 func _next() -> void:
@@ -135,6 +142,28 @@ func _next() -> void:
 			_canon()
 		"chorale":
 			_chorale()
+
+
+## Поёт — голос защищает (удары отскакивают).
+func in_voice() -> bool:
+	return stage == Stage.FIGHT and act != A.IDLE and act != A.TRANSITION
+
+
+func is_armored() -> bool:
+	return invulnerable or in_voice()
+
+
+func take_hit(amount: int, from_pos: Vector2) -> void:
+	if in_voice() and not invulnerable:
+		flash = 0.05
+		if not _breath_hint and not Game.has_flag(&"hint_singer_breath"):
+			_breath_hint = true
+			Game.set_flag(&"hint_singer_breath")
+			var w := world()
+			if w and w.has_method("toast"):
+				w.toast(Dialogue.ui("hint_singer_breath"), 3.5)
+		return
+	super.take_hit(amount, from_pos)
 
 
 func _on_phase(n: int) -> void:
@@ -254,6 +283,16 @@ func _boss_draw() -> void:
 		draw_circle(Vector2(0, -SIZE.y * 0.88), 8, Color(0.75, 0.7, 0.64, a))
 		# Открытый рот — тёмная черта: он поёт.
 		draw_line(Vector2(-3, -SIZE.y * 0.85), Vector2(3, -SIZE.y * 0.85), Color(0.15, 0.1, 0.1, a), 2.0)
+	# Вдох: бледные струйки тянутся к груди — сейчас его можно бить.
+	if stage == Stage.FIGHT and act == A.IDLE and not invulnerable:
+		var chest := Vector2(0, -SIZE.y * 0.6)
+		for i in 5:
+			var k := fmod(_glow * 0.9 + i / 5.0, 1.0)
+			var side := -1.0 if i % 2 == 0 else 1.0
+			var p := chest + Vector2(side * (46.0 - 40.0 * k), -10.0 + sin(_glow * 2.0 + i) * 8.0 * (1.0 - k))
+			draw_circle(p, 2.0, Color(0.88, 0.93, 1.0, 0.35 + 0.55 * k))
+			draw_line(p, p + (chest - p).normalized() * 6.0, Color(0.88, 0.93, 1.0, 0.3 * k), 1.0)
+		draw_circle(chest, 6.0 + 2.0 * sin(_glow * 5.0), Color(0.9, 0.95, 1.0, 0.22))
 	# Мирная песня: ноты поднимаются вверх.
 	if _song:
 		for i in 6:

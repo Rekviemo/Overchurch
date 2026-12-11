@@ -99,7 +99,7 @@
    "x": 28,
    "y": 12,
    "flag": "singer",
-   "hp": 26,
+   "hp": 22,
    "speaker": "singer",
    "sprite": "res://assets/sprites/enemies/singer/singer.json",
    "arena": [
@@ -112,6 +112,24 @@
    "start_event": "boss_singer_start",
    "dialogue_before": "part3_03_singer",
    "dialogue_after": "part3_04_singer_after_fight"
+  },
+  {
+   "type": "anchor",
+   "id": "loft_a1",
+   "x": 13,
+   "y": 7
+  },
+  {
+   "type": "anchor",
+   "id": "loft_a2",
+   "x": 22,
+   "y": 6
+  },
+  {
+   "type": "anchor",
+   "id": "loft_a3",
+   "x": 35,
+   "y": 7
   },
   {
    "type": "scripture",

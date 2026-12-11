@@ -448,6 +448,7 @@ func _boss_watch(room_id: String, spawn: String, boss_id: String, need: Array) -
 	var last := -1
 	var hits := 0
 	var hurt := 0
+	var pending_hit := false
 	var hp_was := Game.max_health
 	for i in 60 * 120:
 		await _frames(1)
@@ -472,6 +473,10 @@ func _boss_watch(room_id: String, spawn: String, boss_id: String, need: Array) -
 		if i == _late_shot:
 			await _shot("%s_%s_p%d" % [boss_id, an, boss.phase])
 		if i % 100 == 0:
+			pending_hit = true
+		# Певчего бьют только на вдохе (в голосе удары отскакивают).
+		if pending_hit and not (boss.has_method("in_voice") and boss.in_voice()):
+			pending_hit = false
 			boss.take_hit(1, boss.global_position + Vector2(-20, 0))
 			hits += 1
 	print("  ударов: %d, урона по путнику: %d" % [hits, hurt])
@@ -851,6 +856,50 @@ func sc_ability_combat() -> void:
 	await _shot("thread_foe")
 	await _frames(20)
 	_check(Game.health == Game.max_health, "касание на нити не ранит")
+
+
+## Певчий: в голосе удары отскакивают, на вдохе проходят; над хорами
+## закладки для Нити.
+func sc_singer_breath() -> void:
+	await _go("singer_loft", "from_nave")
+	var boss: Node2D = world.room.get_node_or_null("singer")
+	var p := world.player
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	p.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, p.position.y)
+	var voice_ok := false
+	var breath_ok := false
+	for i in 60 * 30:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if boss.stage != BossBase.Stage.FIGHT or boss.invulnerable:
+			continue
+		var hp0: int = boss.hp
+		if boss.in_voice() and not voice_ok:
+			boss.take_hit(1, boss.global_position)
+			voice_ok = boss.hp == hp0
+			print("  в голосе: hp ", hp0, " -> ", boss.hp)
+			await _frames(10)
+			await _shot("singer_voice_hint")
+		elif not boss.in_voice() and voice_ok and not breath_ok:
+			await _frames(10)
+			await _shot("singer_breath")
+			hp0 = boss.hp
+			boss.take_hit(1, boss.global_position)
+			breath_ok = boss.hp == hp0 - 1
+			print("  на вдохе: hp ", hp0, " -> ", boss.hp)
+		if voice_ok and breath_ok:
+			break
+	_check(voice_ok, "певчий в голосе неуязвим")
+	_check(breath_ok, "на вдохе удар проходит")
+	var n := 0
+	for c in world.room.get_children():
+		if c.is_in_group("thread_anchor") and c.get_script().resource_path.ends_with("anchor.gd"):
+			n += 1
+	_check(n == 3, "над хорами три закладки")
+	Game.grant_ability(&"thread")
+	p.reset_state(Vector2(20 * WorldConst.TILE, 18 * WorldConst.TILE))
+	await _frames(5)
+	_check(p.thread_target() != Vector2.INF, "с пола арены закладка в пределах нити")
 
 
 ## Полая стена в колокольне: меч не берёт (глухой стук), Колокольный зов
