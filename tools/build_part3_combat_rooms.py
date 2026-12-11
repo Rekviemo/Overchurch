@@ -28,6 +28,7 @@ def hourless_gallery():
     r = Room(60, 46)
     r.box(28, 30, 35, 31)                        # уступ L1
     r.box(54, 12, 57, 13)                        # верхний уступ к нефу
+    r.box(2, 30, 6, 31)                          # ниша Отзвука у левой стены
     entities = [
         {"type": "spawn", "id": "from_gardens", "x": 5, "y": 41},
         {"type": "spawn", "id": "from_nave", "x": 56, "y": 11},
@@ -44,6 +45,10 @@ def hourless_gallery():
         clock("clock_air", 45, 19),                  # бить в прыжке с p2
         phase("p3", 47, 18, 6, solid_when_after=True),
         {"type": "plate", "id": "hint", "x": 13, "y": 41, "text": "XII  ·  до  ·  после", "oy": -64},
+        # Отзвук (после печати Времени): с уступа L1 к нише слева — 21 клетка,
+        # не перепрыгнуть даже с рывком; мост вспоминается на 7 секунд.
+        {"type": "echo_bridge", "id": "echo_l1", "x": 28, "y": 29, "dx": -21.5, "dy": 0, "w": 21},
+        {"type": "pickup", "id": "echo_vessel", "x": 4, "y": 29, "max_health": 1, "message": "toast_health_up"},
         floater("dust_1", 40, 34), floater("dust_2", 20, 22), wisp("wisp_1", 30, 29),
     ]
     save("hourless_gallery", r, "hourless_gallery", [-4, -2], {}, entities,

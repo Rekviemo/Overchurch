@@ -701,3 +701,81 @@ func sc_bell_call() -> void:
 	Game.new_game()
 	Game.break_seal(&"order")
 	_check(Game.has_ability(&"bell_call"), "печать Порядка даёт Колокольный зов")
+
+
+## Нить: без способности не тянет; по закладкам зала — к верхнему карнизу.
+func sc_thread() -> void:
+	var T := WorldConst.TILE
+	await _go("archive_halls", "from_stairs")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	p.reset_state(Vector2(56 * T, 18 * T))
+	p.facing = 1
+	await _frames(10)
+	var y0: float = p.position.y
+	_press("thread", 2)
+	await _frames(20)
+	_check(absf(p.position.y - y0) < 2.0, "без Нити не тянет")
+	Game.grant_ability(&"thread")
+	await _frames(5)
+	_check(p.thread_target() != Vector2.INF, "закладка в пределах нити")
+	var got := false
+	for i in 600:
+		await _frames(1)
+		if Game.wax_max > 9:
+			got = true
+			break
+		if i == 0:
+			_hold("move_right")
+		var tg: Vector2 = p.thread_target()
+		if i % 6 == 0 and float(p.get("_thread_t")) <= 0.0 and tg != Vector2.INF and tg.x > p.position.x + 8.0:
+			_press("thread", 2)
+		if i == 70:
+			await _shot("thread_pull")
+	_release_all()
+	_check(got, "по закладкам до верхнего карниза (запас воска)")
+	print("  путник: ", p.position / T)
+	# Стена между путником и закладкой — нить не цепляется.
+	p.reset_state(Vector2(40 * T, 14 * T))
+	await _frames(10)
+	var a: Vector2 = p.thread_target()
+	_check(a == Vector2.INF or a.y < 14 * T, "сквозь пол галереи нить не идёт")
+
+
+## Отзвук: без способности моста нет; со способностью — мост держит 7 с и тает.
+func sc_echo() -> void:
+	var T := WorldConst.TILE
+	await _go("hourless_gallery", "from_gardens")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	var br: Node = world.room.get_node_or_null("echo_l1")
+	_check(br != null, "обрушенный мост в Галерее без часов")
+	p.reset_state(Vector2(28.5 * T, 30 * T))
+	p.facing = -1
+	await _frames(10)
+	_press("interact", 2)
+	await _frames(5)
+	_check(not br.is_active(), "без Отзвука мост не возвращается")
+	Game.break_seal(&"time")
+	_check(Game.has_ability(&"echo"), "печать Времени даёт Отзвук")
+	await _frames(10)
+	_check(p.get_current_interactable() == br, "у моста он — ближайшее действие")
+	_press("interact", 2)
+	await _frames(5)
+	_check(br.is_active(), "мост вспомнился")
+	await _shot("echo_bridge")
+	_hold("move_left")
+	var got := false
+	for i in 300:
+		await _frames(1)
+		if Game.max_health > 5:
+			got = true
+			break
+	_release_all()
+	_check(got, "по мосту до ниши (сосуд)")
+	await _frames(60 * 8)
+	_check(not br.is_active(), "мост снова растаял")

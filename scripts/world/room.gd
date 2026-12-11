@@ -51,6 +51,8 @@ const ENTITY_SCRIPTS := {
 	"scribe": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"candle_wisp": preload("res://scripts/world/entities/candle_wisp.gd"),
 	"chime": preload("res://scripts/world/entities/chime.gd"),
+	"anchor": preload("res://scripts/world/entities/anchor.gd"),
+	"echo_bridge": preload("res://scripts/world/entities/echo_bridge.gd"),
 }
 
 const FG_SHADER := preload("res://assets/shaders/fg_seethrough.gdshader")

@@ -57,6 +57,7 @@ def archive_halls():
     r.plat(52, 57, 30)
     r.plat(58, 63, 24)
     r.plat(52, 57, 18)
+    r.box(106, 9, 117, 10)                       # верхний карниз (Нить)
     # Средний ярус: пол с проёмом под подъёмник, низкие стеллажи.
     r.box(2, 36, 58, 37)
     r.box(63, 36, 117, 37)
@@ -84,6 +85,13 @@ def archive_halls():
         walker("scribe_1", 104, 64, kind="scribe"), walker("scribe_2", 66, 35, kind="scribe", dir=1),
         wisp("wisp_1", 60, 40),
         {"type": "pickup", "id": "vessel", "x": 4, "y": 35, "max_health": 1, "message": "toast_health_up"},
+        # Нить (после печати Памяти): закладки ведут по воздуху зала к верхнему
+        # карнизу у правой стены — с яруса его видно с самого начала.
+        {"type": "anchor", "id": "bm_1", "x": 66, "y": 14},
+        {"type": "anchor", "id": "bm_2", "x": 80, "y": 11},
+        {"type": "anchor", "id": "bm_3", "x": 94, "y": 8},
+        {"type": "anchor", "id": "bm_4", "x": 103, "y": 6},
+        {"type": "pickup", "id": "high_wax", "x": 110, "y": 8, "wax_max": 3, "message": "toast_wax_up"},
         # Писания Архива, которые были написаны, но не стояли ни в одной комнате.
         {"type": "scripture", "id": "keeper_portrait", "x": 44, "y": 13, "scripture": "scr_chronicle_keeper_portrait",
          "prop": "res://assets/sprites/props/temple_hall/books.png"},

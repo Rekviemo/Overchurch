@@ -99,6 +99,14 @@ var _dash_cd := 0.0
 var _dash_dir := 1.0
 var _air_dash := true
 var _ghost_t := 0.0
+## Нить (способность "thread"): притяжение к закладке в пределах THREAD_RANGE,
+## если между ними нет стены. В конце — выброс вперёд-вверх, рывок в воздухе снова доступен.
+const THREAD_RANGE := 8.0     # U
+const THREAD_SPEED := 19.0    # U/с
+const THREAD_MAX := 0.7
+var _thread_t := 0.0
+var _thread_to := Vector2.ZERO
+var _thread_last := Vector2.INF   # закладка, к которой только что притянулись
 
 var last_safe_position := Vector2.ZERO
 var room: Room = null   # текущая комната, выставляет WorldController
@@ -182,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	var hold_up := false
 	var want_dash := false
 	var want_call := false
+	var want_thread := false
 	var hold_heal := false
 	if not locked and _stun <= 0.0:
 		input_x = Input.get_axis("move_left", "move_right")
@@ -196,6 +205,7 @@ func _physics_process(delta: float) -> void:
 			want_pass = Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
 			want_dash = Input.is_action_just_pressed("dash")
 			want_call = Input.is_action_just_pressed("call")
+			want_thread = Input.is_action_just_pressed("thread")
 		hold_heal = Input.is_action_pressed("heal")
 
 	# --- Воск: лечение стоя ---
@@ -228,9 +238,42 @@ func _physics_process(delta: float) -> void:
 		if w:
 			w.shake(0.1)
 
+	# --- Нить ---
+	if want_thread and Game.has_ability(&"thread") and _thread_t <= 0.0:
+		var a := thread_target()
+		if a != Vector2.INF:
+			_thread_to = a
+			_thread_last = a
+			_thread_t = THREAD_MAX
+			_dash_t = 0.0
+			_heal_t = 0.0
+			_jumping = false
+			Audio.play_sfx_id("pages_throw", -6.0)
+	if _thread_t > 0.0:
+		_thread_t -= delta
+		var chest := global_position + Vector2(0, -body_size.y * 0.55)
+		var to := _thread_to - chest
+		if to.length() < 14.0 or _thread_t <= 0.0 or (is_on_wall() and _thread_t < THREAD_MAX - 0.1):
+			_thread_t = 0.0
+			var d := to.normalized() if to.length() > 0.1 else Vector2(facing, 0)
+			velocity = Vector2(d.x * 7.0 * U, minf(d.y * 7.0 * U, -6.0 * U))
+			_air_dash = true
+			_jumping = false
+		else:
+			velocity = to.normalized() * THREAD_SPEED * U
+			if absf(to.x) > 2.0:
+				facing = 1 if to.x > 0.0 else -1
+			_fall_speed = 0.0
+			move_and_slide()
+			_update_safe_position()
+			_check_hurtbox()
+			_update_visual()
+			return
+
 	# --- Рывок ---
 	if is_on_floor():
 		_air_dash = true
+		_thread_last = Vector2.INF
 	if want_dash and Game.has_ability(&"dash") and _dash_cd <= 0.0 and _dash_t <= 0.0 and (is_on_floor() or _air_dash):
 		_dash_dir = float(facing)
 		if absf(input_x) > 0.1:
@@ -548,6 +591,7 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	_stun = hurt_stun_time
 	_heal_t = 0.0
 	_dash_t = 0.0
+	_thread_t = 0.0
 	var dir := signf(global_position.x - from_pos.x)
 	if dir == 0.0:
 		dir = -facing
@@ -592,6 +636,7 @@ func reset_state(at: Vector2) -> void:
 	_stun = 0.0
 	_dash_t = 0.0
 	_heal_t = 0.0
+	_thread_t = 0.0
 	_jumping = false
 	_interactables.clear()
 
@@ -655,6 +700,11 @@ func _update_visual() -> void:
 func _draw() -> void:
 	if not _sprite:
 		_draw_placeholder()
+	if _thread_t > 0.0:
+		var chest := Vector2(0, -body_size.y * 0.55)
+		var tgt := _thread_to - global_position
+		draw_line(chest, tgt, Color(0.92, 0.88, 1.0, 0.85), 1.0)
+		draw_line(chest + Vector2(0, 1), tgt, Color(0.62, 0.2, 0.24, 0.5), 1.0)
 	if _heal_t > 0.0:
 		# Воск собирается к груди: капли тянутся внутрь, огонёк растёт.
 		var k := _heal_t / HEAL_TIME
@@ -689,6 +739,40 @@ func _draw_placeholder() -> void:
 	draw_rect(Rect2(-w * 0.5, -h * 0.98, w, h * 0.12), Color(0.25, 0.21, 0.18))  # капюшон
 	draw_rect(Rect2(facing * w * 0.15 - 1.0, -h * 0.84, 2, 2), Color(0.1, 0.1, 0.12))  # взгляд
 	draw_rect(Rect2(-facing * w * 0.6 - 2.0, -h * 0.7, 4, h * 0.4), Color(0.45, 0.38, 0.28))  # заплечный мешок
+
+
+## Ближайшая закладка в пределах нити и прямой видимости (Vector2.INF — нет).
+## Те, что впереди по взгляду, предпочтительнее.
+func thread_target() -> Vector2:
+	var chest := global_position + Vector2(0, -body_size.y * 0.55)
+	var best := Vector2.INF
+	var best_score := INF
+	for n in get_tree().get_nodes_in_group("thread_anchor"):
+		if not n.is_visible_in_tree():
+			continue
+		var p: Vector2 = n.pull_point()
+		var d := p.distance_to(chest)
+		if d > THREAD_RANGE * U or d < 10.0 or p.distance_to(_thread_last) < 1.0:
+			continue
+		if not _clear_line(chest, p):
+			continue
+		var score := d * (0.6 if signf(p.x - chest.x) == float(facing) else 1.0)
+		if score < best_score:
+			best_score = score
+			best = p
+	return best
+
+
+func _clear_line(a: Vector2, b: Vector2) -> bool:
+	if room == null:
+		return true
+	var n := int(a.distance_to(b) / 6.0)
+	for i in range(1, n):
+		var p := a.lerp(b, float(i) / n)
+		var c: String = room.call("_vis_cell", floori(p.x / WorldConst.TILE), floori(p.y / WorldConst.TILE))
+		if c == "#":
+			return false
+	return true
 
 
 func _spawn_ghost() -> void:

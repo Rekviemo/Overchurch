@@ -42,6 +42,7 @@ const PRESETS := {
 		&"dash": [KEY_K, KEY_SHIFT],
 		&"heal": [KEY_F],
 		&"call": [KEY_L, KEY_Q],
+		&"thread": [KEY_U],
 		&"map": [KEY_M, KEY_TAB],
 		&"journal": [KEY_I],
 		&"pause": [KEY_ESCAPE],
@@ -57,6 +58,7 @@ const PRESETS := {
 		&"dash": [KEY_D, KEY_SHIFT],
 		&"heal": [KEY_V],
 		&"call": [KEY_F, KEY_Q],
+		&"thread": [KEY_E],
 		&"map": [KEY_A, KEY_TAB],
 		&"journal": [KEY_S],
 		&"pause": [KEY_ESCAPE],
@@ -70,7 +72,7 @@ const MOUSE_BUTTONS := {
 }
 ## Порядок в экране «Управление»; pause (Esc) не переназначается — им всегда можно выйти.
 const ACTION_ORDER: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down",
-	&"jump", &"attack", &"interact", &"dash", &"heal", &"call", &"map", &"journal"]
+	&"jump", &"attack", &"interact", &"dash", &"heal", &"call", &"thread", &"map", &"journal"]
 ## Клавиши, которые нельзя забрать под действие: ими управляются меню.
 const RESERVED_KEYS: Array[int] = [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER]
 const PAD_BUTTONS := {
@@ -79,6 +81,7 @@ const PAD_BUTTONS := {
 	&"dash": JOY_BUTTON_LEFT_SHOULDER,
 	&"heal": JOY_BUTTON_B,
 	&"call": JOY_BUTTON_RIGHT_STICK,
+	&"thread": JOY_BUTTON_LEFT_STICK,
 	&"attack": JOY_BUTTON_X,
 	&"pause": JOY_BUTTON_START,
 	&"map": JOY_BUTTON_BACK,
