@@ -454,6 +454,12 @@ func sc_attack_feel() -> void:
 func sc_scribe() -> void:
 	await _go("archive_stairs", "from_halls")
 	_check(world.room.get_node_or_null("scribe_1") != null, "переписчик на лестнице")
+	world.player.reset_state(Vector2(34 * 16, 27 * 16))
+	await _frames(40)
+	await _shot("stairs_landing")
+	world.player.reset_state(Vector2(22 * 16, 9 * 16))
+	await _frames(40)
+	await _shot("stairs_top")
 	await _go("archive_halls", "from_heart")
 	var sc: Node2D = world.room.get_node_or_null("scribe_2")
 	var p := world.player
