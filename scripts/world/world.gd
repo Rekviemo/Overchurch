@@ -105,6 +105,7 @@ func change_room(id: String, spawn: String = "default") -> void:
 func _physics_process(_delta: float) -> void:
 	if _busy or room == null:
 		return
+	_tick_hints()
 	var rect := room.get_rect_px()
 	var p := player.position
 	var side := ""
@@ -169,12 +170,73 @@ func flash_screen(c: Color, seconds: float = 0.5) -> void:
 	tw.tween_callback(rect.queue_free)
 
 
+# ---------------------------------------------------------------- подсказки обучения
+
+## Один раз за игру, в момент, когда приём впервые пригодится (как надписи в Hollow Knight):
+## спуск с уступа, удар вниз с отскоком, удар вверх по летуну. Флаги hint_* сохраняются.
+var _hint_cool := 0.0
+
+
+func _tick_hints() -> void:
+	if Game.is_input_locked() or player == null:
+		return
+	_hint_cool = maxf(_hint_cool - get_physics_process_delta_time(), 0.0)
+	if _hint_cool > 0.0:
+		return
+	if not Game.has_flag(&"hint_drop") and player.is_on_floor() and player.call("_standing_on_one_way"):
+		_show_hint(&"hint_drop", {"down": Game.key_name(&"move_down")})
+		return
+	var foes: Array = []
+	for n in room.get_children():
+		if n.has_method("take_hit") and n.get("body") is Node2D:
+			foes.append((n.get("body") as Node2D).global_position)
+	for fp in foes:
+		var d: Vector2 = fp - player.global_position
+		if not Game.has_flag(&"hint_pogo") and not player.is_on_floor() and d.y > 10.0 and d.y < 90.0 and absf(d.x) < 40.0:
+			_show_hint(&"hint_pogo", {"down": Game.key_name(&"move_down"), "attack": Game.key_name(&"attack")})
+			return
+		if not Game.has_flag(&"hint_up") and player.is_on_floor() and d.y < -50.0 and d.y > -140.0 and absf(d.x) < 50.0:
+			_show_hint(&"hint_up", {"up": Game.key_name(&"move_up"), "attack": Game.key_name(&"attack")})
+			return
+
+
+func _show_hint(flag: StringName, keys: Dictionary) -> void:
+	Game.set_flag(flag)
+	toast(Dialogue.ui(String(flag), keys), 4.0)
+	_hint_cool = 6.0
+
+
+## Стоп-кадр: мир почти замирает на seconds реальных секунд — удар «ощущается».
+## Через Engine.time_scale (с запоминанием прежнего значения: его меняют автотесты).
+var _stop_depth := 0
+var _stop_saved := 1.0
+
+
+func hit_stop(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	if _stop_depth == 0:
+		_stop_saved = Engine.time_scale
+		Engine.time_scale = _stop_saved * 0.05
+	_stop_depth += 1
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	_stop_depth -= 1
+	if _stop_depth == 0:
+		Engine.time_scale = _stop_saved
+
+
+func _exit_tree() -> void:
+	if _stop_depth > 0:
+		_stop_depth = 0
+		Engine.time_scale = _stop_saved
+
+
 ## Тряска камеры на seconds секунд (урон, удары босса, обрушения).
 func shake(seconds: float) -> void:
 	_shake = maxf(_shake, seconds)
 
 
-func toast(text: String) -> void:
+func toast(text: String, seconds: float = 1.8) -> void:
 	if text == "":
 		return
 	_toast.text = text
@@ -182,7 +244,7 @@ func toast(text: String) -> void:
 		_toast_tween.kill()
 	_toast.modulate.a = 1.0
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.8)
+	_toast_tween.tween_interval(seconds)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 

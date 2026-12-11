@@ -100,6 +100,35 @@ static func _flame_out(owner: Node2D, sprite: AnimatedSprite2D) -> void:
 	await tw.finished
 
 
+## Искры попадания: короткий веер в сторону удара. parent — комната.
+static func hit_sparks(parent: Node, at: Vector2, dir: Vector2, armored: bool = false) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.one_shot = true
+	p.amount = 10 if armored else 7
+	p.lifetime = 0.22
+	p.explosiveness = 1.0
+	p.direction = dir if dir != Vector2.ZERO else Vector2.RIGHT
+	p.spread = 55.0
+	p.gravity = Vector2(0, 200)
+	p.initial_velocity_min = 90.0
+	p.initial_velocity_max = 190.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.0
+	var ramp := Gradient.new()
+	if armored:
+		ramp.set_color(0, Color(1.0, 0.92, 0.6, 1.0))
+		ramp.set_color(1, Color(1.0, 0.6, 0.2, 0.0))
+	else:
+		ramp.set_color(0, Color(1.0, 0.97, 0.9, 1.0))
+		ramp.set_color(1, Color(0.85, 0.3, 0.3, 0.0))
+	p.color_ramp = ramp
+	p.z_index = 5
+	parent.add_child(p)
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
 static func _sparks(owner: Node2D, at: Vector2) -> void:
 	var p := CPUParticles2D.new()
 	p.position = at

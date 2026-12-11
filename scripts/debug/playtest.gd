@@ -353,3 +353,50 @@ func sc_wave_jump() -> void:
 		if is_instance_valid(w):
 			w.queue_free()
 	_check(true, "волны")
+
+
+## Удар: попадание быстро после нажатия, стоп-кадр, искры; подсказки обучения появляются.
+func sc_attack_feel() -> void:
+	await _go("bell_tower", "from_galleries")
+	var foe: Node2D = null
+	for n in world.room.get_children():
+		if n is RoomEntity and str((n as RoomEntity).data.get("type")) == "acolyte":
+			foe = n
+			break
+	var p := world.player
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(3)
+	var hp0: int = foe.hp
+	Input.action_press("attack")
+	var frames := 0
+	var stopped := false
+	for i in 40:
+		await get_tree().physics_frame
+		frames += 1
+		if Engine.time_scale < 0.5:
+			stopped = true
+		if foe.hp < hp0:
+			break
+	Input.action_release("attack")
+	print("  кадров до попадания: ", frames)
+	_check(foe.hp < hp0, "удар попал")
+	_check(frames <= 7, "попадание не позже ~0.12 с после нажатия (физ. кадры)")
+	await _frames(2)
+	if not stopped:
+		stopped = Engine.time_scale < 0.5
+	print("  стоп-кадр замечен: ", stopped)
+	var sparks := 0
+	for n in world.get_children():
+		if n is CPUParticles2D:
+			sparks += 1
+	_check(sparks > 0, "искры попадания")
+	await _shot("hit_sparks")
+	await _frames(30)
+	_check(is_equal_approx(Engine.time_scale, 1.0), "время вернулось к норме")
+	# Подсказка про спуск: встать на мост (без паузы между подсказками).
+	world._hint_cool = 0.0
+	p.reset_state(Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE))
+	await _frames(30)
+	_check(Game.has_flag(&"hint_drop"), "подсказка «спрыгнуть» показана")

@@ -42,7 +42,7 @@ const SPRITE_SHEETS: Array[String] = [
 
 # --- Бой ---
 @export var attack_damage := 1
-@export var attack_cooldown := 0.45
+@export var attack_cooldown := 0.38
 @export var attack_active_time := 0.10
 @export var pogo_height_tiles := 2.4
 @export var invuln_time := 1.0
@@ -335,14 +335,17 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 		if fr.has_animation(an) and fr.get_animation_speed(an) > 0.0:
 			var fps := fr.get_animation_speed(an)
 			var n := fr.get_frame_count(an)
-			_attack_show = maxf(attack_active_time, n / fps)
-			_attack_cd = maxf(attack_cooldown, _attack_show * 0.9)
+			# Удар начинается сразу с замаха (кадр 1), а не с кадра покоя: попадание
+			# через ~0.07 с после нажатия вместо 0.14 — отзывчивее, длина взмаха та же.
+			var skip := 1 if n >= 5 else 0
+			_attack_show = maxf(attack_active_time, (n - skip) / fps)
+			_attack_cd = maxf(attack_cooldown, _attack_show * 0.8)
 			# Ударные кадры (лист героя v4): 7 кадров — замах 0-1, удар 2-3, затем возврат;
 			# 5 кадров (вверх/вниз) — удар 2-3; старые 3-4 кадра — удар 1(-2).
 			var first := 2 if n >= 5 else (1 if n > 1 else 0)
 			var last := 3 if n >= 5 else (2 if n == 4 else first)
-			_swing_from = first / fps
-			_swing_to = (last + 1) / fps
+			_swing_from = (first - skip) / fps
+			_swing_to = (last + 1 - skip) / fps
 			var art := Rect2()
 			for f in range(first, last + 1):
 				var r := SpriteFramesLoader.opaque_rect(_sheet_path, an, f)
@@ -360,6 +363,8 @@ func _attack(hold_up: bool, hold_down: bool) -> void:
 					size = Vector2(reach, 1.2 * U)
 					offset = Vector2(facing * reach * 0.5, -body_size.y * 0.55)
 			_sprite.stop()   # перезапуск, даже если та же анимация
+			_sprite.play(an)
+			_sprite.frame = skip
 	_swing_size = size
 	_swing_offset = offset
 	_swing_hit = []
@@ -398,6 +403,7 @@ func _update_swing(delta: float) -> void:
 			_swing_hit.append(target)
 			target.take_hit(attack_damage, global_position)
 			pogo = true
+			_hit_feedback(target, col)
 		elif col.has_meta("pogo"):
 			pogo = true
 	if not pogo or _swing_pogo:
@@ -408,6 +414,29 @@ func _update_swing(delta: float) -> void:
 		_jumping = false
 	elif _attack_dir.x != 0.0 and is_on_floor():
 		velocity.x = -facing * 2.0 * U   # лёгкая отдача
+
+
+## Отдача попадания: стоп-кадр, искры, звук; у убийства стоп-кадр длиннее и тряска.
+func _hit_feedback(target: Object, col: Object) -> void:
+	var at := global_position + _swing_offset
+	if col is Node2D:
+		at = (at + (col as Node2D).global_position) * 0.5
+	var armored := false
+	if target is Node:
+		var tn := target as Node
+		armored = tn.has_method("is_armored") and tn.is_armored()
+	var hp_left: Variant = target.get("hp")
+	var killed: bool = hp_left is int and int(hp_left) <= 0
+	var is_boss := "max_hp" in target
+	var w := get_tree().get_first_node_in_group("world")
+	if w and w.has_method("hit_stop"):
+		w.hit_stop(0.09 if killed else (0.06 if is_boss else 0.045))
+		if killed:
+			w.shake(0.12)
+	var parent := get_parent()
+	if parent:
+		DeathFx.hit_sparks(parent, at - parent.global_position, _attack_dir if _attack_dir != Vector2.ZERO else Vector2(facing, 0), armored)
+	Audio.play_sfx_id("enemy_hit_armor" if armored else "enemy_hit", -3.0)
 
 
 func _check_hurtbox() -> void:

@@ -264,6 +264,10 @@ func _anim(a: String) -> void:
 		_sprite.play(a)
 
 
+func is_armored() -> bool:
+	return bool(cfg.get("armor", false))
+
+
 func take_hit(amount: int, from_pos: Vector2) -> void:
 	if st == St.DEAD or st == St.LURK:
 		return

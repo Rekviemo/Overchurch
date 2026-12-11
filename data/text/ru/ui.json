@@ -80,5 +80,8 @@
   "controls_reserved": "{key} занята меню (Enter/Esc), выберите другую",
   "controls_swapped": "{key} была у «{other}» — теперь там {old}",
   "bw_bark_phase2": "Удар. Удар. Удар.",
-  "bw_bark_phase3": "Пробил час."
+  "bw_bark_phase3": "Пробил час.",
+  "hint_drop": "Удерживайте {down}, чтобы спрыгнуть с деревянного уступа",
+  "hint_pogo": "{down} + {attack} в воздухе — удар вниз: отскок от врага",
+  "hint_up": "{up} + {attack} — удар вверх"
 }

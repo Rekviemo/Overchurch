@@ -20,3 +20,8 @@ acolyte_*, drowned_*, bell_bearer_*.
 
 ## Герой (пока не подключены в player.gd)
 player_swing, player_jump, player_land, player_hurt.
+
+## Синтезированные (процедурно, Python, 2026-12-11; тред аудита) — временные, можно заменить на ElevenLabs
+- enemy_hit.wav — попадание по врагу (шумовой щелчок + низкий тон).
+- enemy_hit_armor.wav — попадание по бронированному (колокол, колокононосец, Хранитель).
+- wisp_death.wav — огонёк гаснет (шипение).

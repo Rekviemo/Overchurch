@@ -634,6 +634,10 @@ func _update_bell(delta: float) -> void:
 		_bell_sprite.rotation = _bell_swing
 
 
+func is_armored() -> bool:
+	return true
+
+
 func take_hit(amount: int, _from_pos: Vector2) -> void:
 	if state in [S.WAIT, S.INTRO, S.DEAD, S.GONE, S.TRANSITION, S.LEAP_UP, S.LEAP_AIM, S.LEAP_LOCK, S.HOUR_UP]:
 		return
