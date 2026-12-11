@@ -853,6 +853,45 @@ func sc_ability_combat() -> void:
 	_check(Game.health == Game.max_health, "касание на нити не ранит")
 
 
+## Полая стена в колокольне: меч не берёт (глухой стук), Колокольный зов
+## рушит; за ней ниша с запасом воска.
+func sc_hollow_wall() -> void:
+	var T := WorldConst.TILE
+	await _go("bell_tower", "from_galleries")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	var wall: Node = null
+	for c in world.room.get_children():
+		if c.get_script() == Room.BREAKABLE_SCRIPT and c.get("_hollow") == true:
+			wall = c
+	_check(wall != null, "полая стена в колокольне")
+	p.reset_state(Vector2(39.5 * T, 44 * T))
+	p.facing = 1
+	await _frames(10)
+	for k in 4:
+		_press("attack", 2)
+		await _frames(24)
+	_check(is_instance_valid(wall), "меч полую стену не берёт")
+	Game.grant_ability(&"bell_call")
+	await _frames(400)
+	p.reset_state(Vector2(39.5 * T, 44 * T))
+	await _frames(200)
+	await _shot("hollow_hum")
+	Game.set_wax(3)
+	var wm: int = Game.wax_max
+	_press("call", 2)
+	await _frames(20)
+	_check(not is_instance_valid(wall), "Колокольный зов рушит полую стену")
+	await _shot("hollow_open")
+	_hold("move_right")
+	await _frames(60)
+	_release_all()
+	_check(Game.wax_max == wm + 3, "в нише запас воска (+3)")
+	print("  путник ", p.position / T)
+
+
 ## Отзвук: без способности моста нет; со способностью — мост держит 7 с и тает.
 func sc_echo() -> void:
 	var T := WorldConst.TILE

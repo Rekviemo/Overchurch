@@ -50,9 +50,7 @@ func _strike() -> void:
 			for c in cells:
 				var cp := Vector2((c.x + 0.5) * WorldConst.TILE, (c.y + 0.5) * WorldConst.TILE)
 				if cp.distance_to(at + Vector2(0, -24)) <= RADIUS + 8.0:
-					for i in 3:
-						if is_instance_valid(n):
-							n.take_hit(1, at)
+					n.bell_break()
 					break
 			continue
 		# Только живые (у кого есть hp): книги-переключатели и прочее зов не трогает.

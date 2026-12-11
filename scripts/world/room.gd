@@ -6,6 +6,7 @@ extends Node2D
 ##   "map": строки одинаковой длины, символ = клетка размером WorldConst.TILE
 ##       '#' стена/пол   '=' односторонняя платформа   '^' шипы
 ##       'B' стена, которую можно разбить ударом (секрет; связные клетки = одна стена)
+##   "hollow": [[x,y],...] — клетки 'B' полой стены: её рушит только Колокольный зов
 ##       'P' точка появления "default"   '.' или ' ' пусто
 ##   "exits": {"left"|"right"|"up"|"down": {"room": id, "spawn": id}}
 ##   "entities": [{"type": ..., "x": клетка, "y": клетка, ...}]
@@ -220,6 +221,10 @@ func _build_terrain() -> void:
 
 func _build_breakables() -> void:
 	var seen: Dictionary = {}
+	# Полые стены: клетки 'B', перечисленные в "hollow" (меч их не берёт, рушит Колокольный зов).
+	var hollow: Dictionary = {}
+	for h in data.get("hollow", []):
+		hollow[Vector2i(int(h[0]), int(h[1]))] = true
 	for y in height:
 		for x in width:
 			var start := Vector2i(x, y)
@@ -239,7 +244,11 @@ func _build_breakables() -> void:
 			var b: RoomEntity = BREAKABLE_SCRIPT.new()
 			b.name = "breakable_%d_%d" % [x, y]
 			b.room = self
-			b.data = {"id": String(b.name), "cells": region}
+			var is_hollow := false
+			for c in region:
+				if hollow.has(c):
+					is_hollow = true
+			b.data = {"id": String(b.name), "cells": region, "hollow": is_hollow}
 			add_child(b)
 			b.setup()
 

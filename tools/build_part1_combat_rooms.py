@@ -98,7 +98,7 @@ def wisp(id_, x, y, **kw):
 
 
 def save(rid, room, location, map_pos, exits, entities, note, background="#101118",
-         tileset=TILESET, parallax=BG, ledge_tile=None):
+         tileset=TILESET, parallax=BG, ledge_tile=None, hollow=None):
     data = {
         "id": rid,
         "status": "draft",
@@ -114,6 +114,8 @@ def save(rid, room, location, map_pos, exits, entities, note, background="#10111
     }
     if ledge_tile:
         data["ledge_tile"] = ledge_tile
+    if hollow:
+        data["hollow"] = hollow
     (OUT / f"{rid}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -259,6 +261,12 @@ def bell_tower():
     r.plat(20, 27, 14)
     r.box(2, 7, 8, 7)
     r.box(8, 8, 8, 13, "B")
+    # Полая кладка у правой стены над каменным уступом (y=44): ниша, которую
+    # открывает только Колокольный зов (этап 2). Снаружи — обычный камень.
+    r.box(41, 38, 45, 39)
+    r.box(41, 40, 41, 43, "B")
+    r.box(41, 44, 45, 44)
+    hollow = [[41, y] for y in range(40, 44)]
     entities = [
         {"type": "spawn", "id": "from_galleries", "x": 4, "y": 110},
         {"type": "spawn", "id": "from_top", "x": 36, "y": 13},
@@ -277,12 +285,14 @@ def bell_tower():
         {"type": "door", "id": "to_top", "x": 41, "y": 13, "target_room": "bell_top", "target_spawn": "from_tower"},
         gear("gear_1", 36, 58), gear("gear_2", 8, 40, big=False), gear("gear_3", 30, 92, big=False),
         gear("gear_4", 12, 24),
+        {"type": "pickup", "id": "hollow_wax", "x": 44, "y": 43, "wax_max": 3, "message": "toast_wax_up"},
     ]
     save("bell_tower", r, "bell_tower", [5, -4],
          {"left": {"room": "galleries_deep", "spawn": "from_tower"}}, entities,
          "Колокольня: подъём, Служители на уступах, скамья на среднем ярусе, шахта с подъёмником и засовом "
-         "(короткий путь вниз), тайник наверху за стеной 'B', писания звонарей.", background="#131420",
-         parallax=TOWER_BG)
+         "(короткий путь вниз), тайник наверху за стеной 'B', писания звонарей, полая ниша у правой стены "
+         "(Колокольный зов).", background="#131420",
+         parallax=TOWER_BG, hollow=hollow)
 
 
 # ---------------------------------------------------------------- bell_top
