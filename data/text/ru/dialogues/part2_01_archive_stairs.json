@@ -1,0 +1,10 @@
+{
+  "id": "part2_01_archive_stairs",
+  "status": "draft",
+  "note": "Спуск по Лестнице писцов в Архив.",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "Лестница вниз. Снизу шелест — как прибой, только сухой."},
+    {"speaker": "traveler_thought", "text": "Бумага. Столько бумаги, что она шумит."},
+    {"speaker": "traveler_thought", "text": "...Если здесь записано всё, может, где-то записано, где выход.", "set_flag": "entered_archive"}
+  ]
+}

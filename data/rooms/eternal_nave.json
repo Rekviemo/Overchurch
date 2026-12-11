@@ -1,0 +1,251 @@
+{
+ "id": "eternal_nave",
+ "location": "eternal_nave",
+ "map_pos": [
+  -6,
+  -3
+ ],
+ "status": "draft",
+ "note": "Часть III, сцены 3 и 6: огромный неф; служитель в последнем ряду; после печати — Ведран и путь к Выходу.",
+ "background": "#16151c",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/far_after.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/mid_after.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/eternal_nave/fg_after.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "seal:time"
+  }
+ ],
+ "map": [
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "##............................................................................##",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################",
+  "################################################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_gallery",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_loft",
+   "x": 74,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_exit",
+   "x": 40,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_gallery",
+   "x": 3,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "hourless_gallery",
+   "then_spawn": "from_nave"
+  },
+  {
+   "type": "inspect",
+   "id": "pews1",
+   "x": 12,
+   "y": 18,
+   "inspect": "nave_pews"
+  },
+  {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 17,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 17,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png",
+   "if": "!seal:time"
+  },
+  {
+   "type": "prop",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew_after.png",
+   "if": "seal:time"
+  },
+  {
+   "type": "trigger",
+   "id": "keeper_seen",
+   "x": 26,
+   "y": 18,
+   "w": 2,
+   "h": 6,
+   "dialogue": "part3_02_keeper_nave"
+  },
+  {
+   "type": "prop",
+   "id": "keeper",
+   "x": 30,
+   "y": 18,
+   "sprite": "res://assets/sprites/npc/keeper/keeper.json",
+   "flip": true,
+   "if": "!saw_keeper_nave"
+  },
+  {
+   "type": "rest_point",
+   "id": "bench",
+   "x": 34,
+   "y": 18,
+   "prop": "res://assets/sprites/props/eternal_nave/pew.png"
+  },
+  {
+   "type": "scripture",
+   "id": "scr_apocrypha_gods_time",
+   "x": 46,
+   "y": 18,
+   "scripture": "scr_apocrypha_gods_time",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "npc",
+   "id": "vedran_edge",
+   "x": 54,
+   "y": 18,
+   "dialogue": "part3_09_vedran_edge",
+   "if": "seal:time",
+   "sprite": "res://assets/sprites/npc/vedran/vedran.json"
+  },
+  {
+   "type": "use",
+   "id": "to_exit",
+   "x": 60,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_open.png",
+   "then_room": "the_exit",
+   "then_spawn": "from_nave",
+   "if": "exit_revealed"
+  },
+  {
+   "type": "prop",
+   "x": 66,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/candle_stand.png"
+  },
+  {
+   "type": "use",
+   "id": "to_loft",
+   "x": 77,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "singer_loft",
+   "then_spawn": "from_nave"
+  }
+ ]
+}

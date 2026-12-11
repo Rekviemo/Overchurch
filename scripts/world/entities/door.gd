@@ -7,6 +7,10 @@ func setup() -> void:
 	super.setup()
 
 
+func is_passage() -> bool:
+	return true
+
+
 func interact(_player: Player) -> void:
 	var w := world()
 	if w:

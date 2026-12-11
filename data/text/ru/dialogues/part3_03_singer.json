@@ -1,0 +1,22 @@
+{
+  "id": "part3_03_singer",
+  "status": "draft",
+  "note": "Последний певчий на хорах. Выбор: дослушать (без боя) или прервать (бой).",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "Голос. Один, без слов. Он, кажется, звучал всё это время, только я его не слышал."},
+    {"speaker": "singer", "text": "Ты пришёл, чтобы я замолчал."},
+    {"speaker": "singer", "text": "Не бойся. Я пою дольше, чем стоят эти стены. Устал, если честно. Голос — это тоже тело."},
+    {"speaker": "singer", "text": "Но знай: когда я замолчу, Дом начнёт стареть. Камень потрескается. Фонари прогорят. Дети будут видеть, как меняется то, что казалось вечным."},
+    {"speaker": "singer", "text": "Кто-то скажет, что это смерть. Кто-то — что это жизнь. Я пел слишком долго, чтобы различать."},
+    {"speaker": "", "text": "", "choices": [{"text": "Допой свою песню. Я подожду.", "goto": "wait", "set_flag": "singer_let_finish"}, {"text": "У меня нет времени ждать.", "goto": "fight", "set_flag": "singer_interrupted"}]},
+    {"speaker": "singer", "text": "Подождёшь? Никто никогда не ждал.", "label": "wait"},
+    {"speaker": "singer", "text": "Хорошо. Осталось немного. Последняя строка всегда самая длинная."},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "singer_last_song"}, {"type": "wait", "until": "singer_song_done"}]},
+    {"speaker": "singer", "text": "...Вот и всё. Слышишь? Это не тишина. Это время пошло.", "goto": "seal"},
+    {"speaker": "singer", "text": "Да. Ни у кого никогда не было времени. Это и был мой труд.", "label": "fight"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "boss_singer_start"}], "end": true},
+    {"speaker": "", "text": "", "label": "seal", "events": [{"type": "break_seal", "id": "time"}, {"type": "scene", "id": "time_break"}], "set_flag": "seal_time_broken"},
+    {"speaker": "traveler_thought", "text": "На перилах впервые ложится пыль. Тонкая, едва заметная."},
+    {"speaker": "traveler_thought", "text": "Где-то внизу падает лист."}
+  ]
+}

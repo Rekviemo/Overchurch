@@ -1,0 +1,29 @@
+{
+ "_note": "Дневник (тред интеграции). Цель видна, пока выполнено when (строка-условие Game.check_condition или массив вариантов «любой из»), и считается выполненной по done. room — комната, которую цель отмечает на карте, пока не выполнена. Порядок — порядок в дневнике.",
+ "goals": [
+  {"id": "g_find_people", "when": "saw_inner_world", "done": "tessa_guides", "room": "threshold",
+   "title": "Где я?", "text": "Церковь стала чем-то другим. Осмотреться и найти кого-нибудь, кто здесь живёт."},
+  {"id": "g_village", "when": "tessa_guides", "done": "arrived_village", "room": "lantern_village",
+   "title": "Посёлок фонарщиков", "text": "Тесса обещала проводить к людям. Посёлок — дальше по галерее."},
+  {"id": "g_abbot", "when": "arrived_village", "done": "met_abbot", "room": "church_court",
+   "title": "Подворье", "text": "Здесь всем ведает настоятель. Подворье — справа от посёлка."},
+  {"id": "g_hermit", "when": ["heard_old_man_rumor", "tw_lower", "met_abbot"], "done": "met_vedran", "room": "galleries_deep",
+   "title": "Отшельник внизу", "text": "Говорят, в Нижних галереях живёт старик, который знает больше, чем Подворье. Спуск — из посёлка."},
+  {"id": "g_bell", "when": "knows_tower_path", "done": "seal_order_broken", "room": "bell_tower",
+   "title": "Колокол", "text": "Ведран показал путь в колокольню снизу, в обход стражи. Первая печать — Колокол."},
+  {"id": "g_water", "when": "water_quest_started", "done": "restored_village_water", "room": "cistern_halls",
+   "title": "Новая вода", "text": "После Колокола вода ушла из цистерн. Вместе с Тессой найти посёлку новый путь к воде."},
+  {"id": "g_archive", "when": "knows_archive_door", "done": "seal_memory_broken", "room": "archive_stairs",
+   "title": "Архив", "text": "С Подворья теперь открыт спуск к Архиву. Там хранит чужую память Архивариус — вторая печать."},
+  {"id": "g_tessa", "when": "water_quest_started seal_memory_broken", "done": "tessa_remembered", "room": "lantern_village",
+   "title": "Тесса", "text": "Память вернулась ко всем. Стоит зайти к Тессе в мастерскую."},
+  {"id": "g_reconcile", "when": "seal_memory_broken", "done": "abbot_vedran_reconciled", "room": "church_court",
+   "title": "Настоятель и Ведран", "text": "Двое стариков на Подворье вспомнили, кем были друг другу."},
+  {"id": "g_gardens", "when": "seal_memory_broken", "done": "met_ivel", "room": "still_gardens",
+   "title": "Тихие сады", "text": "За читальными залами Архива открылся проход в сады, где время стоит."},
+  {"id": "g_singer", "when": "knows_last_singer", "done": "seal_time_broken", "room": "singer_loft",
+   "title": "Последний певчий", "text": "Третья печать — песня. Певчий на хорах за Вечным нефом."},
+  {"id": "g_exit", "when": "exit_revealed", "done": ["ending_exit_chosen", "ending_keeper_chosen", "ending_liberation_chosen", "ending_last_page_chosen"], "room": "the_exit",
+   "title": "Дверь", "text": "Ведран нашёл край. За Вечным нефом — та самая дверь."}
+ ]
+}

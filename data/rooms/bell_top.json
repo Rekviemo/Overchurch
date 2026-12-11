@@ -1,0 +1,147 @@
+{
+ "id": "bell_top",
+ "status": "draft",
+ "note": "Вершина колокольни: Колокол и Хранитель. Решётка закрывает арену на время боя.",
+ "location": "bell_tower",
+ "map_pos": [
+  5,
+  -5
+ ],
+ "background": "#15161f",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/far.png",
+   "scroll": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/mid.png",
+   "scroll": [
+    0.3,
+    0.45
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/near.png",
+   "scroll": [
+    0.85,
+    0.6
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/fg.png",
+   "scroll": [
+    1.25,
+    0.7
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "########################################",
+  "########################################",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##...........=====..........=====.....##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "exits": {},
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_tower",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "door",
+   "id": "down",
+   "x": 3,
+   "y": 18,
+   "target_room": "bell_tower",
+   "target_spawn": "from_top"
+  },
+  {
+   "type": "gate",
+   "id": "arena_gate",
+   "x": 8,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!bell_warden_fight"
+  },
+  {
+   "type": "bell_warden",
+   "id": "warden",
+   "x": 30,
+   "y": 18,
+   "arena": [
+    9,
+    37
+   ],
+   "start_x": 13,
+   "ceiling": 16,
+   "bell_x": 22,
+   "bell_y": 6,
+   "hp": 30,
+   "sprite": "res://assets/sprites/enemies/bell_warden/bell_warden.json",
+   "bell_prop": "res://assets/sprites/props/bell_tower/great_bell.png",
+   "dialogue_before": "part1_08_bell_warden_before",
+   "dialogue_after": "part1_09_bell_warden_after",
+   "chimes": [
+    12,
+    17,
+    27,
+    33
+   ],
+   "chime_drop": 10
+  },
+  {
+   "type": "prop",
+   "id": "top_gear_1",
+   "x": 5,
+   "y": 9,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "top_gear_2",
+   "x": 35,
+   "y": 7,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "top_gear_3",
+   "x": 38,
+   "y": 12,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_small.json",
+   "anim": "spin",
+   "z": -2
+  }
+ ]
+}

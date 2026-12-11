@@ -1,0 +1,15 @@
+{
+  "id": "part2_07_archivist_after",
+  "status": "draft",
+  "note": "После боя с Архивариусом. Разрушение печати Памяти и крючок на часть III.",
+  "lines": [
+    {"speaker": "archivist", "text": "Тихо... Бумага больше не шуршит."},
+    {"speaker": "archivist", "text": "Я вспомнил своё лицо. Оно было обычным. Совсем обычным.", "if_flag": "archivist_asked"},
+    {"speaker": "archivist", "text": "Моё имя было... нет. Пусть его найдут в книге. Пусть хоть кто-то прочтёт его."},
+    {"speaker": "archivist", "text": "Слушай, читатель. Есть третья. Вечность. Её держит Певчий — последний, кто ещё поёт."},
+    {"speaker": "archivist", "text": "Найди его по тишине. Там, где не меняется даже пыль.", "set_flag": "knows_last_singer"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "archive_break"}, {"type": "break_seal", "id": "memory"}], "set_flag": "seal_memory_broken"},
+    {"speaker": "traveler_thought", "text": "По залам проходит вздох. Тысячи страниц переворачиваются сами."},
+    {"speaker": "traveler_thought", "text": "Где-то наверху кто-то плачет. Где-то — смеётся."}
+  ]
+}

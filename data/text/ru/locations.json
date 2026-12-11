@@ -13,6 +13,62 @@
   },
   "lantern_village": {
     "name": "Посёлок фонарщиков",
-    "subtitle": "ПРЕДЛОЖЕНИЕ: первое поселение жителей"
+    "subtitle": ""
+  },
+  "church_court": {
+    "name": "Подворье",
+    "subtitle": ""
+  },
+  "cistern_halls": {
+    "name": "Цистерны",
+    "subtitle": ""
+  },
+  "lower_galleries": {
+    "name": "Нижние галереи",
+    "subtitle": ""
+  },
+  "bell_tower": {
+    "name": "Колокольня",
+    "subtitle": ""
+  },
+  "archive_stairs": {
+    "name": "Лестница писцов",
+    "subtitle": ""
+  },
+  "archive_halls": {
+    "name": "Архив",
+    "subtitle": ""
+  },
+  "copyists_quarter": {
+    "name": "Квартал переписчиков",
+    "subtitle": ""
+  },
+  "reading_rooms": {
+    "name": "Читальни",
+    "subtitle": ""
+  },
+  "archive_heart": {
+    "name": "Сердце Архива",
+    "subtitle": ""
+  },
+  "still_gardens": {
+    "name": "Неподвижные сады",
+    "subtitle": ""
+  },
+  "hourless_gallery": {
+    "name": "Галерея без часов",
+    "subtitle": ""
+  },
+  "eternal_nave": {
+    "name": "Вечный неф",
+    "subtitle": ""
+  },
+  "singer_loft": {
+    "name": "Хоры",
+    "subtitle": ""
+  },
+  "the_exit": {
+    "name": "Выход",
+    "subtitle": ""
   }
 }

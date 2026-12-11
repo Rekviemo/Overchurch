@@ -1,12 +1,12 @@
 {
-  "frame_w": 40,
-  "frame_h": 56,
+  "frame_w": 112,
+  "frame_h": 112,
   "pivot": [
-    19,
-    54
+    44,
+    93
   ],
   "facing": "right",
-  "note": "pivot = point between the feet on the ground",
+  "note": "pivot = ground point under the hip",
   "animations": {
     "idle": {
       "row": 0,
@@ -20,22 +20,52 @@
       "fps": 10,
       "loop": true
     },
-    "jump": {
+    "run": {
       "row": 2,
-      "frames": 1,
-      "fps": 1,
-      "loop": false
+      "frames": 8,
+      "fps": 14,
+      "loop": true
     },
-    "fall": {
+    "jump": {
       "row": 3,
       "frames": 1,
       "fps": 1,
       "loop": false
     },
-    "land": {
+    "fall": {
       "row": 4,
       "frames": 1,
       "fps": 1,
+      "loop": false
+    },
+    "land": {
+      "row": 5,
+      "frames": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "attack": {
+      "row": 6,
+      "frames": 7,
+      "fps": 14,
+      "loop": false
+    },
+    "attack_up": {
+      "row": 7,
+      "frames": 5,
+      "fps": 14,
+      "loop": false
+    },
+    "attack_down": {
+      "row": 8,
+      "frames": 5,
+      "fps": 14,
+      "loop": false
+    },
+    "hurt": {
+      "row": 9,
+      "frames": 2,
+      "fps": 10,
       "loop": false
     }
   }

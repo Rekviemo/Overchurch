@@ -1,0 +1,152 @@
+{
+ "id": "church_morning",
+ "location": "little_church",
+ "status": "draft",
+ "note": "Пролог, этап 4: утро, хлеб в дорогу, дверь (GDD 12.4). Фон пока вечерний: утреннего фона ещё нет.",
+ "background": "#1a1410",
+ "tileset": "res://assets/sprites/tiles/church/tileset.json",
+ "tile_prefix": "wood",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/church/room_evening.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/church/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/church/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "bench",
+   "x": 31,
+   "y": 18
+  },
+  {
+   "type": "trigger",
+   "id": "morning_thoughts",
+   "x": 31,
+   "y": 18,
+   "w": 4,
+   "h": 4,
+   "dialogue": "prologue_05_morning"
+  },
+  {
+   "type": "use",
+   "id": "front_door",
+   "x": 4,
+   "y": 18,
+   "prompt": "prompt_open",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_flow": true
+  },
+  {
+   "type": "inspect",
+   "id": "windows_count",
+   "x": 10,
+   "y": 18,
+   "inspect": "church_windows_count"
+  },
+  {
+   "type": "prop",
+   "id": "table",
+   "x": 18,
+   "y": 18,
+   "prop": "res://assets/sprites/props/church/table.png"
+  },
+  {
+   "type": "prop",
+   "x": 20,
+   "y": 18,
+   "oy": -26,
+   "prop": "res://assets/sprites/props/church/jug.png"
+  },
+  {
+   "type": "use",
+   "id": "take_bread",
+   "x": 17,
+   "y": 18,
+   "prompt": "prompt_take",
+   "prop": "res://assets/sprites/props/church/bread_wrapped.png",
+   "oy": -26,
+   "dialogue": "prologue_05b_take_bread",
+   "if": "!item:travel_bread"
+  },
+  {
+   "type": "inspect",
+   "id": "table_look",
+   "x": 17,
+   "y": 18,
+   "inspect": "church_table_morning",
+   "if": "item:travel_bread"
+  },
+  {
+   "type": "inspect",
+   "id": "book",
+   "x": 26,
+   "y": 18,
+   "inspect": "church_book"
+  },
+  {
+   "type": "inspect",
+   "id": "candle",
+   "x": 29,
+   "y": 18,
+   "inspect": "church_candle",
+   "prop": "res://assets/sprites/props/church/candle_single.png"
+  },
+  {
+   "type": "prop",
+   "x": 33,
+   "y": 18,
+   "prop": "res://assets/sprites/props/church/bench_blanket.png"
+  },
+  {
+   "type": "inspect",
+   "id": "icons",
+   "x": 36,
+   "y": 18,
+   "inspect": "church_icons"
+  }
+ ]
+}

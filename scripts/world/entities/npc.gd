@@ -10,7 +10,7 @@ var _sprite: AnimatedSprite2D
 func setup() -> void:
 	prompt_key = "prompt_talk"
 	super.setup()
-	_sprite = try_sprite()
+	_sprite = try_sprite(String(data.get("anim", "idle")))
 
 
 func interact(player: Player) -> void:

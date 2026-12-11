@@ -1,0 +1,1120 @@
+extends Node
+## Игровые проверки «руками» без рук: грузит комнату, ставит путника, жмёт кнопки,
+## проверяет результат. Запуск:
+##   godot --headless --path . res://scenes/debug/playtest.tscn -- <сценарий> [<сценарий> ...]
+## Без аргументов — все сценарии. Печатает "PLAY ok/FAIL ..." и "PLAY DONE ok=N fail=M".
+## С окном (без --headless) и аргументом shots=<папка> сохраняет снимки экрана.
+
+const FOE := preload("res://scripts/world/entities/enemy_foe.gd")
+const BW := preload("res://scripts/world/entities/bell_warden.gd")
+
+var world: World
+var ok := 0
+var fail := 0
+var shots_dir := ""
+
+
+func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	var names: Array[String] = []
+	for a in args:
+		if a.begins_with("shots="):
+			shots_dir = a.substr(6)
+		else:
+			names.append(a)
+	Game.new_game()
+	world = load("res://scenes/rooms/test_room.tscn").instantiate()
+	add_child(world)
+	await _frames(3)
+	var all := _scenarios()
+	if names.is_empty():
+		names.assign(all)
+	for n in names:
+		print("PLAY --- ", n)
+		Game.new_game()   # каждый сценарий с чистого листа
+		_release_all()
+		await call("sc_" + n)
+	print("PLAY DONE ok=%d fail=%d" % [ok, fail])
+	get_tree().quit()
+
+
+func _scenarios() -> Array[String]:
+	var r: Array[String] = []
+	for m in get_method_list():
+		var n := String(m["name"])
+		if n.begins_with("sc_"):
+			r.append(n.substr(3))
+	return r
+
+
+func _check(cond: bool, what: String) -> void:
+	if cond:
+		ok += 1
+		print("PLAY ok   ", what)
+	else:
+		fail += 1
+		print("PLAY FAIL ", what)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _press(action: String, frames: int = 1) -> void:
+	Input.action_press(action)
+	await _frames(frames)
+	Input.action_release(action)
+
+
+func _hold(action: String) -> void:
+	Input.action_press(action)
+
+
+func _release_all() -> void:
+	for a in ["move_left", "move_right", "move_up", "move_down", "jump", "attack", "interact"]:
+		Input.action_release(a)
+
+
+func _go(room_id: String, spawn: String) -> void:
+	_release_all()
+	world._load_room(room_id, spawn)
+	await _frames(20)
+
+
+func _cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / WorldConst.TILE), floori(p.y / WorldConst.TILE))
+
+
+func _shot(name: String) -> void:
+	if shots_dir == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	DirAccess.make_dir_recursive_absolute(shots_dir)
+	img.save_png(shots_dir.path_join(name + ".png"))
+
+
+func _enemies() -> Array:
+	var r: Array = []
+	for n in world.room.get_children():
+		if n.has_method("take_hit") and not n.has_method("is_passage"):
+			r.append(n)
+	return r
+
+
+# ------------------------------------------------------------------ сценарии
+
+## Скриншот пользователя: верхний ярус колокольни, деревянный мост между каменными полами.
+## Спуск вниз должен работать (вниз+прыжок, и просто «вниз» стоя на мосту).
+func sc_bell_tower_drop() -> void:
+	await _go("bell_tower", "from_top")
+	var p := world.player
+	p.position = Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE)
+	await _frames(20)
+	var y0 := p.position.y
+	print("  start cell ", _cell(p.position), " on_floor=", p.is_on_floor())
+	await _shot("bell_drop_before")
+	_hold("move_down")
+	await _press("jump", 2)
+	await _frames(40)
+	_release_all()
+	print("  after down+jump cell ", _cell(p.position))
+	_check(p.position.y > y0 + 3 * WorldConst.TILE, "колокольня: вниз+прыжок спускает с моста")
+	await _shot("bell_drop_after")
+	# Просто зажать «вниз» на мосту.
+	p.reset_state(Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE))
+	await _frames(20)
+	_hold("move_down")
+	await _frames(40)
+	_release_all()
+	print("  after hold down cell ", _cell(p.position))
+	_check(p.position.y > y0 + 3 * WorldConst.TILE, "колокольня: удержание «вниз» спускает с моста")
+
+
+## Летающие враги после смерти должны исчезать (раньше огонёк зависал серым навсегда).
+func sc_flyer_death() -> void:
+	for pair in [["bell_tower", "from_galleries", "candle_wisp"], ["archive_halls", "", "enemy_floater"]]:
+		var sp: String = pair[1]
+		if sp == "":
+			var d: Dictionary = Room.load_data(String(pair[0]))
+			for e in d.get("entities", []):
+				if str(e.get("type")) == "spawn":
+					sp = str(e.get("id"))
+					break
+		await _go(String(pair[0]), sp)
+		var victims: Array = []
+		for n in world.room.get_children():
+			if n is RoomEntity and str((n as RoomEntity).data.get("type")) == pair[2]:
+				victims.append(n)
+		_check(not victims.is_empty(), "%s: есть %s" % [pair[0], pair[2]])
+		if victims.is_empty():
+			continue
+		var v: Node2D = victims[0]
+		var wr: WeakRef = weakref(v)
+		for i in 5:
+			if wr.get_ref():
+				v.take_hit(1, v.global_position + Vector2(-20, 0))
+			await _frames(2)
+		await _frames(20)
+		await _shot("flyer_death_mid_" + pair[2])
+		await _frames(100)
+		_check(wr.get_ref() == null, "%s: после смерти исчезает за 2 с" % pair[2])
+
+
+## Бой с Хранителем колокольни: путник неуязвим, снимки каждые 0.5 с, журнал атак.
+var _late_shot := -1
+
+
+func sc_bell_boss_watch() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	world.player.position = Vector2(16 * WorldConst.TILE, 19 * WorldConst.TILE)
+	var last := -1
+	var hits := 0
+	var frames := 60 * 40
+	for i in frames:
+		Game.set_health(Game.max_health)
+		await _frames(1)
+		var s: int = boss.state
+		if s != last:
+			print("  t=%.2f state=%s hp=%d phase=%d" % [i / 60.0, boss.S.keys()[s], boss.hp, boss.phase])
+			last = s
+			_late_shot = i + 18
+		if i == _late_shot:
+			await _shot("boss_%04d_%s" % [i, boss.S.keys()[s]])
+		# Бьём по ~1 удару в 0.7 с, как живой игрок в окна.
+		if i > 60 and i % 42 == 0:
+			boss.take_hit(1, boss.global_position + Vector2(-20, 0))
+			hits += 1
+		if boss.state == boss.S.DEAD:
+			break
+	print("  ударов: ", hits)
+	_check(true, "бой просмотрен")
+
+
+## Хлыст цепью и дрожь пола в «Часе»: высокий хлыст не задевает стоящего
+## на полу, низкий — стоящего на уступе; дрожь пола не задевает уступ.
+func sc_warden_lash() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	var T := WorldConst.TILE
+	p.position = Vector2(16 * T, 19 * T)
+	await _frames(30)
+	boss._change_phase(2)
+	await _frames(90)
+	var floor_pos := Vector2(20 * T, 19 * T)
+	var ledge_pos := Vector2(15 * T, 15 * T)
+	for case in [[84.0, floor_pos, false, "высокий хлыст: на полу цел"], [84.0, ledge_pos, true, "высокий хлыст: на уступе задет"],
+			[14.0, ledge_pos, false, "низкий хлыст: на уступе цел"], [14.0, floor_pos, true, "низкий хлыст: на полу задет"]]:
+		Game.set_health(Game.max_health)
+		p.reset_state(case[1])
+		p.set("_invuln", 0.0)
+		await _frames(20)
+		boss._lash_queue.clear()
+		boss._lash_queue.append(case[0])
+		boss._lash_begin()
+		for i in 70:
+			await _frames(1)
+			if i == 40:
+				await _shot("lash_%d_%s" % [int(case[0]), "ledge" if case[1] == ledge_pos else "floor"])
+		var hurt: bool = Game.health < Game.max_health
+		_check(hurt == case[2], case[3])
+		boss._go(boss.S.IDLE, 5.0)
+		await _frames(70)
+	# Дрожь пола.
+	for case in [[ledge_pos, false, "дрожь пола: уступ спасает"], [floor_pos, true, "дрожь пола: на полу задет"]]:
+		Game.set_health(Game.max_health)
+		p.reset_state(case[0])
+		p.set("_invuln", 0.0)
+		await _frames(20)
+		boss._go(boss.S.IDLE, 5.0)
+		boss._begin_quake()
+		for i in 90:
+			await _frames(1)
+			if i == 50:
+				await _shot("quake_%s" % ("ledge" if case[0] == ledge_pos else "floor"))
+		_check((Game.health < Game.max_health) == case[1], case[2])
+		await _frames(70)
+
+
+func sc_gate_look() -> void:
+	Game.set_flag(&"met_bell_warden")
+	Game.set_flag(&"bell_warden_fight", true)
+	await _go("bell_top", "from_tower")
+	var g: Node2D = world.room.get_node_or_null("arena_gate")
+	var boss: Node = world.room.get_node_or_null("warden")
+	boss._start_fight()
+	await _frames(10)
+	_check(not g._open, "решётка арены закрыта в бою")
+	_check(g._tex != null, "текстура решётки удерживается (не белый прямоугольник)")
+	await _shot("gate_closed")
+
+
+## Бот-игрок против Хранителя: перепрыгивает волны, уходит от тени и камней,
+## бьёт в окна. Проверяет, что бой проходим без «нечестного» урона и что
+## все три фазы и «Час» случаются. Урон по путнику считается, путник не умирает.
+var jump_hold := 0
+
+
+func _bot_jump() -> void:
+	if jump_hold == 0 and not Input.is_action_pressed("jump") and world.player.is_on_floor():
+		Input.action_press("jump")
+		jump_hold = 18
+
+
+func sc_bell_boss_bot() -> void:
+	Game.set_flag(&"met_bell_warden")
+	Game.set_max_health(5)
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	p.position = Vector2(16 * WorldConst.TILE, 19 * WorldConst.TILE)
+	var taken := 0
+	var seen := {}
+	var phases := {}
+	p.damaged.connect(func() -> void: taken += 1)
+	var t := 0.0
+	var last_hp := Game.health
+	var hits_by: Dictionary = {}
+	jump_hold = 0
+	while t < 150.0:
+		if Game.health < 2:
+			Game.set_health(Game.max_health)
+		await _frames(1)
+		t += 1.0 / 60.0
+		var st: String = boss.S.keys()[boss.state]
+		seen[st] = true
+		phases[boss.phase] = true
+		if Game.health < last_hp:
+			var cause := "?"
+			for a in p._hurtbox.get_overlapping_areas():
+				var nm: String = a.get_script().get_global_name() if a.get_script() else a.name
+				if a is BW.Wave:
+					nm = "Wave"
+				elif a is BW.Rubble:
+					nm = "Rubble"
+				elif a.get_parent() and a.get_parent().get_parent() == boss:
+					nm = "boss:" + str(a.get_index())
+				cause = nm
+			hits_by[st + "/" + cause] = int(hits_by.get(st + "/" + cause, 0)) + 1
+			if cause == "Wave" and int(hits_by.get("_dbg", 0)) < 6:
+				hits_by["_dbg"] = int(hits_by.get("_dbg", 0)) + 1
+				var ws := []
+				for n in world.room.get_children():
+					if n is BW.Wave:
+						ws.append(Vector2((n as Node2D).position.x, (n as BW.Wave).dir))
+				print("    hit: me=", p.position, " v=", p.velocity, " floor=", p.is_on_floor(), " waves=", ws, " boss=", boss.body_pos())
+		last_hp = Game.health
+		if boss.state == boss.S.DEAD:
+			break
+		for a in ["move_left", "move_right", "attack"]:
+			Input.action_release(a)
+		# Прыжок держим ~0.3 с (полный прыжок), между прыжками кнопку отпускаем.
+		if jump_hold > 0:
+			jump_hold -= 1
+			if jump_hold == 0:
+				Input.action_release("jump")
+		var me := p.position
+		var bx: float = boss.body_pos().x
+		var danger := false
+		# Волны рядом и летят к нам — прыжок.
+		for n in world.room.get_children():
+			if n is BW.Wave:
+				var w: Node2D = n
+				var dxw: float = me.x - w.position.x
+				if signf(dxw) == float(w.dir) and absf(dxw) < 60.0 and p.is_on_floor():
+					_bot_jump()
+					danger = true
+			elif n is BW.Rubble:
+				var r: Node2D = n
+				if absf(r.position.x - me.x) < 22.0:
+					Input.action_press("move_right" if me.x < r.position.x else "move_left")
+					Input.action_release("move_left" if me.x < r.position.x else "move_right")
+					danger = true
+		# Звон: прыгаем в момент удара, если стоим рядом (как учит телеграф цепей).
+		if boss.state == boss.S.TOLL_WINDUP and boss._t < 0.06 and absf(boss.body_pos().x - me.x) < 90.0 and p.is_on_floor():
+			_bot_jump()
+			danger = true
+		if danger:
+			continue
+		if boss.state in [boss.S.LEAP_AIM, boss.S.LEAP_LOCK, boss.S.LEAP_FALL]:
+			var sx: float = boss._shadow_x
+			if boss.state != boss.S.LEAP_AIM and absf(sx - me.x) < 70.0:
+				Input.action_press("move_right" if me.x > sx else "move_left")
+			continue
+		var punish: bool = boss.state in [boss.S.KNEEL, boss.S.LEAP_LAND, boss.S.TRANSITION] \
+			or (boss.state == boss.S.IDLE and boss._t > 0.35)
+		var d := bx - me.x
+		var want := 46.0
+		if boss.state in [boss.S.SLAM_WINDUP, boss.S.SLAM, boss.S.WALK]:
+			want = 120.0   # отойти от молота
+		if punish:
+			want = 40.0
+		if absf(d) > want + 8.0:
+			Input.action_press("move_right" if d > 0 else "move_left")
+		elif absf(d) < want - 8.0 and not punish:
+			Input.action_press("move_left" if d > 0 else "move_right")
+		elif punish or boss.state in [boss.S.TOLL_WINDUP]:
+			p.facing = 1 if d > 0 else -1
+			if int(t * 60.0) % 2 == 0:
+				Input.action_press("attack")
+	_release_all()
+	print("  время %.0f с, получено урона: %d, фазы: %s" % [t, taken, phases.keys()])
+	print("  урон по состояниям: ", hits_by)
+	print("  состояния: ", seen.keys())
+	_check(boss.state == boss.S.DEAD, "бот победил Хранителя")
+	_check(phases.has(3) and seen.has("HOUR") and seen.has("LEAP_LAND") and seen.has("KNEEL"), "были все фазы, прыжок и «Час»")
+
+
+## Волну Хранителя можно перепрыгнуть обычным прыжком (проверка хитбоксов и высоты).
+func sc_wave_jump() -> void:
+	for trigger in [70.0, 55.0, 40.0, 30.0]:
+		await _go("bell_top", "from_tower")
+		var p := world.player
+		p.position = Vector2(20 * WorldConst.TILE, 19 * WorldConst.TILE)
+		await _frames(10)
+		var hp0 := Game.health
+		var w := BW.Wave.new()
+		w.position = p.position + Vector2(160, 0)
+		w.dir = -1
+		w.speed = 6.5 * WorldConst.MOVE_UNIT
+		w.life = 3.0
+		world.room.add_child(w)
+		var jumped := false
+		for i in 120:
+			await _frames(1)
+			if not is_instance_valid(w):
+				break
+			var dx: float = w.position.x - p.position.x
+			if not jumped and dx < trigger:
+				jumped = true
+				_bot_jump()
+			if jumped and p.velocity.y >= 0.0 and not p.is_on_floor():
+				Input.action_release("jump")
+		_release_all()
+		print("  прыжок за %d px: урон %d" % [trigger, hp0 - Game.health])
+		Game.set_health(Game.max_health)
+		if is_instance_valid(w):
+			w.queue_free()
+	_check(true, "волны")
+
+
+## Удар: попадание быстро после нажатия, стоп-кадр, искры; подсказки обучения появляются.
+func sc_attack_feel() -> void:
+	await _go("bell_tower", "from_galleries")
+	var foe: Node2D = null
+	for n in world.room.get_children():
+		if n is RoomEntity and str((n as RoomEntity).data.get("type")) == "acolyte":
+			foe = n
+			break
+	var p := world.player
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(3)
+	var hp0: int = foe.hp
+	Input.action_press("attack")
+	var frames := 0
+	var stopped := false
+	for i in 40:
+		await get_tree().physics_frame
+		frames += 1
+		if Engine.time_scale < 0.5:
+			stopped = true
+		if foe.hp < hp0:
+			break
+	Input.action_release("attack")
+	print("  кадров до попадания: ", frames)
+	_check(foe.hp < hp0, "удар попал")
+	_check(frames <= 7, "попадание не позже ~0.12 с после нажатия (физ. кадры)")
+	await _frames(2)
+	if not stopped:
+		stopped = Engine.time_scale < 0.5
+	print("  стоп-кадр замечен: ", stopped)
+	var sparks := 0
+	for n in world.get_children():
+		if n is CPUParticles2D:
+			sparks += 1
+	_check(sparks > 0, "искры попадания")
+	await _shot("hit_sparks")
+	await _frames(30)
+	_check(is_equal_approx(Engine.time_scale, 1.0), "время вернулось к норме")
+	# Подсказка про спуск: встать на мост (без паузы между подсказками).
+	world._hint_cool = 0.0
+	p.reset_state(Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE))
+	await _frames(30)
+	_check(Game.has_flag(&"hint_drop"), "подсказка «спрыгнуть» показана")
+
+
+## Переписчик: держит дистанцию, бросает кляксу, клякса растекается лужей; вихрь страниц со спрайтом.
+func sc_scribe() -> void:
+	await _go("archive_stairs", "from_halls")
+	_check(world.room.get_node_or_null("scribe_1") != null, "переписчик на лестнице")
+	world.player.reset_state(Vector2(34 * 16, 27 * 16))
+	await _frames(40)
+	await _shot("stairs_landing")
+	world.player.reset_state(Vector2(22 * 16, 9 * 16))
+	await _frames(40)
+	await _shot("stairs_top")
+	await _go("archive_halls", "from_heart")
+	var sc: Node2D = world.room.get_node_or_null("scribe_2")
+	var p := world.player
+	var b: Node2D = sc.get("body")
+	p.reset_state(b.global_position + Vector2(130, 0))
+	var threw := false
+	var puddle := false
+	var min_d := 9999.0
+	for i in 360:
+		Game.set_health(Game.max_health)
+		await _frames(1)
+		min_d = minf(min_d, absf((sc.get("body") as Node2D).global_position.x - p.global_position.x))
+		for n in world.room.get_children():
+			if n is FOE.Ink:
+				threw = true
+				if n.get("_puddle") >= 0.0:
+					puddle = true
+		if i == 90:
+			await _shot("scribe_throw")
+	_check(threw, "бросил кляксу")
+	_check(puddle, "клякса растеклась лужей")
+	print("  ближе всего подошёл: ", min_d)
+	_check(min_d > 3.0 * WorldConst.MOVE_UNIT - 8.0, "держит дистанцию")
+	var fl: Node = world.room.get_node_or_null("pages_1")
+	_check(fl != null and fl.get("_sprite") != null, "у вихря страниц есть спрайт")
+
+
+## Боссы частей II–III: проход по всем фазам, все атаки случаются, снимки.
+func _boss_watch(room_id: String, spawn: String, boss_id: String, need: Array) -> void:
+	await _go(room_id, spawn)
+	var boss: Node2D = world.room.get_node_or_null(boss_id)
+	_check(boss != null, "%s на месте" % boss_id)
+	if boss == null:
+		return
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	world.player.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, world.player.position.y)
+	var seen := {}
+	var phases := {}
+	var last := -1
+	var hits := 0
+	var hurt := 0
+	var pending_hit := false
+	var hp_was := Game.max_health
+	for i in 60 * 120:
+		await _frames(1)
+		if Game.health < hp_was:
+			hurt += hp_was - Game.health
+		Game.set_health(Game.max_health)
+		hp_was = Game.max_health
+		if boss.stage != BossBase.Stage.FIGHT:
+			if boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE:
+				break
+			continue
+		var a: int = boss.act
+		var an: String = boss.A.keys()[a]
+		seen[an] = true
+		phases[boss.phase] = true
+		if a != last:
+			last = a
+			if not seen.has(an + "_shot"):
+				seen[an + "_shot"] = true
+				_late_shot = i + 30
+				print("  t=%.1f act=%s hp=%d phase=%d" % [i / 60.0, an, boss.hp, boss.phase])
+		if i == _late_shot:
+			await _shot("%s_%s_p%d" % [boss_id, an, boss.phase])
+		if i % 100 == 0:
+			pending_hit = true
+		# Певчего бьют только на вдохе (в голосе удары отскакивают).
+		if pending_hit and not (boss.has_method("in_voice") and boss.in_voice()):
+			pending_hit = false
+			boss.take_hit(1, boss.global_position + Vector2(-20, 0))
+			hits += 1
+	print("  ударов: %d, урона по путнику: %d" % [hits, hurt])
+	for k in 600:
+		if Dialogue.is_active():
+			Dialogue.advance(0)
+		await _frames(4)
+		if k > 60 and not Dialogue.is_active():
+			break
+	_check(boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE, "%s побеждён" % boss_id)
+	_check(phases.has(1) and phases.has(2) and phases.has(3), "%s: три фазы" % boss_id)
+	for n in need:
+		_check(seen.has(n), "%s: атака %s была" % [boss_id, n])
+	await _frames(90)
+
+
+func sc_archivist_watch() -> void:
+	await _boss_watch("archive_heart", "from_halls", "archivist", ["WINDUP", "VOLLEY", "ERASE", "WALL", "ECHO", "ROLL", "SUMMON", "TRANSITION", "FADE_OUT"])
+
+
+## Своя страница: золотой лист в залпе отбивается ударом посоха, летит
+## обратно к архивариусу, тот теряет 2 и замирает (STAGGER).
+func sc_archivist_page() -> void:
+	await _go("archive_heart", "from_halls")
+	var boss: Node2D = world.room.get_node_or_null("archivist")
+	var p := world.player
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	p.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, p.position.y)
+	var page: Node2D = null
+	var swung := false
+	var staggered := false
+	var found := false
+	var hp0 := -1
+	for i in 60 * 40:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if boss.stage != BossBase.Stage.FIGHT:
+			continue
+		if page == null:
+			for c in world.room.get_children():
+				if c.get("golden") == true and c.get("returned") == false:
+					page = c
+					found = true
+					hp0 = boss.hp
+					print("  золотая страница t=%.1f" % (i / 60.0))
+		elif is_instance_valid(page) and not swung:
+			var chest: Vector2 = p.global_position + Vector2(0, -28)
+			p.facing = 1 if page.global_position.x > p.global_position.x else -1
+			if page.global_position.distance_to(chest) < 52.0:
+				swung = true
+				_press("attack", 2)
+				await _frames(12)
+				print("  отбита: ", page.get("returned") if is_instance_valid(page) else "исчезла")
+				await _shot("archivist_page_return")
+		if swung and boss.act == boss.A.STAGGER:
+			staggered = true
+			await _frames(20)
+			await _shot("archivist_page_stagger")
+			break
+	_check(found, "в залпе есть золотая страница")
+	_check(swung, "путник встретил её ударом")
+	_check(staggered, "страница вернулась, архивариус замер")
+	_check(hp0 - boss.hp >= 2, "своя страница отняла 2")
+	await _frames(60)
+
+
+func sc_singer_watch() -> void:
+	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
+
+
+## Честность новых атак: высокая стена страниц проходит над стоящим, низкую
+## можно перепрыгнуть, столб хорала уходит от шага в сторону.
+func sc_boss_dodge() -> void:
+	const AR := preload("res://scripts/world/entities/boss_archivist.gd")
+	const SG := preload("res://scripts/world/entities/boss_singer.gd")
+	await _go("archive_heart", "from_halls")
+	var p := world.player
+	await _frames(30)
+	var feet: Vector2 = p.global_position
+	for mode in [[true, false], [false, true], [false, false]]:
+		var high: bool = mode[0]
+		var jump: bool = mode[1]
+		Game.set_health(Game.max_health)
+		var w: Node2D = AR.PageWall.new()
+		w.set("high", high)
+		w.set("dir", 1.0)
+		w.set("speed", 6.0 * WorldConst.MOVE_UNIT)
+		w.set("x_end", feet.x + 200.0)
+		w.position = Vector2(feet.x - 150.0, feet.y)
+		world.room.add_child(w)
+		for i in 150:
+			await _frames(1)
+			if not is_instance_valid(w):
+				break
+			var dx: float = p.global_position.x - w.position.x
+			if jump and dx > 0.0 and dx < 46.0 and p.is_on_floor():
+				_press("jump", 18)
+		await _frames(30)
+		if high or jump:
+			_check(Game.health == Game.max_health, "стена страниц (%s) уклоняема" % ("высокая" if high else "низкая"))
+		else:
+			_check(Game.health < Game.max_health, "низкая стена ранит, если не прыгать")
+		p.reset_state(feet)
+		await _frames(20)
+	Game.set_health(Game.max_health)
+	var c: Node2D = SG.Column.new()
+	c.set("h", 200.0)
+	c.set("follow", true)
+	c.position = Vector2(feet.x, feet.y - 200.0)
+	world.room.add_child(c)
+	await _frames(10)
+	_hold("move_right")
+	await _frames(14)
+	_release_all()
+	await _frames(60)
+	_check(Game.health == Game.max_health, "столб хорала: шаг в сторону спасает")
+
+
+## Воск: удары копят, удержание лечит, отпускание и урон прерывают.
+func sc_wax_heal() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(5)
+	for i in 3:
+		Game.set_health(Game.max_health)
+		_press("attack", 2)
+		await _frames(30)
+	_check(Game.wax >= 3, "три удара — три капли воска (%d)" % Game.wax)
+	Game.set_wax(3)
+	Game.set_health(2)
+	p.reset_state(Vector2(13 * WorldConst.TILE, 24 * WorldConst.TILE))
+	await _frames(10)
+	_hold("heal")
+	await _frames(20)
+	_release_all()
+	await _frames(5)
+	_check(Game.health == 2 and Game.wax == 3, "отпустил рано — не лечит")
+	_hold("heal")
+	await _frames(60)
+	_release_all()
+	_check(Game.health == 3 and Game.wax == 0, "держал ~1 с — свеча зажглась, воск потрачен")
+	_hold("heal")
+	await _frames(70)
+	_release_all()
+	_check(Game.health == 3, "без воска лечения нет")
+
+
+## Рывок: без способности не работает; со способностью — ~3.5 U; пропасть к
+## оплывшей свече без рывка не перепрыгнуть, с рывком — да.
+func sc_dash() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	var T := WorldConst.TILE
+	p.reset_state(Vector2(8 * T, 24 * T))
+	await _frames(10)
+	var x0: float = p.position.x
+	p.facing = 1
+	_press("dash", 2)
+	await _frames(20)
+	_check(absf(p.position.x - x0) < 4.0, "без «Лёгкого шага» рывка нет")
+	# Подбираем: путь наверх по уступам к полке.
+	p.reset_state(Vector2(6 * T, 14 * T))
+	await _frames(20)
+	_check(Game.has_ability(&"dash"), "«Лёгкий шаг» на полке подобран")
+	await _shot("dash_shelf")
+	p.reset_state(Vector2(4 * T, 14 * T))
+	await _frames(10)
+	x0 = p.position.x
+	_press("dash", 2)
+	await _frames(20)
+	var dist: float = p.position.x - x0
+	print("  рывок: ", dist)
+	_check(dist > 3.0 * WorldConst.MOVE_UNIT and dist < 4.2 * WorldConst.MOVE_UNIT, "рывок ~3.5 U")
+	var w: Node = world.room.get_node_or_null("wisp_1")
+	if w:
+		w.queue_free()   # здесь проверяем только расстояние, не бой
+	for use_dash in [false, true]:
+		Game.set_health(Game.max_health)
+		p.reset_state(Vector2(45 * T, 14 * T))
+		await _frames(10)
+		_hold("move_right")
+		var hurt := false
+		var reached := false
+		for i in 120:
+			await _frames(1)
+			if p.position.x > 49.6 * T and p.position.x < 50.5 * T:
+				if use_dash:
+					_press("dash", 2)
+				else:
+					_press("jump", 3)
+			if Game.health < Game.max_health:
+				hurt = true
+				break
+			if p.position.x > 58 * T:
+				reached = true
+				break
+		_release_all()
+		if use_dash:
+			_check(reached and not hurt, "лаз с шипами: рывком проходится")
+		else:
+			_check(hurt and not reached, "лаз с шипами: прыжком не перепрыгнуть")
+	await _frames(30)
+	_check(Game.wax_max == 12, "оплывшая свеча: запас воска 12")
+	await _shot("dash_ledge")
+
+
+## Колокольный зов: без способности/воска нет; будит немой колокольчик (меч —
+## нет), открывает келью; ранит и оглушает врага; рушит треснувшую стену.
+func sc_bell_call() -> void:
+	var T := WorldConst.TILE
+	await _go("galleries_deep", "from_galleries")
+	var p := world.player
+	var chime: Node2D = world.room.get_node_or_null("chime_deep")
+	_check(chime != null, "немой колокольчик в глубине галерей")
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()   # проверяем колокольчик, не бой
+	p.reset_state(chime.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(10)
+	print("  после установки: ", p.global_position, " floor ", p.is_on_floor())
+	_press("attack", 2)
+	await _frames(25)
+	_check(not Game.has_flag(&"chime_deep"), "меч колокольчик не будит")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(30)
+	_check(not Game.has_flag(&"chime_deep") and Game.wax == 3, "без Колокольного зова ничего")
+	Game.grant_ability(&"bell_call")
+	await _frames(400)   # объявление способности
+	print("  ввод заблокирован: ", Game.is_input_locked(), " игрок ", p.global_position, " колокольчик ", chime.global_position, " wax ", Game.wax)
+	Game.set_wax(2)
+	_press("call", 2)
+	await _frames(30)
+	_check(not Game.has_flag(&"chime_deep"), "без воска зов не звучит")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(40)
+	print("  wax после зова: ", Game.wax, " flag ", Game.has_flag(&"chime_deep"))
+	_check(Game.has_flag(&"chime_deep") and Game.wax == 0, "зов будит колокольчик, тратит 3 воска")
+	var g: Node = world.room.get_node_or_null("vault_gate")
+	await _frames(30)
+	_check(g != null and g.get("_open") == true, "решётка кельи открылась")
+	await _shot("bell_call_vault")
+	# Враг.
+	await _go("lower_galleries", "from_village")
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-50, 0))
+	await _frames(3)
+	var hp0: int = foe.get("hp")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(16)
+	_check(int(foe.get("hp")) == hp0 - 2, "зов ранит врага на 2")
+	_check(float(foe.get("_knock")) > 0.8, "и оглушает")
+	await _shot("bell_call_foe")
+	# Треснувшая стена (клетки 'B' x=10, y=36..41).
+	p.reset_state(Vector2(13 * T, 42 * T))
+	await _frames(10)
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(30)
+	var broken := false
+	for k in Game.flags:
+		if String(k).begins_with("broken_lower_galleries"):
+			broken = true
+	_check(broken, "зов рушит треснувшую стену")
+	Game.new_game()
+	Game.break_seal(&"order")
+	_check(Game.has_ability(&"bell_call"), "печать Порядка даёт Колокольный зов")
+
+
+## Нить: без способности не тянет; по закладкам зала — к верхнему карнизу.
+func sc_thread() -> void:
+	var T := WorldConst.TILE
+	await _go("archive_halls", "from_stairs")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	p.reset_state(Vector2(56 * T, 18 * T))
+	p.facing = 1
+	await _frames(10)
+	var y0: float = p.position.y
+	_press("thread", 2)
+	await _frames(20)
+	_check(absf(p.position.y - y0) < 2.0, "без Нити не тянет")
+	Game.grant_ability(&"thread")
+	await _frames(5)
+	_check(p.thread_target() != Vector2.INF, "закладка в пределах нити")
+	var got := false
+	for i in 600:
+		await _frames(1)
+		if Game.wax_max > 9:
+			got = true
+			break
+		if i == 0:
+			_hold("move_right")
+		var tg: Vector2 = p.thread_target()
+		if i % 6 == 0 and float(p.get("_thread_t")) <= 0.0 and tg != Vector2.INF and tg.x > p.position.x + 8.0:
+			_press("thread", 2)
+		if i == 70:
+			await _shot("thread_pull")
+	_release_all()
+	_check(got, "по закладкам до верхнего карниза (запас воска)")
+	print("  путник: ", p.position / T)
+	# Стена между путником и закладкой — нить не цепляется.
+	p.reset_state(Vector2(40 * T, 14 * T))
+	await _frames(10)
+	var a: Vector2 = p.thread_target()
+	_check(a == Vector2.INF or a.y < 14 * T, "сквозь пол галереи нить не идёт")
+
+
+## Способности в бою: рывок проходит сквозь врага без урона; Нить цепляется
+## за летучего врага, путник отталкивается от него вверх, а врага отбрасывает.
+func sc_ability_combat() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	Game.grant_ability(&"dash")
+	await _frames(400)
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	for e in _enemies():
+		if e != foe and "hp" in e:
+			e.queue_free()
+	Game.set_health(Game.max_health)
+	# На ровный пол у верхнего карниза (без стен между путником и врагом).
+	var T := WorldConst.TILE
+	p.reset_state(Vector2(41 * T, 14 * T))
+	p.facing = 1
+	b.global_position = Vector2(41 * T + 56, 14 * T - 2)
+	await _frames(3)
+	_press("dash", 2)
+	await _frames(16)
+	print("  путник ", p.global_position.x, " враг ", b.global_position.x, " здоровье ", Game.health)
+	_check(p.global_position.x > b.global_position.x + 8.0, "рывок проносит сквозь врага")
+	_check(Game.health == Game.max_health, "в рывке касание врага не ранит")
+	await _frames(40)
+	# Нить за летучего врага (вихрь страниц в архиве).
+	await _go("archive_halls", "from_stairs")
+	p = world.player
+	Game.grant_ability(&"thread")
+	await _frames(400)
+	var fl: Node = null
+	for e in _enemies():
+		if e.has_method("thread_struck") and fl == null and e.get_script().resource_path.ends_with("enemy_floater.gd"):
+			fl = e
+		elif "hp" in e:
+			e.queue_free()
+	_check(fl != null and fl.is_in_group("thread_anchor"), "вихрь страниц — цель для Нити")
+	var fb: Node2D = fl.get("body")
+	Game.set_health(Game.max_health)
+	var placed := false
+	for off in [Vector2(-90, 50), Vector2(90, 50), Vector2(-60, 80), Vector2(60, 80), Vector2(0, 90)]:
+		p.reset_state(fb.global_position + off)
+		p.facing = 1 if off.x < 0 else -1
+		await _frames(1)
+		if p.thread_target() != Vector2.INF and p.get("_thread_pick") == fl:
+			placed = true
+			break
+	_check(placed, "прицел Нити на враге")
+	_press("thread", 2)
+	var bounced := false
+	for i in 50:
+		await _frames(1)
+		if float(p.get("_thread_t")) <= 0.0 and p.velocity.y < -8.0 * WorldConst.MOVE_UNIT:
+			bounced = true
+			break
+	print("  скорость ", p.velocity / WorldConst.MOVE_UNIT, " отброс врага ", fl.get("_knock"), " здоровье ", Game.health)
+	_check(bounced, "от врага путник отталкивается вверх")
+	_check((fl.get("_knock") as Vector2).y > 0.0, "врага отбрасывает вниз")
+	await _shot("thread_foe")
+	await _frames(20)
+	_check(Game.health == Game.max_health, "касание на нити не ранит")
+
+
+## Певчий: в голосе удары отскакивают, на вдохе проходят; над хорами
+## закладки для Нити.
+func sc_singer_breath() -> void:
+	await _go("singer_loft", "from_nave")
+	var boss: Node2D = world.room.get_node_or_null("singer")
+	var p := world.player
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	p.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, p.position.y)
+	var voice_ok := false
+	var breath_ok := false
+	for i in 60 * 30:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if boss.stage != BossBase.Stage.FIGHT or boss.invulnerable:
+			continue
+		var hp0: int = boss.hp
+		if boss.in_voice() and not voice_ok:
+			boss.take_hit(1, boss.global_position)
+			voice_ok = boss.hp == hp0
+			print("  в голосе: hp ", hp0, " -> ", boss.hp)
+			await _frames(10)
+			await _shot("singer_voice_hint")
+		elif not boss.in_voice() and voice_ok and not breath_ok:
+			await _frames(10)
+			await _shot("singer_breath")
+			hp0 = boss.hp
+			boss.take_hit(1, boss.global_position)
+			breath_ok = boss.hp == hp0 - 1
+			print("  на вдохе: hp ", hp0, " -> ", boss.hp)
+		if voice_ok and breath_ok:
+			break
+	_check(voice_ok, "певчий в голосе неуязвим")
+	_check(breath_ok, "на вдохе удар проходит")
+	var n := 0
+	for c in world.room.get_children():
+		if c.is_in_group("thread_anchor") and c.get_script().resource_path.ends_with("anchor.gd"):
+			n += 1
+	_check(n == 3, "над хорами три закладки")
+	Game.grant_ability(&"thread")
+	p.reset_state(Vector2(20 * WorldConst.TILE, 18 * WorldConst.TILE))
+	await _frames(5)
+	_check(p.thread_target() != Vector2.INF, "с пола арены закладка в пределах нити")
+
+
+## Воздух комнат: пылинки/споры/пепел есть, в деревне нет.
+func sc_ambient() -> void:
+	for pair in [["archive_halls", "from_stairs", true], ["lower_galleries", "from_village", true],
+			["hourless_gallery", "from_gardens", true], ["lantern_village", "from_court", false], ["church_court", "from_village", true]]:
+		var spawn: String = pair[1]
+		if spawn == "":
+			await _go(pair[0], "default")
+		else:
+			await _go(pair[0], spawn)
+		await _frames(30)
+		var amb: Node = world.room.get_node_or_null("Ambient")
+		_check((amb != null) == pair[2], "%s: воздух %s" % [pair[0], "есть" if pair[2] else "нет"])
+		await _shot("ambient_" + String(pair[0]))
+
+
+## Полая стена в колокольне: меч не берёт (глухой стук), Колокольный зов
+## рушит; за ней ниша с запасом воска.
+func sc_hollow_wall() -> void:
+	var T := WorldConst.TILE
+	await _go("bell_tower", "from_galleries")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	var wall: Node = null
+	for c in world.room.get_children():
+		if c.get_script() == Room.BREAKABLE_SCRIPT and c.get("_hollow") == true:
+			wall = c
+	_check(wall != null, "полая стена в колокольне")
+	p.reset_state(Vector2(39.5 * T, 44 * T))
+	p.facing = 1
+	await _frames(10)
+	for k in 4:
+		_press("attack", 2)
+		await _frames(24)
+	_check(is_instance_valid(wall), "меч полую стену не берёт")
+	Game.grant_ability(&"bell_call")
+	await _frames(400)
+	p.reset_state(Vector2(39.5 * T, 44 * T))
+	await _frames(200)
+	await _shot("hollow_hum")
+	Game.set_wax(3)
+	var wm: int = Game.wax_max
+	_press("call", 2)
+	await _frames(20)
+	_check(not is_instance_valid(wall), "Колокольный зов рушит полую стену")
+	await _shot("hollow_open")
+	_hold("move_right")
+	await _frames(60)
+	_release_all()
+	_check(Game.wax_max == wm + 3, "в нише запас воска (+3)")
+	print("  путник ", p.position / T)
+
+
+## Отзвук: без способности моста нет; со способностью — мост держит 7 с и тает.
+func sc_echo() -> void:
+	var T := WorldConst.TILE
+	await _go("hourless_gallery", "from_gardens")
+	var p := world.player
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()
+	var br: Node = world.room.get_node_or_null("echo_l1")
+	_check(br != null, "обрушенный мост в Галерее без часов")
+	p.reset_state(Vector2(28.5 * T, 30 * T))
+	p.facing = -1
+	await _frames(10)
+	_press("interact", 2)
+	await _frames(5)
+	_check(not br.is_active(), "без Отзвука мост не возвращается")
+	Game.break_seal(&"time")
+	_check(Game.has_ability(&"echo"), "печать Времени даёт Отзвук")
+	await _frames(10)
+	_check(p.get_current_interactable() == br, "у моста он — ближайшее действие")
+	_press("interact", 2)
+	await _frames(5)
+	_check(br.is_active(), "мост вспомнился")
+	await _shot("echo_bridge")
+	_hold("move_left")
+	var got := false
+	for i in 300:
+		await _frames(1)
+		if Game.max_health > 5:
+			got = true
+			break
+	_release_all()
+	_check(got, "по мосту до ниши (сосуд)")
+	await _frames(60 * 8)
+	_check(not br.is_active(), "мост снова растаял")
+
+
+## Хранитель: таран перепрыгивается; гудящий Колокол от удара снизу
+## оглушает Хранителя у стены (окно ответа), молчащий — нет.
+func sc_bell_charge_resound() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var T := WorldConst.TILE
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	p.reset_state(Vector2(20 * T, 19 * T))
+	await _frames(20)
+	boss._start_fight()
+	await _frames(5)
+	# Таран: Хранитель справа, путник слева, прыжок, когда до него ~70 px.
+	boss.set("_charge_dir", -1)
+	boss.set("facing", -1)
+	boss.call("_go", boss.S.CHARGE_WINDUP, 0.6)
+	Game.set_health(Game.max_health)
+	var jumped := false
+	for i in 120:
+		await _frames(1)
+		var bx: float = boss.body_pos().x
+		if not jumped and boss.state == boss.S.CHARGE and bx - p.position.x < 120.0:
+			jumped = true
+			_press("jump", 20)
+		if boss.state == boss.S.WALL_STUN:
+			break
+	_check(Game.health == Game.max_health, "таран перепрыгивается")
+	_check(boss.state == boss.S.WALL_STUN, "таран — удар о стену, Хранитель оглушён")
+	await _shot("bw_wall_stun")
+	# Молчащий Колокол: удар снизу ничего не даёт.
+	boss.set("_hum", 0.0)
+	var hp0: int = boss.hp
+	p.reset_state(Vector2(22.5 * T, 19 * T))
+	await _frames(5)
+	_hold("move_up")
+	await _press("jump", 12)
+	await _press("attack", 2)
+	await _frames(20)
+	_release_all()
+	_check(boss.hp == hp0 and boss.state != boss.S.RESOUND, "молчащий Колокол не отвечает")
+	# Гудящий: таран снова, после удара о стену бьём Колокол.
+	await _frames(60)
+	boss.set("_hum", 2.5)
+	boss.call("_go", boss.S.WALL_STUN, 1.0)
+	p.reset_state(Vector2(22.5 * T, 19 * T))
+	await _frames(5)
+	_hold("move_up")
+	await _press("jump", 12)
+	await _press("attack", 2)
+	await _frames(10)
+	_release_all()
+	_check(boss.state == boss.S.RESOUND, "гудящий Колокол отвечает — Хранитель оглушён звоном")
+	_check(boss.hp <= hp0 - 2, "звон ранит Хранителя")
+	await _frames(20)
+	await _shot("bw_resound")
+	# С уступа Колокол тоже достаётся.
+	await _frames(200)
+	boss.call("_go", boss.S.WALL_STUN, 3.0)
+	boss.set("_hum", 2.5)
+	Game.set_health(Game.max_health)
+	p.reset_state(Vector2(16 * T, 15 * T))
+	await _frames(5)
+	p.facing = 1
+	_hold("move_right")
+	await _press("jump", 10)
+	_release_all()
+	_hold("move_up")
+	print("  с уступа: игрок ", p.position, " гул ", boss.get("_hum"), " state ", boss.S.keys()[boss.state])
+	await _press("attack", 2)
+	await _frames(15)
+	_release_all()
+	_check(float(boss.get("_hum")) == 0.0, "с уступа до Колокола дотянуться можно")

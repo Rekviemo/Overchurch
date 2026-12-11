@@ -1,0 +1,53 @@
+{
+  "frame_w": 96,
+  "frame_h": 112,
+  "pivot": [
+    48,
+    110
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "talk": {
+      "row": 1,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    },
+    "cast": {
+      "row": 2,
+      "frames": 6,
+      "fps": 10,
+      "loop": false
+    },
+    "vanish": {
+      "row": 3,
+      "frames": 5,
+      "fps": 10,
+      "loop": false
+    },
+    "appear": {
+      "row": 4,
+      "frames": 5,
+      "fps": 10,
+      "loop": false
+    },
+    "hurt": {
+      "row": 5,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "row": 6,
+      "frames": 7,
+      "fps": 6,
+      "loop": false
+    }
+  }
+}

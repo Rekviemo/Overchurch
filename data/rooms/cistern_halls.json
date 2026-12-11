@@ -1,0 +1,181 @@
+{
+ "id": "cistern_halls",
+ "location": "cistern_halls",
+ "map_pos": [
+  -2,
+  1
+ ],
+ "status": "draft",
+ "note": "Часть I, сцены 3 и 10: тихий разговор у воды; позже — новый источник через открывшийся проход.",
+ "background": "#14202a",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/cistern_halls/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "############################################################",
+  "############################################################",
+  "############################################################",
+  "############################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_village",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_new_passage",
+   "x": 54,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "back",
+   "x": 3,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "lantern_village",
+   "then_spawn": "from_cisterns",
+   "if": "!seal_order_broken"
+  },
+  {
+   "type": "use",
+   "id": "back_new",
+   "x": 56,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_open.png",
+   "then_room": "lantern_village",
+   "then_spawn": "from_cisterns",
+   "if": "seal_order_broken"
+  },
+  {
+   "type": "prop",
+   "x": 12,
+   "y": 18,
+   "prop": "res://assets/sprites/props/cistern_halls/mooring_post.png"
+  },
+  {
+   "type": "inspect",
+   "id": "water",
+   "x": 20,
+   "y": 18,
+   "inspect": "cisterns_water",
+   "prop": "res://assets/sprites/props/cistern_halls/steps_into_water.png"
+  },
+  {
+   "type": "inspect",
+   "id": "boat",
+   "x": 30,
+   "y": 18,
+   "inspect": "cisterns_boat",
+   "oy": -40,
+   "prop": "res://assets/sprites/props/cistern_halls/boat.png"
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/cistern_halls/floating_candle.json",
+   "oy": -45,
+   "z": -1
+  },
+  {
+   "type": "prop",
+   "x": 42,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/cistern_halls/floating_candle.json",
+   "oy": -45,
+   "z": -1
+  },
+  {
+   "type": "trigger",
+   "id": "tessa_talk",
+   "x": 16,
+   "y": 18,
+   "w": 3,
+   "h": 4,
+   "dialogue": "part1_05_cisterns",
+   "if": "!seal_order_broken"
+  },
+  {
+   "type": "npc",
+   "id": "tessa",
+   "x": 24,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "!seal_order_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "trigger",
+   "id": "new_water",
+   "x": 50,
+   "y": 18,
+   "w": 3,
+   "h": 4,
+   "dialogue": "part1_14_new_water",
+   "if": "water_quest_started !restored_village_water"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_new",
+   "x": 46,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "water_quest_started",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  }
+ ]
+}

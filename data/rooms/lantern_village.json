@@ -1,0 +1,397 @@
+{
+ "id": "lantern_village",
+ "location": "lantern_village",
+ "map_pos": [
+  0,
+  0
+ ],
+ "status": "draft",
+ "note": "Часть I, хаб. Сцены 1, 5, 8-10 из docs/story/PART1_ORDER.md. Фоны пока temple_hall.",
+ "tileset": "res://assets/sprites/tiles/lantern_village/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##......................................................................................##",
+  "##........................................................................................",
+  "##........................................................................................",
+  "##........................................................................................",
+  "##........................................................................................",
+  "##........................................................................................",
+  "##........................................................................................",
+  "##########################################################################################",
+  "##########################################################################################",
+  "##########################################################################################",
+  "##########################################################################################"
+ ],
+ "exits": {
+  "right": {
+   "room": "church_court",
+   "spawn": "from_village"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "default",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_court",
+   "x": 86,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_galleries",
+   "x": 62,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_cisterns",
+   "x": 52,
+   "y": 18
+  },
+  {
+   "type": "trigger",
+   "id": "arrival",
+   "x": 6,
+   "y": 18,
+   "w": 4,
+   "h": 4,
+   "dialogue": "part1_01_village_arrival"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_workshop_a",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "!knows_tower_path !seal_order_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_climb",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_07_tessa_before_climb",
+   "if": "knows_tower_path !got_tessa_lantern !seal_order_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_workshop_b",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "got_tessa_lantern !seal_order_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_after",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_13_tessa_after",
+   "if": "seal_order_broken !water_quest_started",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_workshop_c",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "water_quest_started !seal_memory_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_remembers",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part2_09_tessa_remembers",
+   "if": "water_quest_started seal_memory_broken !tessa_remembered",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_workshop_d",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part1_02_tessa_workshop",
+   "if": "water_quest_started tessa_remembered !seal_time_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "npc",
+   "id": "tessa_time",
+   "x": 14,
+   "y": 18,
+   "dialogue": "part3_06_tessa_lantern",
+   "if": "water_quest_started tessa_remembered seal_time_broken",
+   "sprite": "res://assets/sprites/npc/tessa/tessa.json"
+  },
+  {
+   "type": "scripture",
+   "id": "ansel",
+   "x": 22,
+   "y": 18,
+   "scripture": "scr_chronicle_ansel",
+   "if": "seal_memory_broken"
+  },
+  {
+   "type": "scripture",
+   "id": "silent_hour_village",
+   "x": 54,
+   "y": 18,
+   "scripture": "scr_chronicle_silent_hour_village"
+  },
+  {
+   "type": "rest_point",
+   "id": "workshop_bench",
+   "x": 21,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/crate.png"
+  },
+  {
+   "type": "prop",
+   "x": 14,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
+   "oy": -120,
+   "chain": 260
+  },
+  {
+   "type": "inspect",
+   "id": "laundry",
+   "x": 25,
+   "y": 18,
+   "inspect": "village_laundry"
+  },
+  {
+   "type": "prop",
+   "x": 25,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/chimes.json",
+   "oy": -150,
+   "chain": 240
+  },
+  {
+   "type": "prop",
+   "x": 33,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/house.png",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "x": 36,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/barrel.png"
+  },
+  {
+   "type": "npc",
+   "id": "gash",
+   "x": 29,
+   "y": 18,
+   "dialogue": "part1_03_gash",
+   "if": "!seal_order_broken",
+   "sprite": "res://assets/sprites/npc/gash/gash.json"
+  },
+  {
+   "type": "npc",
+   "id": "gash_after",
+   "x": 29,
+   "y": 18,
+   "dialogue": "part1_10_gash_after",
+   "if": "seal_order_broken",
+   "sprite": "res://assets/sprites/npc/gash/gash.json"
+  },
+  {
+   "type": "inspect",
+   "id": "lanterns",
+   "x": 40,
+   "y": 18,
+   "inspect": "village_lanterns"
+  },
+  {
+   "type": "prop",
+   "x": 40,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
+   "oy": -100,
+   "chain": 280
+  },
+  {
+   "type": "prop",
+   "x": 48,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
+   "oy": -130,
+   "chain": 250
+  },
+  {
+   "type": "npc",
+   "id": "villager_woman",
+   "x": 31,
+   "y": 18,
+   "dialogue": "part1_bark_woman",
+   "sprite": "res://assets/sprites/npc/villager_woman/villager_woman.json"
+  },
+  {
+   "type": "inspect",
+   "id": "well",
+   "x": 43,
+   "y": 18,
+   "inspect": "village_well"
+  },
+  {
+   "type": "npc",
+   "id": "villager_child",
+   "x": 46,
+   "y": 18,
+   "dialogue": "part1_bark_child",
+   "sprite": "res://assets/sprites/npc/villager_child/villager_child.json"
+  },
+  {
+   "type": "use",
+   "id": "to_cisterns",
+   "x": 52,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "cistern_halls",
+   "then_spawn": "from_village",
+   "if": "!seal_order_broken"
+  },
+  {
+   "type": "inspect",
+   "id": "cisterns_collapsed",
+   "x": 52,
+   "y": 18,
+   "inspect": "village_well",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "if": "seal_order_broken !water_quest_started"
+  },
+  {
+   "type": "use",
+   "id": "to_new_water",
+   "x": 52,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_open.png",
+   "then_room": "cistern_halls",
+   "then_spawn": "from_new_passage",
+   "if": "water_quest_started"
+  },
+  {
+   "type": "inspect",
+   "id": "song_board",
+   "x": 57,
+   "y": 18,
+   "inspect": "village_song_board",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "use",
+   "id": "to_galleries",
+   "x": 62,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "lower_galleries",
+   "then_spawn": "from_village"
+  },
+  {
+   "type": "prop",
+   "x": 70,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/house.png",
+   "z": -2
+  },
+  {
+   "type": "npc",
+   "id": "villager_old",
+   "x": 75,
+   "y": 18,
+   "dialogue": "part1_bark_old",
+   "if": "!seal_time_broken",
+   "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
+  },
+  {
+   "type": "npc",
+   "id": "villager_old_after",
+   "x": 75,
+   "y": 18,
+   "dialogue": "part3_08_bark_old_after",
+   "if": "seal_time_broken",
+   "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
+  },
+  {
+   "type": "prop",
+   "x": 78,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/crate.png"
+  },
+  {
+   "type": "prop",
+   "x": 79,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/barrel.png"
+  },
+  {
+   "type": "prop",
+   "x": 82,
+   "y": 18,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_big.json",
+   "oy": -110,
+   "chain": 270
+  }
+ ],
+ "background": "#1b1d26"
+}
