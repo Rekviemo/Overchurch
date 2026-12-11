@@ -25,6 +25,8 @@ var stage: Stage = Stage.WAIT
 var hp := 20
 var max_hp := 20
 var phase2 := false
+## Номер фазы (1..phase_count). phase2 = phase >= 2 — для старого кода.
+var phase := 1
 var invulnerable := false
 var fade := 1.0
 var flash := 0.0
@@ -37,6 +39,8 @@ var _contact: Area2D
 var _bar: CanvasLayer
 var _bar_ctrl: Control
 var _flag := ""
+var _bark := ""
+var _bark_t := 0.0
 
 
 func setup() -> void:
@@ -93,12 +97,34 @@ func _on_phase2() -> void:
 	pass
 
 
+## Сколько фаз у босса: 2 — граница на половине здоровья, 3 — на третях.
+func _phase_count() -> int:
+	return 2
+
+
+## Смена фазы (n = 2, 3). По умолчанию — старый _on_phase2().
+func _on_phase(n: int) -> void:
+	if n == 2:
+		_on_phase2()
+
+
+## Короткая реплика над головой босса во время боя (ключ ui.json).
+func bark(key: String, seconds: float = 2.2) -> void:
+	_bark = Dialogue.ui(key)
+	_bark_t = seconds
+
+
 func _boss_draw() -> void:
 	pass
 
 
 func _hurtbox_size() -> Vector2:
 	return Vector2(40, 80)
+
+
+## Неуязвимый босс звенит при ударе (искры и звук «брони»).
+func is_armored() -> bool:
+	return invulnerable
 
 
 func is_gone() -> bool:
@@ -201,6 +227,7 @@ func _start_fight() -> void:
 
 func _physics_process(delta: float) -> void:
 	flash = maxf(flash - delta, 0.0)
+	_bark_t = maxf(_bark_t - delta, 0.0)
 	match stage:
 		Stage.GONE:
 			return
@@ -232,10 +259,16 @@ func take_hit(amount: int, _from_pos: Vector2) -> void:
 	if sprite and hp > 0 and String(sprite.animation) in ["idle", "talk"]:
 		play("hurt")
 	_bar_ctrl.queue_redraw()
-	if not phase2 and hp <= max_hp / 2:
+	var n := _phase_count()
+	var want := 1
+	for i in range(1, n):
+		if hp <= max_hp * (n - i) / n:
+			want = i + 1
+	if want > phase and hp > 0:
+		phase = want
 		phase2 = true
 		shake(0.4)
-		_on_phase2()
+		_on_phase(phase)
 	if hp <= 0:
 		_defeat()
 
@@ -293,3 +326,23 @@ func _draw() -> void:
 	if sprite:
 		sprite.modulate = Color(3, 3, 3, fade) if flash > 0.0 else Color(1, 1, 1, fade)
 	_boss_draw()
+	_draw_bark()
+
+
+## Высота реплики над ногами: выше головы спрайта.
+func _bark_height() -> float:
+	var h := _hurtbox_size().y + 30.0
+	if sprite:
+		h = maxf(h, -sprite.offset.y * absf(sprite.scale.y) + 4.0)
+	return h
+
+
+func _draw_bark() -> void:
+	if _bark_t <= 0.0 or _bark == "" or stage != Stage.FIGHT:
+		return
+	var font := ThemeDB.fallback_font
+	var a := clampf(_bark_t, 0.0, 1.0) * fade
+	var at := Vector2(0, -_bark_height())
+	var w := font.get_string_size(_bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	draw_string_outline(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.05, 0.04, 0.03, 0.9 * a))
+	draw_string(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.92, 0.86, 0.72, a))

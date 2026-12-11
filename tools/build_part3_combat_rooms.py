@@ -62,7 +62,7 @@ def singer_loft():
         {"type": "spawn", "id": "from_nave", "x": 4, "y": 18},
         {"type": "door", "id": "to_nave", "x": 2, "y": 18, "target_room": "eternal_nave", "target_spawn": "from_loft"},
         {"type": "gate", "id": "arena_gate", "x": 7, "y": 11, "w": 1, "h": 8, "open_if": "!singer_fight"},
-        {"type": "boss_singer", "id": "singer", "x": 28, "y": 12, "flag": "singer", "hp": 20, "speaker": "singer",
+        {"type": "boss_singer", "id": "singer", "x": 28, "y": 12, "flag": "singer", "hp": 26, "speaker": "singer",
          "sprite": "res://assets/sprites/enemies/singer/singer.json",
          "arena": [8, 37], "start_x": 10, "floor_dy": 6, "song_seconds": 8,
          "start_event": "boss_singer_start",

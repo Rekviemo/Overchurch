@@ -432,3 +432,113 @@ func sc_scribe() -> void:
 	_check(min_d > 3.0 * WorldConst.MOVE_UNIT - 8.0, "держит дистанцию")
 	var fl: Node = world.room.get_node_or_null("pages_1")
 	_check(fl != null and fl.get("_sprite") != null, "у вихря страниц есть спрайт")
+
+
+## Боссы частей II–III: проход по всем фазам, все атаки случаются, снимки.
+func _boss_watch(room_id: String, spawn: String, boss_id: String, need: Array) -> void:
+	await _go(room_id, spawn)
+	var boss: Node2D = world.room.get_node_or_null(boss_id)
+	_check(boss != null, "%s на месте" % boss_id)
+	if boss == null:
+		return
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	world.player.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, world.player.position.y)
+	var seen := {}
+	var phases := {}
+	var last := -1
+	var hits := 0
+	var hurt := 0
+	var hp_was := Game.max_health
+	for i in 60 * 120:
+		await _frames(1)
+		if Game.health < hp_was:
+			hurt += hp_was - Game.health
+		Game.set_health(Game.max_health)
+		hp_was = Game.max_health
+		if boss.stage != BossBase.Stage.FIGHT:
+			if boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE:
+				break
+			continue
+		var a: int = boss.act
+		var an: String = boss.A.keys()[a]
+		seen[an] = true
+		phases[boss.phase] = true
+		if a != last:
+			last = a
+			if not seen.has(an + "_shot"):
+				seen[an + "_shot"] = true
+				_late_shot = i + 30
+				print("  t=%.1f act=%s hp=%d phase=%d" % [i / 60.0, an, boss.hp, boss.phase])
+		if i == _late_shot:
+			await _shot("%s_%s_p%d" % [boss_id, an, boss.phase])
+		if i % 100 == 0:
+			boss.take_hit(1, boss.global_position + Vector2(-20, 0))
+			hits += 1
+	print("  ударов: %d, урона по путнику: %d" % [hits, hurt])
+	for k in 600:
+		if Dialogue.is_active():
+			Dialogue.advance(0)
+		await _frames(4)
+		if k > 60 and not Dialogue.is_active():
+			break
+	_check(boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE, "%s побеждён" % boss_id)
+	_check(phases.has(1) and phases.has(2) and phases.has(3), "%s: три фазы" % boss_id)
+	for n in need:
+		_check(seen.has(n), "%s: атака %s была" % [boss_id, n])
+	await _frames(90)
+
+
+func sc_archivist_watch() -> void:
+	await _boss_watch("archive_heart", "from_halls", "archivist", ["WINDUP", "VOLLEY", "ERASE", "WALL", "ECHO", "ROLL", "SUMMON", "TRANSITION", "FADE_OUT"])
+
+
+func sc_singer_watch() -> void:
+	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
+
+
+## Честность новых атак: высокая стена страниц проходит над стоящим, низкую
+## можно перепрыгнуть, столб хорала уходит от шага в сторону.
+func sc_boss_dodge() -> void:
+	const AR := preload("res://scripts/world/entities/boss_archivist.gd")
+	const SG := preload("res://scripts/world/entities/boss_singer.gd")
+	await _go("archive_heart", "from_halls")
+	var p := world.player
+	await _frames(30)
+	var feet: Vector2 = p.global_position
+	for mode in [[true, false], [false, true], [false, false]]:
+		var high: bool = mode[0]
+		var jump: bool = mode[1]
+		Game.set_health(Game.max_health)
+		var w: Node2D = AR.PageWall.new()
+		w.set("high", high)
+		w.set("dir", 1.0)
+		w.set("speed", 6.0 * WorldConst.MOVE_UNIT)
+		w.set("x_end", feet.x + 200.0)
+		w.position = Vector2(feet.x - 150.0, feet.y)
+		world.room.add_child(w)
+		for i in 150:
+			await _frames(1)
+			if not is_instance_valid(w):
+				break
+			var dx: float = p.global_position.x - w.position.x
+			if jump and dx > 0.0 and dx < 46.0 and p.is_on_floor():
+				_press("jump", 18)
+		await _frames(30)
+		if high or jump:
+			_check(Game.health == Game.max_health, "стена страниц (%s) уклоняема" % ("высокая" if high else "низкая"))
+		else:
+			_check(Game.health < Game.max_health, "низкая стена ранит, если не прыгать")
+		p.reset_state(feet)
+		await _frames(20)
+	Game.set_health(Game.max_health)
+	var c: Node2D = SG.Column.new()
+	c.set("h", 200.0)
+	c.set("follow", true)
+	c.position = Vector2(feet.x, feet.y - 200.0)
+	world.room.add_child(c)
+	await _frames(10)
+	_hold("move_right")
+	await _frames(14)
+	_release_all()
+	await _frames(60)
+	_check(Game.health == Game.max_health, "столб хорала: шаг в сторону спасает")

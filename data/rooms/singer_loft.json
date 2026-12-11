@@ -99,7 +99,7 @@
    "x": 28,
    "y": 12,
    "flag": "singer",
-   "hp": 20,
+   "hp": 26,
    "speaker": "singer",
    "sprite": "res://assets/sprites/enemies/singer/singer.json",
    "arena": [

@@ -83,5 +83,9 @@
   "bw_bark_phase3": "Пробил час.",
   "hint_drop": "Удерживайте {down}, чтобы спрыгнуть с деревянного уступа",
   "hint_pogo": "{down} + {attack} в воздухе — удар вниз: отскок от врага",
-  "hint_up": "{up} + {attack} — удар вверх"
+  "hint_up": "{up} + {attack} — удар вверх",
+  "ar_bark_phase2": "Так записано. Так и будет.",
+  "ar_bark_phase3": "Чья это рука?.. Не помню.",
+  "singer_bark_phase2": "Ещё куплет.",
+  "singer_bark_phase3": "Дайте допеть…"
 }

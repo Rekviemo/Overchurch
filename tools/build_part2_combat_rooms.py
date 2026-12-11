@@ -114,7 +114,7 @@ def archive_heart():
     entities = [
         {"type": "spawn", "id": "from_halls", "x": 3, "y": 18},
         {"type": "gate", "id": "arena_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!archivist_fight"},
-        {"type": "boss_archivist", "id": "archivist", "x": 30, "y": 18, "flag": "archivist", "hp": 22,
+        {"type": "boss_archivist", "id": "archivist", "x": 30, "y": 18, "flag": "archivist", "hp": 30,
          "arena": [7, 37], "start_x": 9, "speaker": "archivist",
          "sprite": "res://assets/sprites/enemies/archivist/archivist.json",
          "anchors": [[12, 18], [22, 18], [34, 18], [12, 12], [28, 12]],

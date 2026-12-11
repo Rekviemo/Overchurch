@@ -14,14 +14,17 @@ extends BossBase
 ## Dialogue.notify("singer_song_done"); диалог сам ломает печать.
 ## Событие time_break (в обоих путях): вспышка, первая пыль, певчий уходит.
 ##
-## Атаки (стоит на кафедре, не ходит):
-##  • Ноты: несколько нот летят волной через арену.
-##  • Долгая нота: полоса звука у пола или на высоте уступов, сначала
-##    тонкая линия-предупреждение, потом звук. От нижней — на уступы,
-##    от верхней — на пол.
-##  • Вторая фаза: ноты быстрее и гуще, полосы идут парой (низ, потом верх).
+## Атаки (стоит на кафедре, не ходит). Три фазы по третям здоровья,
+## между ними — пауза с репликой (неуязвим).
+##  I.   Ноты: волна нот через арену. Долгая нота: полоса звука у пола или на
+##       высоте уступов, сначала тонкая линия-предупреждение, потом звук.
+##  II.  «Ещё куплет»: + Канон — ноты разлетаются, замирают в воздухе (их
+##       видно) и возвращаются к нему тем же путём. Полосы идут парой.
+##  III. «Дайте допеть»: + Хорал — столбы звука падают сверху один за другим,
+##       догоняя путника; всё чуть быстрее.
+##  После каждой атаки он переводит дыхание — окно для удара.
 
-enum A { IDLE, NOTES, BAND, SONG }
+enum A { IDLE, NOTES, BAND, SONG, CANON, CHORALE, TRANSITION }
 
 const SIZE := Vector2(30, 60)
 
@@ -36,6 +39,14 @@ var _time_broken := false
 
 func _hurtbox_size() -> Vector2:
 	return SIZE
+
+
+func _phase_count() -> int:
+	return 3
+
+
+func _k() -> float:
+	return [1.0, 1.0, 0.85, 0.72][phase]
 
 
 func _boss_setup() -> void:
@@ -88,17 +99,26 @@ func _physics_process(delta: float) -> void:
 
 func _fight(delta: float) -> void:
 	_t -= delta
-	if act == A.IDLE and _t <= 0.0:
+	if act == A.TRANSITION:
+		if _t <= 0.0:
+			invulnerable = false
+			set_contact(true)
+			act = A.IDLE
+			_t = 0.6
+	elif act == A.IDLE and _t <= 0.0:
 		_next()
 	elif act != A.IDLE and _t <= 0.0:
+		# Переводит дыхание: окно для удара.
 		act = A.IDLE
-		_t = 0.6 if phase2 else 1.0
+		_t = 1.0 * _k()
 
 
 func _next() -> void:
-	var seq := ["notes", "band_low", "notes", "band_high"]
-	if phase2:
-		seq = ["notes", "band_pair", "notes", "band_low", "notes", "band_high"]
+	var seq: Array = ["notes", "band_low", "notes", "band_high"]
+	if phase == 2:
+		seq = ["canon", "band_pair", "notes", "band_low", "canon", "band_high"]
+	elif phase >= 3:
+		seq = ["chorale", "canon", "band_pair", "chorale", "notes", "band_high", "chorale", "band_low"]
 	var a: String = seq[_pattern % seq.size()]
 	_pattern += 1
 	match a:
@@ -111,6 +131,73 @@ func _next() -> void:
 		"band_pair":
 			_band(false, 0.0)
 			_band(true, 1.6)
+		"canon":
+			_canon()
+		"chorale":
+			_chorale()
+
+
+func _on_phase(n: int) -> void:
+	for c in get_parent().get_children():
+		if c is Note or c is Band or c is Column:
+			c.queue_free()
+	invulnerable = true
+	set_contact(false)
+	_pattern = 0
+	bark("singer_bark_phase%d" % n, 2.6)
+	flash = 0.3
+	shake(0.5)
+	var w := world()
+	if w:
+		w.flash_screen(Color(1, 0.95, 0.8), 0.35)
+	Audio.play_sfx_id("singer_note")
+	play("hurt")
+	act = A.TRANSITION
+	_t = 1.4
+
+
+## Канон: ноты расходятся веером, замирают (видно, где они встанут),
+## затем возвращаются к певчему по прямой.
+func _canon() -> void:
+	var n := 8 if phase == 2 else 10
+	var from := global_position + Vector2(0, -SIZE.y * 0.6)
+	for i in n:
+		var note := Note.new()
+		note.position = from
+		var ang := PI * (0.08 + 0.84 * float(i) / float(n - 1))   # нижняя полусфера
+		note.velocity = Vector2.from_angle(ang) * 4.0 * U
+		note.amp = 0.0
+		note.canon = true
+		note.stop_after = 0.55 + 0.25 * float(i % 3)
+		note.home = from
+		note.delay = 0.04 * i
+		note.min_x = arena_x0
+		note.max_x = arena_x1
+		spawn(note)
+	Audio.play_sfx_id("singer_note")
+	play("sing")
+	act = A.CANON
+	_t = 3.2
+
+
+## Хорал: столбы звука падают сверху, каждый следующий ближе к путнику.
+func _chorale() -> void:
+	var pl := player()
+	var floor_y := global_position.y + float(data.get("floor_dy", 5)) * T
+	var top := floor_y - 15.0 * T
+	var x := pl.global_position.x if pl else (arena_x0 + arena_x1) * 0.5
+	var n := 4
+	for i in n:
+		var c := Column.new()
+		c.position = Vector2(clampf(x, arena_x0 + 12.0, arena_x1 - 12.0), top)
+		c.h = floor_y - top
+		c.delay = i * 0.55 * _k()
+		c.follow = true
+		spawn(c)
+	Audio.play_sfx_id("singer_note")
+	play("sing")
+	act = A.CHORALE
+	_t = 0.6 + n * 0.55 * _k() + 0.6
 
 
 func _notes() -> void:
@@ -130,7 +217,7 @@ func _notes() -> void:
 	Audio.play_sfx_id("singer_note")
 	play("sing")
 	act = A.NOTES
-	_t = 1.2
+	_t = 1.2 * _k()
 
 
 func _band(high: bool, delay: float) -> void:
@@ -206,8 +293,12 @@ class Note extends Area2D:
 	var delay := 0.0
 	var min_x := -INF
 	var max_x := INF
+	var canon := false
+	var stop_after := 0.6
+	var home := Vector2.ZERO
 	var _age := 0.0
 	var _base_y := 0.0
+	const HOLD := 0.8
 
 	func _ready() -> void:
 		set_meta("boss_projectile", true)
@@ -226,20 +317,42 @@ class Note extends Area2D:
 	func _physics_process(delta: float) -> void:
 		if Game.is_input_locked():
 			return
-		if delay > 0.0:
+		if not visible:
 			delay -= delta
 			if delay <= 0.0:
 				visible = true
 				collision_layer = WorldConst.LAYER_ENEMIES
 			return
 		_age += delta
+		if canon:
+			_canon_step(delta)
+			return
 		position.x += velocity.x * delta
 		position.y = _base_y + sin(_age * 4.0 + phase) * amp
 		if position.x < min_x or position.x > max_x or _age > 6.0:
 			queue_free()
 		queue_redraw()
 
+	func _canon_step(delta: float) -> void:
+		if _age < stop_after:
+			position += velocity * delta
+			position.x = clampf(position.x, min_x + 6.0, max_x - 6.0)
+		elif _age < stop_after + HOLD:
+			pass   # висит: видно, куда она полетит обратно
+		else:
+			var to := home - position
+			if to.length() < 10.0 or _age > stop_after + HOLD + 3.0:
+				queue_free()
+				return
+			position += to.normalized() * 6.0 * WorldConst.MOVE_UNIT * delta
+		queue_redraw()
+
 	func _draw() -> void:
+		if canon and _age >= stop_after and _age < stop_after + HOLD:
+			# Замерла: дрожит и светится, тонкая линия к певчему — её путь назад.
+			var k := (_age - stop_after) / HOLD
+			draw_line(Vector2.ZERO, home - position, Color(1, 0.9, 0.6, 0.12 + 0.25 * k), 1.0)
+			draw_circle(Vector2(randf_range(-1, 1), 0), 7.0 + 2.0 * k, Color(1, 0.92, 0.7, 0.25))
 		draw_circle(Vector2.ZERO, 5, Color("#f2e2b0"))
 		draw_line(Vector2(4, 0), Vector2(4, -12), Color("#f2e2b0"), 2.0)
 		draw_line(Vector2(4, -12), Vector2(9, -9), Color("#f2e2b0"), 2.0)
@@ -296,3 +409,61 @@ class Band extends Area2D:
 			for i in 6:
 				var yy := y_top + (y_bot - y_top) * (0.5 + 0.4 * sin(_age * 30.0 + i))
 				draw_line(Vector2(x0, yy), Vector2(x1, yy), Color(1, 1, 0.9, 0.35), 1.0)
+
+
+## Хорал: столб звука сверху до пола. Сначала дрожащая линия, потом удар.
+class Column extends Area2D:
+	const WARN := 0.7
+	const HOLD := 0.35
+	var h := 200.0
+	var delay := 0.0
+	var follow := false
+	var _age := 0.0
+	var _armed := false
+
+	func _ready() -> void:
+		set_meta("boss_projectile", true)
+		set_meta("damage", 1)
+		collision_layer = 0
+		collision_mask = 0
+		monitoring = false
+		visible = false
+
+	func _physics_process(delta: float) -> void:
+		if Game.is_input_locked():
+			return
+		if not visible:
+			delay -= delta
+			if delay <= 0.0:
+				visible = true
+				# Встаёт туда, где путник сейчас.
+				if follow:
+					var pl := get_tree().get_first_node_in_group("player") as Node2D
+					if pl:
+						position.x = pl.global_position.x
+				Audio.play_sfx_id("singer_note", -8.0)
+			return
+		_age += delta
+		if _age >= WARN and not _armed:
+			_armed = true
+			var shape := RectangleShape2D.new()
+			shape.size = Vector2(22, h)
+			var col := CollisionShape2D.new()
+			col.shape = shape
+			col.position = Vector2(0, h * 0.5)
+			add_child(col)
+			collision_layer = WorldConst.LAYER_ENEMIES
+		elif _age >= WARN + HOLD:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		if _age < WARN:
+			var k := _age / WARN
+			var wob := sin(_age * 40.0) * (1.0 - k)
+			draw_line(Vector2(wob, 0), Vector2(-wob, h), Color(1, 0.9, 0.6, 0.2 + 0.5 * k), 1.0 + k)
+			draw_rect(Rect2(-12, h - 3, 24, 3), Color(1, 0.9, 0.6, 0.3 * k))
+		else:
+			var k := (_age - WARN) / HOLD
+			draw_rect(Rect2(-11, 0, 22, h), Color(1, 0.9, 0.6, 0.6 * (1.0 - k * 0.6)))
+			draw_rect(Rect2(-4, 0, 8, h), Color(1, 1, 0.92, 0.7 * (1.0 - k)))
