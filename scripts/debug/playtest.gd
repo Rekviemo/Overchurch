@@ -492,6 +492,52 @@ func sc_archivist_watch() -> void:
 	await _boss_watch("archive_heart", "from_halls", "archivist", ["WINDUP", "VOLLEY", "ERASE", "WALL", "ECHO", "ROLL", "SUMMON", "TRANSITION", "FADE_OUT"])
 
 
+## Своя страница: золотой лист в залпе отбивается ударом посоха, летит
+## обратно к архивариусу, тот теряет 2 и замирает (STAGGER).
+func sc_archivist_page() -> void:
+	await _go("archive_heart", "from_halls")
+	var boss: Node2D = world.room.get_node_or_null("archivist")
+	var p := world.player
+	Game.set_flag(StringName(String(boss.data["flag"]) + "_met"))
+	p.position = Vector2((float(boss.data["start_x"]) + 2.0) * WorldConst.TILE, p.position.y)
+	var page: Node2D = null
+	var swung := false
+	var staggered := false
+	var found := false
+	var hp0 := -1
+	for i in 60 * 40:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if boss.stage != BossBase.Stage.FIGHT:
+			continue
+		if page == null:
+			for c in world.room.get_children():
+				if c.get("golden") == true and c.get("returned") == false:
+					page = c
+					found = true
+					hp0 = boss.hp
+					print("  золотая страница t=%.1f" % (i / 60.0))
+		elif is_instance_valid(page) and not swung:
+			var chest: Vector2 = p.global_position + Vector2(0, -28)
+			p.facing = 1 if page.global_position.x > p.global_position.x else -1
+			if page.global_position.distance_to(chest) < 52.0:
+				swung = true
+				_press("attack", 2)
+				await _frames(12)
+				print("  отбита: ", page.get("returned") if is_instance_valid(page) else "исчезла")
+				await _shot("archivist_page_return")
+		if swung and boss.act == boss.A.STAGGER:
+			staggered = true
+			await _frames(20)
+			await _shot("archivist_page_stagger")
+			break
+	_check(found, "в залпе есть золотая страница")
+	_check(swung, "путник встретил её ударом")
+	_check(staggered, "страница вернулась, архивариус замер")
+	_check(hp0 - boss.hp >= 2, "своя страница отняла 2")
+	await _frames(60)
+
+
 func sc_singer_watch() -> void:
 	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
 

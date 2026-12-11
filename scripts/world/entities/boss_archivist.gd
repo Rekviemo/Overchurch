@@ -21,8 +21,11 @@ extends BossBase
 ##  III. «Чья это рука?»: + Забвение — стирание катится по полу волной от него
 ##      к дальней стене (спасают уступы или прыжок), + два вихря страниц.
 ##  После каждой атаки — окно, когда он стоит и его можно бить.
+##  Своя страница (этап 2): в каждом втором залпе одна страница золотая —
+##  его собственная. Отбей её ударом: она возвращается к нему, он теряет
+##  строку (−2) и на 2 с замирает, открытый для ударов.
 
-enum A { IDLE, FADE_OUT, FADE_IN, WINDUP, VOLLEY, ERASE, SUMMON, WALL, ECHO, ROLL, TRANSITION }
+enum A { IDLE, FADE_OUT, FADE_IN, WINDUP, VOLLEY, ERASE, SUMMON, WALL, ECHO, ROLL, TRANSITION, STAGGER }
 
 const SIZE := Vector2(36, 76)
 
@@ -36,6 +39,10 @@ var _float_t := 0.0
 var _gather := 0.0       # 0..1 — листы собираются у руки (замах залпа)
 var _wall_high := false
 var _echo: Echo = null
+var _volley_n := 0
+var _page_hint := false
+const PAGE_DAMAGE := 2
+const STAGGER_TIME := 2.2
 
 
 func _hurtbox_size() -> Vector2:
@@ -96,6 +103,13 @@ func _fight(delta: float) -> void:
 			if _t <= 0.0:
 				_gather = 0.0
 				_volley()
+		A.STAGGER:
+			if _t <= 0.0:
+				# Приходит в себя и перекладывается обратно на полку.
+				invulnerable = true
+				play("vanish")
+				Audio.play_sfx_id("pages_rustle")
+				_go(A.FADE_OUT, 0.4)
 		A.TRANSITION:
 			_alpha = 0.6 + 0.4 * absf(sin(_float_t * 8.0))
 			if _t <= 0.0:
@@ -168,14 +182,15 @@ func _pick_anchor() -> int:
 
 
 func _volley() -> void:
-	fire_volley(global_position)
+	_volley_n += 1
+	fire_volley(global_position, _volley_n % 2 == 1)
 	if _echo:
 		_echo.mirror_after(0.45)
 	_go(A.VOLLEY, 0.6)
 
 
 ## Веер листов из точки (ноги) в сторону путника; им же пользуется двойник.
-func fire_volley(feet: Vector2) -> void:
+func fire_volley(feet: Vector2, golden: bool = false) -> void:
 	var pl := player()
 	if pl == null:
 		return
@@ -188,6 +203,12 @@ func fire_volley(feet: Vector2) -> void:
 		p.position = from
 		p.velocity = Vector2.from_angle(aim + (i - (n - 1) * 0.5) * spread) * (3.6 if phase == 1 else 4.2) * U
 		p.homing = 0.0 if phase == 1 else 1.2
+		if golden and i == n / 2:
+			# Своя страница: медленнее, не доворачивает — её можно встретить ударом.
+			p.golden = true
+			p.boss = self
+			p.homing = 0.0
+			p.velocity *= 0.8
 		spawn(p)
 	Audio.play_sfx_id("pages_throw")
 
@@ -284,6 +305,46 @@ func _summon() -> void:
 	_go(A.SUMMON, 0.8)
 
 
+## Может ли сейчас принять свою страницу (не растворён, не между фазами).
+func can_take_page() -> bool:
+	return stage == Stage.FIGHT and not invulnerable and act != A.TRANSITION and act != A.STAGGER
+
+
+## Отбитая золотая страница долетела: теряет строку, замирает.
+func page_returned() -> void:
+	_gather = 0.0
+	set_contact(false)
+	Audio.play_sfx_id("archive_break", -4.0)
+	shake(0.25)
+	var ph := phase
+	take_hit(PAGE_DAMAGE, global_position)
+	if stage != Stage.FIGHT or phase != ph:
+		return   # фаза сменилась или бой окончен — у них своя постановка
+	flash = 0.25
+	play("hurt")
+	bark("ar_bark_page", 1.8)
+	_go(A.STAGGER, STAGGER_TIME)
+	# Теряет опору: соскальзывает с полки на пол, где до него можно дотянуться.
+	var low := position.y
+	for a in _anchors:
+		low = maxf(low, a.y)
+	if low > position.y + 4.0:
+		var tw := create_tween()
+		tw.tween_property(self, "position:y", low, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func() -> void: shake(0.2))
+
+
+## Золотая страница пролетела мимо: однажды подсказать, что её можно отбить.
+func page_missed() -> void:
+	if _page_hint or Game.has_flag(&"hint_golden_page"):
+		return
+	_page_hint = true
+	Game.set_flag(&"hint_golden_page")
+	var w := world()
+	if w and w.has_method("toast"):
+		w.toast(Dialogue.ui("hint_golden_page"), 3.5)
+
+
 func _on_phase(n: int) -> void:
 	# Смена фазы: замирает, говорит, потом перекладка.
 	for c in get_parent().get_children():
@@ -340,7 +401,14 @@ func _boss_draw() -> void:
 
 
 ## Замах залпа: листы стягиваются к поднятой руке и светлеют.
+## В оцепенении над головой медленно кружат выпавшие строки.
 func _draw_gather() -> void:
+	if act == A.STAGGER:
+		var top := Vector2(0, -SIZE.y - 8.0)
+		for i in 3:
+			var ang := _float_t * 2.2 + i * TAU / 3.0
+			var o := top + Vector2(cos(ang) * 14.0, sin(ang) * 4.0)
+			draw_line(o - Vector2(4, 0), o + Vector2(4, 0), Color(0.95, 0.82, 0.45, 0.85), 1.0)
 	if _gather <= 0.0:
 		return
 	var c := Vector2(0, -SIZE.y * 0.7)
@@ -358,6 +426,9 @@ func _draw_gather() -> void:
 class Page extends Area2D:
 	var velocity := Vector2.ZERO
 	var homing := 0.0
+	var golden := false
+	var returned := false
+	var boss: Node2D = null
 	var _age := 0.0
 
 	func _ready() -> void:
@@ -371,11 +442,39 @@ class Page extends Area2D:
 		var col := CollisionShape2D.new()
 		col.shape = shape
 		add_child(col)
+		if golden:
+			set_meta("hit_target", self)
+
+	## Удар по золотой странице: летит обратно к хозяину и больше не ранит.
+	func take_hit(_amount: int, _from: Vector2) -> void:
+		if not golden or returned:
+			return
+		returned = true
+		remove_meta("damage")
+		remove_meta("hit_target")
+		_age = 0.0
+		velocity = -velocity.normalized() * 7.0 * WorldConst.MOVE_UNIT
+		Audio.play_sfx_id("pages_throw", -2.0)
 
 	func _physics_process(delta: float) -> void:
 		if Game.is_input_locked():
 			return
 		_age += delta
+		if returned:
+			if not is_instance_valid(boss):
+				queue_free()
+				return
+			var to: Vector2 = boss.global_position + Vector2(0, -40) - global_position
+			velocity = velocity.lerp(to.normalized() * 8.0 * WorldConst.MOVE_UNIT, minf(1.0, 6.0 * delta))
+			position += velocity * delta
+			rotation += 14.0 * delta
+			if to.length() < 26.0 and boss.call("can_take_page"):
+				boss.call("page_returned")
+				queue_free()
+			elif _age > 5.0:
+				queue_free()
+			queue_redraw()
+			return
 		if homing > 0.0 and _age < 1.2:
 			var pl := get_tree().get_first_node_in_group("player") as Node2D
 			if pl:
@@ -384,10 +483,19 @@ class Page extends Area2D:
 		position += velocity * delta
 		rotation = velocity.angle()
 		if _age > 4.0:
+			if golden and is_instance_valid(boss):
+				boss.call("page_missed")
 			queue_free()
 		queue_redraw()
 
 	func _draw() -> void:
+		if golden:
+			var glow := 0.25 + 0.15 * sin(_age * 12.0)
+			draw_circle(Vector2.ZERO, 11.0, Color(1.0, 0.85, 0.4, glow))
+			draw_rect(Rect2(-6, -4, 12, 8), Color("#f2cf6a") if not returned else Color("#fff1c0"))
+			draw_line(Vector2(-4, -1), Vector2(4, -1), Color(0.45, 0.3, 0.1), 1.0)
+			draw_line(Vector2(-4, 2), Vector2(3, 2), Color(0.45, 0.3, 0.1), 1.0)
+			return
 		draw_rect(Rect2(-6, -4, 12, 8), Color("#e4d8b8"))
 		draw_line(Vector2(-4, -1), Vector2(4, -1), Color(0.3, 0.25, 0.2), 1.0)
 		draw_line(Vector2(-4, 2), Vector2(3, 2), Color(0.3, 0.25, 0.2), 1.0)
