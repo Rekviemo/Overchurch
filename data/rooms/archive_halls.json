@@ -246,6 +246,30 @@
    "message": "toast_health_up"
   },
   {
+   "type": "scripture",
+   "id": "keeper_portrait",
+   "x": 44,
+   "y": 13,
+   "scripture": "scr_chronicle_keeper_portrait",
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  },
+  {
+   "type": "scripture",
+   "id": "babel",
+   "x": 60,
+   "y": 23,
+   "scripture": "scr_babel_nonsense",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "scripture",
+   "id": "catalogue",
+   "x": 42,
+   "y": 64,
+   "scripture": "scr_cipher_catalogue",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
    "type": "npc",
    "id": "vedran",
    "x": 78,

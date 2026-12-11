@@ -84,6 +84,13 @@ def archive_halls():
         walker("scribe_1", 104, 64, kind="scribe"), walker("scribe_2", 66, 35, kind="scribe", dir=1),
         wisp("wisp_1", 60, 40),
         {"type": "pickup", "id": "vessel", "x": 4, "y": 35, "max_health": 1, "message": "toast_health_up"},
+        # Писания Архива, которые были написаны, но не стояли ни в одной комнате.
+        {"type": "scripture", "id": "keeper_portrait", "x": 44, "y": 13, "scripture": "scr_chronicle_keeper_portrait",
+         "prop": "res://assets/sprites/props/temple_hall/books.png"},
+        {"type": "scripture", "id": "babel", "x": 60, "y": 23, "scripture": "scr_babel_nonsense",
+         "prop": "res://assets/sprites/props/temple_hall/lectern.png"},
+        {"type": "scripture", "id": "catalogue", "x": 42, "y": 64, "scripture": "scr_cipher_catalogue",
+         "prop": "res://assets/sprites/props/temple_hall/lectern.png"},
         {"type": "npc", "id": "vedran", "x": 78, "y": 35, "dialogue": "part2_05_vedran_archive",
          "sprite": "res://assets/sprites/npc/vedran/vedran.json", "if": "!seal:memory"},
         {"type": "lift", "id": "lift", "x": 61, "y": 64, "w": 4, "to_y": 35, "mode": "ride", "speed": 3.5},
