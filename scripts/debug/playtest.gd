@@ -902,6 +902,21 @@ func sc_singer_breath() -> void:
 	_check(p.thread_target() != Vector2.INF, "с пола арены закладка в пределах нити")
 
 
+## Воздух комнат: пылинки/споры/пепел есть, в деревне нет.
+func sc_ambient() -> void:
+	for pair in [["archive_halls", "from_stairs", true], ["lower_galleries", "from_village", true],
+			["hourless_gallery", "from_gardens", true], ["lantern_village", "from_court", false], ["church_court", "from_village", true]]:
+		var spawn: String = pair[1]
+		if spawn == "":
+			await _go(pair[0], "default")
+		else:
+			await _go(pair[0], spawn)
+		await _frames(30)
+		var amb: Node = world.room.get_node_or_null("Ambient")
+		_check((amb != null) == pair[2], "%s: воздух %s" % [pair[0], "есть" if pair[2] else "нет"])
+		await _shot("ambient_" + String(pair[0]))
+
+
 ## Полая стена в колокольне: меч не берёт (глухой стук), Колокольный зов
 ## рушит; за ней ниша с запасом воска.
 func sc_hollow_wall() -> void:

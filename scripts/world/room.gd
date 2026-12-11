@@ -112,9 +112,63 @@ func build(id: String) -> bool:
 	_build_terrain()
 	_build_breakables()
 	_build_entities()
+	_build_ambient()
 	Game.flags_changed.connect(_refresh_conditions)
 	queue_redraw()
 	return true
+
+
+## Воздух комнаты (этап 2): редкие пылинки, споры, пепел — по местности.
+## В Галерее без часов и Неподвижных садах пыль висит неподвижно, пока цела
+## печать Времени; после неё — медленно оседает. "ambient": "none" отключает.
+const AMBIENT := {
+	"temple": {"color": Color(1.0, 0.88, 0.6, 0.32), "vel": Vector2(0, -3), "spread": 180.0, "speed": 5.0},
+	"spores": {"color": Color(0.72, 0.88, 0.72, 0.3), "vel": Vector2(0, -6), "spread": 40.0, "speed": 6.0},
+	"tower": {"color": Color(0.78, 0.76, 0.74, 0.3), "vel": Vector2(0, 7), "spread": 30.0, "speed": 8.0},
+	"mist": {"color": Color(0.62, 0.76, 0.92, 0.22), "vel": Vector2(4, 0), "spread": 60.0, "speed": 4.0},
+	"ash": {"color": Color(0.7, 0.68, 0.66, 0.3), "vel": Vector2(14, 4), "spread": 20.0, "speed": 12.0},
+	"frozen": {"color": Color(0.95, 0.9, 0.75, 0.4), "vel": Vector2.ZERO, "spread": 0.0, "speed": 0.0},
+}
+const AMBIENT_BY_LOCATION := {
+	"lower_galleries": "spores", "bell_tower": "tower", "cistern_halls": "mist", "wasteland": "ash",
+	"hourless_gallery": "frozen", "still_gardens": "frozen", "lantern_village": "none",
+}
+
+
+func _build_ambient() -> void:
+	var kind := String(data.get("ambient", AMBIENT_BY_LOCATION.get(String(data.get("location", "")), "temple")))
+	if kind == "frozen" and Game.is_seal_broken(&"time"):
+		kind = "tower"   # время пошло: пыль оседает
+	if not AMBIENT.has(kind):
+		return
+	var cfg: Dictionary = AMBIENT[kind]
+	var r := get_rect_px()
+	var p := CPUParticles2D.new()
+	p.name = "Ambient"
+	p.position = r.get_center()
+	p.amount = clampi(int(r.size.x * r.size.y / 9000.0), 12, 120)
+	p.lifetime = 7.0
+	p.preprocess = 7.0
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = r.size * 0.5
+	var v: Vector2 = cfg["vel"]
+	p.direction = v.normalized() if v != Vector2.ZERO else Vector2.UP
+	p.spread = float(cfg["spread"])
+	p.initial_velocity_min = float(cfg["speed"]) * 0.5
+	p.initial_velocity_max = float(cfg["speed"])
+	p.gravity = Vector2.ZERO
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 1.6
+	var g := Gradient.new()
+	var c: Color = cfg["color"]
+	g.set_color(0, Color(c, 0.0))
+	g.set_color(1, Color(c, 0.0))
+	g.add_point(0.25, c)
+	g.add_point(0.75, c)
+	p.color_ramp = g
+	p.z_index = 1
+	add_child(p)
+	p.emitting = true
 
 
 func get_rect_px() -> Rect2:
