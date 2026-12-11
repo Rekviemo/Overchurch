@@ -779,3 +779,77 @@ func sc_echo() -> void:
 	_check(got, "по мосту до ниши (сосуд)")
 	await _frames(60 * 8)
 	_check(not br.is_active(), "мост снова растаял")
+
+
+## Хранитель: таран перепрыгивается; гудящий Колокол от удара снизу
+## оглушает Хранителя у стены (окно ответа), молчащий — нет.
+func sc_bell_charge_resound() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var T := WorldConst.TILE
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	p.reset_state(Vector2(20 * T, 19 * T))
+	await _frames(20)
+	boss._start_fight()
+	await _frames(5)
+	# Таран: Хранитель справа, путник слева, прыжок, когда до него ~70 px.
+	boss.set("_charge_dir", -1)
+	boss.set("facing", -1)
+	boss.call("_go", boss.S.CHARGE_WINDUP, 0.6)
+	Game.set_health(Game.max_health)
+	var jumped := false
+	for i in 120:
+		await _frames(1)
+		var bx: float = boss.body_pos().x
+		if not jumped and boss.state == boss.S.CHARGE and bx - p.position.x < 120.0:
+			jumped = true
+			_press("jump", 20)
+		if boss.state == boss.S.WALL_STUN:
+			break
+	_check(Game.health == Game.max_health, "таран перепрыгивается")
+	_check(boss.state == boss.S.WALL_STUN, "таран — удар о стену, Хранитель оглушён")
+	await _shot("bw_wall_stun")
+	# Молчащий Колокол: удар снизу ничего не даёт.
+	boss.set("_hum", 0.0)
+	var hp0: int = boss.hp
+	p.reset_state(Vector2(22.5 * T, 19 * T))
+	await _frames(5)
+	_hold("move_up")
+	await _press("jump", 12)
+	await _press("attack", 2)
+	await _frames(20)
+	_release_all()
+	_check(boss.hp == hp0 and boss.state != boss.S.RESOUND, "молчащий Колокол не отвечает")
+	# Гудящий: таран снова, после удара о стену бьём Колокол.
+	await _frames(60)
+	boss.set("_hum", 2.5)
+	boss.call("_go", boss.S.WALL_STUN, 1.0)
+	p.reset_state(Vector2(22.5 * T, 19 * T))
+	await _frames(5)
+	_hold("move_up")
+	await _press("jump", 12)
+	await _press("attack", 2)
+	await _frames(10)
+	_release_all()
+	_check(boss.state == boss.S.RESOUND, "гудящий Колокол отвечает — Хранитель оглушён звоном")
+	_check(boss.hp <= hp0 - 2, "звон ранит Хранителя")
+	await _frames(20)
+	await _shot("bw_resound")
+	# С уступа Колокол тоже достаётся.
+	await _frames(200)
+	boss.call("_go", boss.S.WALL_STUN, 3.0)
+	boss.set("_hum", 2.5)
+	Game.set_health(Game.max_health)
+	p.reset_state(Vector2(16 * T, 15 * T))
+	await _frames(5)
+	p.facing = 1
+	_hold("move_right")
+	await _press("jump", 10)
+	_release_all()
+	_hold("move_up")
+	print("  с уступа: игрок ", p.position, " гул ", boss.get("_hum"), " state ", boss.S.keys()[boss.state])
+	await _press("attack", 2)
+	await _frames(15)
+	_release_all()
+	_check(float(boss.get("_hum")) == 0.0, "с уступа до Колокола дотянуться можно")

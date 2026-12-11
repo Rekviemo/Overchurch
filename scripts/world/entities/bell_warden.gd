@@ -44,7 +44,7 @@ extends RoomEntity
 
 enum S { WAIT, INTRO, IDLE, WALK, SLAM_WINDUP, SLAM, TOLL_WINDUP, TOLL,
 	LEAP_UP, LEAP_AIM, LEAP_LOCK, LEAP_FALL, LEAP_LAND, HOUR_UP, HOUR, HOUR_DROP,
-	KNEEL, TRANSITION, STAGGER, DEBRIS, DEAD, GONE }
+	KNEEL, TRANSITION, STAGGER, DEBRIS, CHARGE_WINDUP, CHARGE, WALL_STUN, RESOUND, DEAD, GONE }
 
 const SIZE := Vector2(44, 88)
 ## Цепи в листе bell_warden.json уходят за верх кадра: x относительно опоры.
@@ -86,6 +86,16 @@ var _hour_side := 1      # с какой стороны Колокола вис�
 var _glow := 0.0         # свечение цепей 0..1
 var _bark := ""
 var _bark_t := 0.0
+## Таран: разгон через арену до стены, удар о стену оглушает его.
+var _charge_dir := 1
+## Колокол гудит после звона, тарана и падения — если путник ударит по нему
+## в это время, Колокол отвечает и оглушает Хранителя (если тот рядом).
+const HUM_TIME := 2.6
+const RESOUND_REACH := 8.5   # U по горизонтали от Колокола
+var _hum := 0.0
+var _resound_ring := 0.0
+var _bell_area: Area2D
+var _bell_hint_shown := false
 
 var _hit_area: Area2D
 var _contact: Area2D
@@ -153,6 +163,18 @@ func setup() -> void:
 		_sprite.animation_finished.connect(_on_anim_finished)
 	Dialogue.event_fired.connect(_on_event)
 	_build_bar()
+	# Колокол — цель для удара путника (см. _bell_struck).
+	if not _bell_broken:
+		_bell_area = Area2D.new()
+		_bell_area.collision_layer = 0
+		_bell_area.collision_mask = 0
+		_bell_area.monitoring = false
+		var bt := BellTarget.new()
+		bt.warden = self
+		_bell_area.add_child(bt)
+		_bell_area.set_meta("hit_target", bt)
+		_bell_area.add_child(_rect_shape(Vector2(96, 100), _bell_pos + Vector2(0, 6)))
+		add_child(_bell_area)
 
 
 func _rect_shape(size: Vector2, at: Vector2) -> CollisionShape2D:
@@ -199,6 +221,8 @@ func _start_fight() -> void:
 	Game.set_flag(&"bell_warden_fight", true)
 	_set_contact(true)
 	_bar.visible = true
+	if _bell_area:
+		_bell_area.set_deferred("collision_layer", WorldConst.LAYER_ENEMIES)
 	_go(S.IDLE, 0.8)
 	RoomMusic.boss_started("boss_bell_warden_start")
 
@@ -238,8 +262,12 @@ func _go(s: S, t: float = 0.0) -> void:
 			_pose("strike", F_IMPACT)
 		S.STAGGER, S.TRANSITION:
 			_play("hurt")
-		S.KNEEL:
+		S.KNEEL, S.WALL_STUN, S.RESOUND:
 			_pose("death", 2)
+		S.CHARGE_WINDUP:
+			_pose("strike", 0)
+		S.CHARGE:
+			_pose("strike", 2)
 		S.LEAP_UP, S.HOUR_UP:
 			_pose("strike", 0)
 		S.IDLE, S.WALK:
@@ -292,6 +320,14 @@ func _physics_process(delta: float) -> void:
 	_t -= delta
 	_bark_t = maxf(_bark_t - delta, 0.0)
 	_glow = maxf(_glow - delta * 2.0, 0.0)
+	_hum = maxf(_hum - delta, 0.0)
+	_resound_ring = maxf(_resound_ring - delta, 0.0)
+	if _hum > 0.0 and not _bell_hint_shown and not Game.has_flag(&"hint_bell_resound"):
+		_bell_hint_shown = true
+		Game.set_flag(&"hint_bell_resound")
+		var hw := world()
+		if hw:
+			hw.toast(Dialogue.ui("hint_bell_resound"), 3.5)
 	var p := _player()
 	var px: float = p.global_position.x - get_parent().global_position.x if p else body_pos().x
 	var dx: float = px - body_pos().x
@@ -343,6 +379,7 @@ func _physics_process(delta: float) -> void:
 					_do_toll()
 				else:
 					_count_shown = 0
+					_hum = HUM_TIME
 					_go(S.IDLE, 0.7 * _k())
 		S.LEAP_UP:
 			_lift = lerpf(_lift, 340.0, 1.0 - exp(-delta * 7.0))
@@ -421,7 +458,103 @@ func _physics_process(delta: float) -> void:
 		S.STAGGER:
 			if _t <= 0.0:
 				_go(S.IDLE, 0.3)
+		S.CHARGE_WINDUP:
+			# Роет пол, цепи оттянуты назад: «сейчас пойдёт».
+			_glow = 0.6
+			if _sprite:
+				_sprite.position.x = sin(_t * 60.0) * 1.0
+				_sprite.rotation = -0.12 * _charge_dir
+			if int(_t * 10.0) % 3 == 0:
+				_dust_at(body_pos() + Vector2(-_charge_dir * 14.0, 0))
+			if _t <= 0.0:
+				if _sprite:
+					_sprite.position.x = 0.0
+				Audio.play_sfx_id("bell_bearer_attack")
+				_go(S.CHARGE, 0.0)
+		S.CHARGE:
+			facing = _charge_dir
+			_rig.position.x += _charge_dir * [10.0, 11.5, 12.5][phase - 1] * U * delta
+			if _sprite:
+				_sprite.rotation = 0.18 * _charge_dir
+			var half := SIZE.x * 0.5
+			var hit_wall := (_charge_dir > 0 and body_pos().x >= _x1 - half) or (_charge_dir < 0 and body_pos().x <= _x0 + half)
+			_clamp_to_arena()
+			if int(_bell_t * 20.0) % 2 == 0:
+				_dust_at(body_pos() + Vector2(-_charge_dir * 18.0, 0))
+			if hit_wall:
+				_wall_crash()
+		S.WALL_STUN:
+			if _t <= 0.0:
+				_set_contact(true)
+				_go(S.IDLE, 0.35)
+		S.RESOUND:
+			if _sprite:
+				_sprite.position.x = sin(_bell_t * 40.0) * 1.5 * clampf(_t, 0.0, 1.0)
+			if _t <= 0.0:
+				if _sprite:
+					_sprite.position.x = 0.0
+				_set_contact(true)
+				_go(S.IDLE, 0.3)
 	queue_redraw()
+
+
+## Таран упёрся в стену: башня вздрагивает, сверху камни, Колокол гудит.
+func _wall_crash() -> void:
+	if _sprite:
+		_sprite.rotation = 0.0
+	_set_contact(false)
+	var w := world()
+	if w:
+		w.shake(0.5)
+	Audio.play_sfx_id("hammer_slam")
+	Audio.play_sfx_id("bell_toll", -10.0)
+	_ring_bell(0.06)
+	_dust_at(body_pos() + Vector2(_charge_dir * SIZE.x * 0.5, -30))
+	# Камень — подальше от него: окно у стены для ответа не должно быть ловушкой.
+	if phase >= 2:
+		var xs: Array[float] = [body_pos().x - _charge_dir * randf_range(230.0, 300.0)]
+		_rubble(xs, 0.45)
+	_hum = HUM_TIME
+	_go(S.WALL_STUN, 1.5 * _k())
+
+
+## Путник ударил по Колоколу. Гудящий Колокол отвечает: звон оглушает
+## Хранителя, если тот рядом и на полу. Молчащий — глухо стукнет.
+func _bell_struck() -> void:
+	if state in [S.WAIT, S.INTRO, S.DEAD, S.GONE, S.TRANSITION] or _bell_broken:
+		return
+	if _hum <= 0.0:
+		_ring_bell(0.02)
+		return
+	_hum = 0.0
+	_resound_ring = 0.9
+	_ring_bell(0.14)
+	Audio.play_sfx_id("bell_toll", 2.0)
+	var w := world()
+	if w:
+		w.shake(0.3)
+		w.flash_screen(Color(1, 0.95, 0.8, 0.3), 0.25)
+	var near := absf(body_pos().x - (position.x + _bell_pos.x)) <= RESOUND_REACH * U
+	var grounded := _lift <= 1.0 and state not in [S.LEAP_UP, S.LEAP_AIM, S.LEAP_LOCK, S.LEAP_FALL, S.HOUR_UP, S.HOUR, S.HOUR_DROP]
+	if near and grounded:
+		_slam_area.set_deferred("collision_layer", 0)
+		_set_contact(false)
+		_combo = 0
+		_count = 0
+		_count_shown = 0
+		hp -= 2
+		_flash = 0.2
+		if _bar_ctrl:
+			_bar_ctrl.queue_redraw()
+		if hp <= 0:
+			_defeat()
+			return
+		_bark = Dialogue.ui("bw_bark_resound")
+		_bark_t = 1.6
+		_go(S.RESOUND, 2.4)
+		var want := 3 if hp <= int(max_hp / 3.0) else (2 if hp <= int(max_hp * 2.0 / 3.0) else 1)
+		if want > phase:
+			_change_phase(want)
 
 
 func _go_keep_anim(s: S, t: float) -> void:
@@ -444,12 +577,12 @@ func _choose_attack(dist: float) -> void:
 	var options: Dictionary = {}
 	match phase:
 		1:
-			options = {"slam": 6, "toll": 4} if close else {"walk": 6, "toll": 4}
+			options = {"slam": 5, "toll": 3, "charge": 2} if close else {"charge": 5, "toll": 3, "walk": 2}
 		_:
 			if close:
-				options = {"combo": 4, "count": 3, "leap": 3}
+				options = {"combo": 4, "count": 3, "leap": 2, "charge": 2}
 			else:
-				options = {"leap": 4, "count": 4, "walk": 2}
+				options = {"leap": 3, "count": 3, "charge": 4}
 	if phase == 3 and _since_hour >= 2:
 		_since_hour = 0
 		_begin_hour()
@@ -491,6 +624,16 @@ func _choose_attack(dist: float) -> void:
 			Audio.play_sfx_id("door_creak", -4.0)
 			_set_contact(false)
 			_go(S.LEAP_UP, 0.55)
+		"charge":
+			# Разгон к дальней от него стене, через путника.
+			var p := _player()
+			var px: float = p.global_position.x - get_parent().global_position.x if p else (_x0 + _x1) * 0.5
+			_charge_dir = 1 if px > body_pos().x else -1
+			if absf(px - body_pos().x) < 40.0:
+				_charge_dir = 1 if body_pos().x < (_x0 + _x1) * 0.5 else -1
+			facing = _charge_dir
+			Audio.play_sfx_id("bell_bearer_windup")
+			_go(S.CHARGE_WINDUP, 0.8 * _k())
 
 
 func _do_slam() -> void:
@@ -537,6 +680,7 @@ func _do_land() -> void:
 		_spawn_wave(body_pos() + Vector2(d * SIZE.x * 0.5, 0), d, 0.45)
 	# Сверху сыплется камень — в стороне от места падения, путник видит тени.
 	_rubble([body_pos().x + randf_range(70.0, 140.0) * (1 if randf() < 0.5 else -1)], 0.5)
+	_hum = HUM_TIME * 0.8
 	_go(S.LEAP_LAND, 1.1 * _k())
 	(_slam_area.get_child(0) as CollisionShape2D).set_deferred("shape", _slam_shape_default())
 
@@ -663,6 +807,9 @@ func _change_phase(to: int) -> void:
 	_slam_area.set_deferred("collision_layer", 0)
 	_lift = 0.0
 	_rig.position.y = 0.0
+	if _sprite:
+		_sprite.rotation = 0.0
+		_sprite.position.x = 0.0
 	_bark = Dialogue.ui("bw_bark_phase%d" % to)
 	_bark_t = 2.0
 	_ring_bell(0.12)
@@ -677,6 +824,9 @@ func _change_phase(to: int) -> void:
 func _defeat() -> void:
 	state = S.DEAD
 	_set_active_damage(false)
+	_hum = 0.0
+	if _bell_area:
+		_bell_area.set_deferred("collision_layer", 0)
 	_bar.visible = false
 	_count_shown = 0
 	Game.set_flag(&"bell_warden_fight", false)
@@ -844,6 +994,20 @@ func _apply_bell_broken() -> void:
 
 
 func _draw_bell() -> void:
+	if (_hum > 0.0 or _resound_ring > 0.0) and not _bell_broken:
+		var bc := _bell_pos + Vector2(0, 10)
+		if _hum > 0.0:
+			# Гудит: золотое свечение и дрожащие кольца — «ударь меня».
+			var k := clampf(_hum / HUM_TIME, 0.0, 1.0)
+			var pulse := 0.5 + 0.5 * sin(_bell_t * 12.0)
+			draw_circle(bc, 70.0, Color(1.0, 0.85, 0.45, (0.10 + 0.08 * pulse) * k))
+			for i in 2:
+				var r := 58.0 + fmod(_bell_t * 40.0 + i * 20.0, 40.0)
+				draw_arc(bc, r, 0.0, TAU, 36, Color(1.0, 0.9, 0.6, 0.35 * k * (1.0 - (r - 58.0) / 40.0)), 1.5)
+		if _resound_ring > 0.0:
+			var q := 1.0 - _resound_ring / 0.9
+			var rr := 40.0 + q * RESOUND_REACH * U
+			draw_arc(bc, rr, 0.0, TAU, 64, Color(1.0, 0.95, 0.75, 0.8 * (1.0 - q)), 3.0)
 	if _bell_sprite:
 		var top := _bell_sprite.position
 		draw_line(top, top + Vector2(0, -200), Color("#2a2622"), 3.0)
@@ -961,3 +1125,15 @@ class Rubble extends Area2D:
 			draw_rect(Rect2(-10, -2, 20, 3), Color(0, 0, 0, shadow))
 		draw_rect(Rect2(-9, _y - 9, 18, 18), Color("#5a5650"))
 		draw_rect(Rect2(-9, _y - 9, 18, 3), Color("#77736a"))
+
+
+## Колокол как цель удара: передаёт удар Хранителю.
+class BellTarget extends Node2D:
+	var warden: Node = null
+
+	func is_armored() -> bool:
+		return true
+
+	func take_hit(_amount: int, _from_pos: Vector2) -> void:
+		if is_instance_valid(warden):
+			warden._bell_struck()
