@@ -53,6 +53,8 @@ func setup() -> void:
 	hurt.add_child(hc)
 	body.add_child(hurt)
 
+	if not data.has("sprite"):
+		data["sprite"] = "res://assets/sprites/enemies/page_swirl/page_swirl.json"
 	_sprite = try_sprite("fly")
 	if _sprite:
 		remove_child(_sprite)
@@ -89,11 +91,25 @@ func take_hit(amount: int, from_pos: Vector2) -> void:
 	hp -= amount
 	_flash = 0.12
 	_knock = (body.global_position - from_pos).normalized() * 7.0 * U
+	if hp > 0 and _sprite and _sprite.sprite_frames.has_animation("hurt"):
+		_sprite.play("hurt")
+		_sprite.animation_finished.connect(func() -> void:
+			if not _dead and _sprite:
+				_sprite.play("fly"), CONNECT_ONE_SHOT)
 	if hp <= 0:
 		_dead = true
 		_flash = 0.0
 		DeathFx.disarm(body)
-		if _sprite:
+		if _sprite and _sprite.sprite_frames.has_animation("death"):
+			# Вихрь распадается: страницы разлетаются (кадры death) и тают.
+			_sprite.modulate = Color.WHITE
+			_sprite.play("death")
+			Audio.play_sfx_id("pages_rustle", -4.0)
+			var tw := create_tween()
+			tw.tween_interval(0.35)
+			tw.tween_property(self, "modulate:a", 0.0, 0.3)
+			await tw.finished
+		elif _sprite:
 			_sprite.modulate = Color.WHITE
 			await DeathFx.play(self, _sprite, DeathFx.away_from_player(self), true)
 		else:

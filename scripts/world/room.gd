@@ -48,6 +48,7 @@ const ENTITY_SCRIPTS := {
 	"acolyte": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"drowned": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"bell_bearer": preload("res://scripts/world/entities/enemy_foe.gd"),
+	"scribe": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"candle_wisp": preload("res://scripts/world/entities/candle_wisp.gd"),
 }
 

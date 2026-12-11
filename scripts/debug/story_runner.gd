@@ -465,7 +465,7 @@ func _save_load() -> void:
 
 # ------------------------------------------------------------------ 6. рядовые враги
 
-const ENEMY_TYPES := ["enemy_walker", "enemy_floater", "acolyte", "drowned", "bell_bearer", "candle_wisp"]
+const ENEMY_TYPES := ["enemy_walker", "enemy_floater", "acolyte", "drowned", "bell_bearer", "scribe", "candle_wisp"]
 
 
 ## Каждый враг каждой комнаты: путник рядом 2 с (враг замечает и атакует), затем удары до смерти.

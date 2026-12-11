@@ -6,9 +6,12 @@ extends RoomEntity
 ##  - "drowned"     — утопленник-паломник с багром: медленный, длинный выпад,
 ##                    может лежать в воде ("lurk": true) и подниматься рядом;
 ##  - "bell_bearer" — колокононосец: тяжёлый, не отлетает от ударов,
-##                    бьёт колоколом о пол, по полу в обе стороны идут волны.
+##                    бьёт колоколом о пол, по полу в обе стороны идут волны;
+##  - "scribe"      — переписчик Архива: держит дистанцию, замахивается пером
+##                    и швыряет кляксу чернил по дуге; клякса растекается лужей.
 ## {"type":"acolyte"|"drowned"|"bell_bearer","x":..,"y":..,"dir":-1|1,
 ##  "hp":?, "speed":? (U/с), "sight":? (U), "lurk":?, "sprite":? }
+## Тип "scribe" тоже сюда (дальний бой).
 
 const KINDS := {
 	"acolyte": {"hp": 3, "speed": 2.0, "chase": 2.8, "sight": 7.0, "reach": 1.4,
@@ -20,6 +23,9 @@ const KINDS := {
 	"bell_bearer": {"hp": 8, "speed": 0.9, "chase": 1.3, "sight": 8.0, "reach": 1.8,
 		"windup": 0.95, "active": 0.2, "recover": 1.1, "size": Vector2(30, 54),
 		"hit": Vector2(56, 40), "hit_dy": -20.0, "lunge": 0.0, "armor": true},
+	"scribe": {"hp": 3, "speed": 1.0, "chase": 1.6, "sight": 9.0, "reach": 8.0,
+		"windup": 0.6, "active": 0.1, "recover": 0.8, "size": Vector2(20, 50),
+		"hit": Vector2(4, 4), "hit_dy": -30.0, "lunge": 0.0, "armor": false, "ranged": true, "keep": 3.5},
 }
 
 enum St { LURK, RISE, PATROL, CHASE, WINDUP, ACTIVE, RECOVER, DEAD }
@@ -74,7 +80,7 @@ func setup() -> void:
 
 	# Зона удара по нарисованному оружию: кадр 2 анимации attack (фаза ACTIVE).
 	var art := SpriteFramesLoader.opaque_rect(String(data["sprite"]), "attack", 2)
-	if art.size != Vector2.ZERO:
+	if art.size != Vector2.ZERO and not cfg.get("ranged", false):
 		var reach := art.end.x + 2.0
 		var top := art.position.y
 		# Оружие — верхние две трети фигуры перед телом; по высоте как раньше, если кадр узкий.
@@ -149,17 +155,24 @@ func _physics_process(delta: float) -> void:
 			elif st == St.CHASE and (to_p == Vector2.INF or absf(to_p.x) > cfg["sight"] * U * 1.5):
 				st = St.PATROL
 			var spd: float = (cfg["chase"] if st == St.CHASE else cfg["speed"]) * U
+			var move_dir := dir
+			# Дальний бой: не подходит вплотную, а пятится, держа дистанцию.
+			if cfg.get("ranged", false) and st == St.CHASE and absf(to_p.x) < float(cfg["keep"]) * U:
+				move_dir = -dir
 			if _knock > 0.0:
 				_knock -= delta
 				body.velocity.x = move_toward(body.velocity.x, 0.0, 30.0 * U * delta)
 			else:
-				body.velocity.x = dir * spd
-				if _edge_ahead():
+				body.velocity.x = move_dir * spd
+				if cfg.get("ranged", false) and st == St.CHASE and absf(to_p.x) < float(cfg["reach"]) * U and absf(to_p.x) >= float(cfg["keep"]) * U:
+					body.velocity.x = 0.0   # на нужной дистанции стоит и целится
+				if _edge_ahead(move_dir):
 					if st == St.PATROL:
 						dir = -dir
 					else:
 						body.velocity.x = 0.0
-			if st == St.CHASE and _cool <= 0.0 and absf(to_p.x) < (cfg["reach"] + 0.6) * U and absf(to_p.y) < 1.6 * U:
+			var vert: float = 4.0 if cfg.get("ranged", false) else 1.6
+			if st == St.CHASE and _cool <= 0.0 and absf(to_p.x) < (cfg["reach"] + 0.6) * U and absf(to_p.y) < vert * U:
 				_begin(St.WINDUP)
 		St.WINDUP:
 			body.velocity.x = move_toward(body.velocity.x, 0.0, 30.0 * U * delta)
@@ -180,11 +193,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func _edge_ahead() -> bool:
+func _edge_ahead(d: int = 0) -> bool:
+	if d == 0:
+		d = dir
 	if not room or not body.is_on_floor():
 		return false
 	var half: float = cfg["size"].x * 0.5 + 2.0
-	var ahead := body.global_position + Vector2(dir * half, 0.0)
+	var ahead := body.global_position + Vector2(d * half, 0.0)
 	return body.is_on_wall() or not room.is_solid_at(ahead + Vector2(0, 4)) \
 			or room.cell_at(ahead + Vector2(0, -4)) == "#" or room.is_hazard_near(ahead + Vector2(0, -2), 4.0)
 
@@ -202,6 +217,8 @@ func _begin(s: St) -> void:
 			Audio.play_sfx_id("%s_attack" % kind)
 			if kind == "bell_bearer":
 				_slam()
+			elif kind == "scribe":
+				_throw_ink()
 		St.RECOVER:
 			_hit.collision_layer = 0
 			if kind == "acolyte":
@@ -219,6 +236,22 @@ func _slam() -> void:
 		wave.room = room
 		wave.position = body.global_position + Vector2(d * 20, 0) - get_parent().global_position
 		get_parent().add_child(wave)
+
+
+## Клякса по дуге туда, где путник будет через ~0.8 с (с небольшим упреждением).
+func _throw_ink() -> void:
+	_hit.collision_layer = 0
+	var p := _player()
+	if p == null:
+		return
+	var ink := Ink.new()
+	ink.room = room
+	var from: Vector2 = body.global_position + Vector2(dir * 14, -44) - get_parent().global_position
+	var target: Vector2 = p.global_position + Vector2(p.velocity.x * 0.35, 0) - get_parent().global_position
+	ink.position = from
+	var t := 0.8
+	ink.velocity = Vector2((target.x - from.x) / t, (target.y - from.y - 0.5 * Ink.GRAV * t * t) / t)
+	get_parent().add_child(ink)
 
 
 ## Облачко ладана там, где прошёл взмах кадила.
@@ -367,6 +400,67 @@ class Shock extends Area2D:
 		for i in 3:
 			var h := 14.0 - i * 4.0
 			draw_line(Vector2(-i * 5 * dir, 0), Vector2(-i * 5 * dir, -h), Color(0.9, 0.8, 0.55, a * (1.0 - i * 0.3)), 2.0)
+
+
+## Клякса чернил: летит по дуге, на полу растекается лужей (ранит 1.2 с), потом сохнет.
+class Ink extends Area2D:
+	const GRAV := 700.0
+	var room: Room
+	var velocity := Vector2.ZERO
+	var _puddle := -1.0
+	var _life := 0.0
+
+	func _ready() -> void:
+		collision_layer = WorldConst.LAYER_ENEMIES
+		collision_mask = 0
+		monitoring = false
+		set_meta("damage", 1)
+		set_meta("boss_projectile", true)
+		var s := CircleShape2D.new()
+		s.radius = 5.0
+		var c := CollisionShape2D.new()
+		c.shape = s
+		add_child(c)
+
+	func _physics_process(delta: float) -> void:
+		_life += delta
+		if _puddle >= 0.0:
+			_puddle += delta
+			if _puddle > 1.2:
+				collision_layer = 0
+			if _puddle > 1.7:
+				queue_free()
+			queue_redraw()
+			return
+		velocity.y += GRAV * delta
+		position += velocity * delta
+		if _life > 3.0:
+			queue_free()
+			return
+		if room and velocity.y > 0.0 and room.is_solid_at(global_position + Vector2(0, 5)):
+			# Лужа: плоская зона на полу.
+			_puddle = 0.0
+			position.y = floorf((global_position.y + 5.0) / WorldConst.TILE) * WorldConst.TILE - get_parent().global_position.y
+			var sh := RectangleShape2D.new()
+			sh.size = Vector2(26, 6)
+			(get_child(0) as CollisionShape2D).set_deferred("shape", sh)
+			(get_child(0) as CollisionShape2D).set_deferred("position", Vector2(0, -3))
+			Audio.play_sfx_id("wax_drop", -6.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var ink := Color(0.08, 0.05, 0.1, 0.95)
+		if _puddle >= 0.0:
+			var k := clampf(_puddle / 0.15, 0.0, 1.0)
+			var a := 1.0 if _puddle < 1.2 else clampf(1.0 - (_puddle - 1.2) / 0.5, 0.0, 1.0)
+			draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.22))
+			draw_circle(Vector2.ZERO, 6.0 + 8.0 * k, Color(ink, ink.a * a))
+			draw_set_transform(Vector2.ZERO)
+			draw_rect(Rect2(-3, -2, 2, 1), Color(0.55, 0.2, 0.25, 0.6 * a))
+			return
+		draw_circle(Vector2.ZERO, 4.0, ink)
+		draw_circle(Vector2(-1, -1), 1.5, Color(0.5, 0.2, 0.3, 0.9))
+		draw_line(Vector2.ZERO, -velocity.normalized() * 7.0, Color(ink, 0.5), 2.0)
 
 
 ## Облачко ладана: ранит 1.2 с, потом рассеивается.

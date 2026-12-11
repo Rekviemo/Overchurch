@@ -5,6 +5,7 @@ extends Node
 ## Без аргументов — все сценарии. Печатает "PLAY ok/FAIL ..." и "PLAY DONE ok=N fail=M".
 ## С окном (без --headless) и аргументом shots=<папка> сохраняет снимки экрана.
 
+const FOE := preload("res://scripts/world/entities/enemy_foe.gd")
 const BW := preload("res://scripts/world/entities/bell_warden.gd")
 
 var world: World
@@ -400,3 +401,34 @@ func sc_attack_feel() -> void:
 	p.reset_state(Vector2(23.5 * WorldConst.TILE, 14 * WorldConst.TILE))
 	await _frames(30)
 	_check(Game.has_flag(&"hint_drop"), "подсказка «спрыгнуть» показана")
+
+
+## Переписчик: держит дистанцию, бросает кляксу, клякса растекается лужей; вихрь страниц со спрайтом.
+func sc_scribe() -> void:
+	await _go("archive_stairs", "from_halls")
+	_check(world.room.get_node_or_null("scribe_1") != null, "переписчик на лестнице")
+	await _go("archive_halls", "from_heart")
+	var sc: Node2D = world.room.get_node_or_null("scribe_2")
+	var p := world.player
+	var b: Node2D = sc.get("body")
+	p.reset_state(b.global_position + Vector2(130, 0))
+	var threw := false
+	var puddle := false
+	var min_d := 9999.0
+	for i in 360:
+		Game.set_health(Game.max_health)
+		await _frames(1)
+		min_d = minf(min_d, absf((sc.get("body") as Node2D).global_position.x - p.global_position.x))
+		for n in world.room.get_children():
+			if n is FOE.Ink:
+				threw = true
+				if n.get("_puddle") >= 0.0:
+					puddle = true
+		if i == 90:
+			await _shot("scribe_throw")
+	_check(threw, "бросил кляксу")
+	_check(puddle, "клякса растеклась лужей")
+	print("  ближе всего подошёл: ", min_d)
+	_check(min_d > 3.0 * WorldConst.MOVE_UNIT - 8.0, "держит дистанцию")
+	var fl: Node = world.room.get_node_or_null("pages_1")
+	_check(fl != null and fl.get("_sprite") != null, "у вихря страниц есть спрайт")

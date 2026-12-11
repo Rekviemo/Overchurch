@@ -229,6 +229,14 @@ def draw_item(d, item, hf, hb, ang, h):
         d.line([tuple(hf), tuple(hf + [6, -5])], fill=P['L']); d.line([tuple(hf), tuple(hf + [7, -3])], fill=P['l'])
     elif item == 'leaf':
         d.polygon([tuple(hf + [-1, -1]), tuple(hf + [2, -5]), tuple(hf + [4, -1])], fill=(197, 138, 52, 255)); d.point(tuple(hf + [2, -3]), fill=(246, 221, 146, 255))
+    elif item == 'quill':
+        # длинное перо переписчика с каплей чернил на кончике
+        a = np.radians(ang if ang is not None else 60)
+        tip = hf + np.array([np.cos(a) * 14, -np.sin(a) * 14])
+        d.line([tuple(hf), tuple(tip)], fill=P['W'])
+        d.line([tuple(hf + [1, 0]), tuple(tip + [1, 1])], fill=P['L'])
+        d.point(tuple(hf - (tip - hf) * 0.15), fill=P['D'])
+        d.ellipse([hf[0] - 2, hf[1] + 1, hf[0] + 1, hf[1] + 4], fill=P['K'])
     elif item == 'bell':
         c = hb + np.array([-9, -6 * h])
         d.polygon([(c[0] - 10, c[1] + 14), (c[0] - 7, c[1] + 1), (c[0], c[1] - 2), (c[0] + 7, c[1] + 1), (c[0] + 10, c[1] + 14)], fill=P['Y0'])

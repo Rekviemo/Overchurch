@@ -41,6 +41,7 @@ def archive_stairs():
         floater("pages_1", 24, 20),
         floater("pages_2", 12, 36),
         floater("pages_3", 33, 38),
+        walker("scribe_1", 34, 27, kind="scribe"),
     ]
     save("archive_stairs", r, "archive_stairs", [7, 0],
          {"right": {"room": "archive_halls", "spawn": "from_stairs"}}, entities,
@@ -78,7 +79,9 @@ def archive_halls():
         {"type": "door", "id": "to_reading", "x": 32, "y": 13, "target_room": "reading_rooms", "target_spawn": "from_halls"},
         floater("pages_1", 40, 26), floater("pages_2", 78, 28), floater("pages_3", 95, 50, hp=3),
         floater("pages_4", 30, 50),
-        walker("acolyte_1", 92, 35, hp=3), walker("acolyte_2", 80, 64, hp=4), walker("bearer_1", 104, 64, kind="bell_bearer"),
+        walker("acolyte_1", 92, 35, hp=3), walker("acolyte_2", 80, 64, hp=4),
+        # Колокононосец здесь был не к месту (Архив — не колокольня): переписчики с чернилами.
+        walker("scribe_1", 104, 64, kind="scribe"), walker("scribe_2", 66, 35, kind="scribe", dir=1),
         wisp("wisp_1", 60, 40),
         {"type": "pickup", "id": "vessel", "x": 4, "y": 35, "max_health": 1, "message": "toast_health_up"},
         {"type": "npc", "id": "vedran", "x": 78, "y": 35, "dialogue": "part2_05_vedran_archive",
