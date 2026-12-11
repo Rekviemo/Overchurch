@@ -301,6 +301,17 @@ func is_armored() -> bool:
 	return bool(cfg.get("armor", false))
 
 
+## Колокольный зов оглушает: стоит, не атакует.
+func bell_stun(t: float) -> void:
+	if hp <= 0:
+		return
+	_knock = maxf(_knock, t)
+	body.velocity.x = 0.0
+	if st in [St.WINDUP, St.ACTIVE]:
+		_hit.collision_layer = 0
+		st = St.CHASE
+	_cool = maxf(_cool, t)
+
 func take_hit(amount: int, from_pos: Vector2) -> void:
 	if st == St.DEAD or st == St.LURK:
 		return

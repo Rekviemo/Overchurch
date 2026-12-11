@@ -43,6 +43,7 @@ func _ready() -> void:
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(func() -> void: shake(0.18))
+	Game.ability_granted.connect(_on_ability_granted)
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -175,10 +176,25 @@ func flash_screen(c: Color, seconds: float = 0.5) -> void:
 ## Один раз за игру, в момент, когда приём впервые пригодится (как надписи в Hollow Knight):
 ## спуск с уступа, удар вниз с отскоком, удар вверх по летуну. Флаги hint_* сохраняются.
 var _hint_cool := 0.0
+## Новые способности от печатей объявляются, когда сцена отпустит управление.
+var _ability_news: Array[String] = []
+
+
+func _on_ability_granted(id: StringName) -> void:
+	var key := "toast_ability_" + String(id)
+	if Dialogue.ui(key) != key:
+		_ability_news.append(key)
 
 
 func _tick_hints() -> void:
 	if Game.is_input_locked() or player == null:
+		return
+	if not _ability_news.is_empty():
+		var keys := {}
+		for a in Game.ACTION_ORDER:
+			keys[String(a)] = Game.key_name(a)
+		toast(Dialogue.ui(_ability_news.pop_front(), keys), 6.0)
+		_hint_cool = 6.0
 		return
 	_hint_cool = maxf(_hint_cool - get_physics_process_delta_time(), 0.0)
 	if _hint_cool > 0.0:

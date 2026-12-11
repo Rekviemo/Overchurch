@@ -181,6 +181,7 @@ func _physics_process(delta: float) -> void:
 	var hold_down := false
 	var hold_up := false
 	var want_dash := false
+	var want_call := false
 	var hold_heal := false
 	if not locked and _stun <= 0.0:
 		input_x = Input.get_axis("move_left", "move_right")
@@ -194,6 +195,7 @@ func _physics_process(delta: float) -> void:
 			want_interact = Input.is_action_just_pressed("interact")
 			want_pass = Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
 			want_dash = Input.is_action_just_pressed("dash")
+			want_call = Input.is_action_just_pressed("call")
 		hold_heal = Input.is_action_pressed("heal")
 
 	# --- Воск: лечение стоя ---
@@ -214,6 +216,17 @@ func _physics_process(delta: float) -> void:
 			_spawn_dust(0.4)
 	else:
 		_heal_t = 0.0
+
+	# --- Колокольный зов (печать Порядка): тратит воск, звенит вокруг ---
+	if want_call and Game.has_ability(&"bell_call") and Game.wax >= Game.WAX_HEAL and _heal_t <= 0.0:
+		Game.add_wax(-Game.WAX_HEAL)
+		var bc := BellCall.new()
+		bc.room = room if room else get_parent()
+		bc.position = position
+		get_parent().add_child(bc)
+		var w := get_tree().get_first_node_in_group("world")
+		if w:
+			w.shake(0.1)
 
 	# --- Рывок ---
 	if is_on_floor():

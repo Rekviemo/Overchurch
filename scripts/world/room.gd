@@ -50,6 +50,7 @@ const ENTITY_SCRIPTS := {
 	"bell_bearer": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"scribe": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"candle_wisp": preload("res://scripts/world/entities/candle_wisp.gd"),
+	"chime": preload("res://scripts/world/entities/chime.gd"),
 }
 
 const FG_SHADER := preload("res://assets/shaders/fg_seethrough.gdshader")

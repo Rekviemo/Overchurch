@@ -79,6 +79,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Колокольный зов оглушает: стоит, не атакует.
+func bell_stun(t: float) -> void:
+	if hp <= 0:
+		return
+	_knock = maxf(_knock, t)
+	body.velocity.x = 0.0
+
 func take_hit(amount: int, from_pos: Vector2) -> void:
 	if _dead:
 		return

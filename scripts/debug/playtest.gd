@@ -634,3 +634,70 @@ func sc_dash() -> void:
 	await _frames(30)
 	_check(Game.wax_max == 12, "оплывшая свеча: запас воска 12")
 	await _shot("dash_ledge")
+
+
+## Колокольный зов: без способности/воска нет; будит немой колокольчик (меч —
+## нет), открывает келью; ранит и оглушает врага; рушит треснувшую стену.
+func sc_bell_call() -> void:
+	var T := WorldConst.TILE
+	await _go("galleries_deep", "from_galleries")
+	var p := world.player
+	var chime: Node2D = world.room.get_node_or_null("chime_deep")
+	_check(chime != null, "немой колокольчик в глубине галерей")
+	for e in _enemies():
+		if "hp" in e:
+			e.queue_free()   # проверяем колокольчик, не бой
+	p.reset_state(chime.global_position + Vector2(-40, 0))
+	p.facing = 1
+	await _frames(10)
+	print("  после установки: ", p.global_position, " floor ", p.is_on_floor())
+	_press("attack", 2)
+	await _frames(25)
+	_check(not Game.has_flag(&"chime_deep"), "меч колокольчик не будит")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(30)
+	_check(not Game.has_flag(&"chime_deep") and Game.wax == 3, "без Колокольного зова ничего")
+	Game.grant_ability(&"bell_call")
+	await _frames(400)   # объявление способности
+	print("  ввод заблокирован: ", Game.is_input_locked(), " игрок ", p.global_position, " колокольчик ", chime.global_position, " wax ", Game.wax)
+	Game.set_wax(2)
+	_press("call", 2)
+	await _frames(30)
+	_check(not Game.has_flag(&"chime_deep"), "без воска зов не звучит")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(40)
+	print("  wax после зова: ", Game.wax, " flag ", Game.has_flag(&"chime_deep"))
+	_check(Game.has_flag(&"chime_deep") and Game.wax == 0, "зов будит колокольчик, тратит 3 воска")
+	var g: Node = world.room.get_node_or_null("vault_gate")
+	await _frames(30)
+	_check(g != null and g.get("_open") == true, "решётка кельи открылась")
+	await _shot("bell_call_vault")
+	# Враг.
+	await _go("lower_galleries", "from_village")
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	p.reset_state(b.global_position + Vector2(-50, 0))
+	await _frames(3)
+	var hp0: int = foe.get("hp")
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(16)
+	_check(int(foe.get("hp")) == hp0 - 2, "зов ранит врага на 2")
+	_check(float(foe.get("_knock")) > 0.8, "и оглушает")
+	await _shot("bell_call_foe")
+	# Треснувшая стена (клетки 'B' x=10, y=36..41).
+	p.reset_state(Vector2(13 * T, 42 * T))
+	await _frames(10)
+	Game.set_wax(3)
+	_press("call", 2)
+	await _frames(30)
+	var broken := false
+	for k in Game.flags:
+		if String(k).begins_with("broken_lower_galleries"):
+			broken = true
+	_check(broken, "зов рушит треснувшую стену")
+	Game.new_game()
+	Game.break_seal(&"order")
+	_check(Game.has_ability(&"bell_call"), "печать Порядка даёт Колокольный зов")

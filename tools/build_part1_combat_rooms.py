@@ -192,7 +192,16 @@ def galleries_deep():
     r.box(50, 41, 54, 41, "^")
     r.plat(30, 36, 36)
     r.plat(40, 46, 30)
+    # Звонница Ведрана (после печати Порядка): замурованная келья в верхнем углу,
+    # решётку открывает немой колокольчик на ярусе — только Колокольным зовом.
+    r.box(2, 2, 14, 11)
+    r.clear(4, 6, 13, 9)
+    r.clear(14, 6, 14, 9)
+    r.plat(16, 22, 14)
     entities = [
+        {"type": "chime", "id": "chime_deep", "x": 30, "y": 17, "flag": "chime_deep", "hang": 2},
+        {"type": "gate", "id": "vault_gate", "x": 14, "y": 6, "w": 1, "h": 4, "open_if": "chime_deep"},
+        {"type": "pickup", "id": "vault_vessel", "x": 8, "y": 9, "max_health": 1, "message": "toast_health_up"},
         {"type": "spawn", "id": "from_galleries", "x": 3, "y": 41},
         {"type": "spawn", "id": "from_upper", "x": 62, "y": 11},
         {"type": "spawn", "id": "from_tower", "x": 76, "y": 11},
