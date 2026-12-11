@@ -107,6 +107,12 @@ const THREAD_MAX := 0.7
 var _thread_t := 0.0
 var _thread_to := Vector2.ZERO
 var _thread_last := Vector2.INF   # закладка, к которой только что притянулись
+var _thread_node: Node = null     # цель нити (закладка или летучий враг)
+## «Проскальзывание»: во время рывка и полёта на нити (и чуть после) касания
+## врагов и их удары не ранят. Шипы и пропасти ранят всегда.
+var _graze := 0.0
+const DASH_GRAZE := 0.06
+const THREAD_GRAZE := 0.3
 
 var last_safe_position := Vector2.ZERO
 var room: Room = null   # текущая комната, выставляет WorldController
@@ -244,6 +250,7 @@ func _physics_process(delta: float) -> void:
 		if a != Vector2.INF:
 			_thread_to = a
 			_thread_last = a
+			_thread_node = _thread_pick
 			_thread_t = THREAD_MAX
 			_dash_t = 0.0
 			_heal_t = 0.0
@@ -251,12 +258,31 @@ func _physics_process(delta: float) -> void:
 			Audio.play_sfx_id("pages_throw", -6.0)
 	if _thread_t > 0.0:
 		_thread_t -= delta
+		_graze = maxf(_graze, THREAD_GRAZE)
+		# Летучий враг движется — нить следует за ним; погиб — нить рвётся.
+		var foe := _thread_node != null and is_instance_valid(_thread_node) and _thread_node.has_method("thread_struck")
+		if _thread_node != null and is_instance_valid(_thread_node) and _thread_node.is_in_group("thread_anchor"):
+			var pp: Vector2 = _thread_node.pull_point()
+			if pp != Vector2.INF:
+				_thread_to = pp
 		var chest := global_position + Vector2(0, -body_size.y * 0.55)
 		var to := _thread_to - chest
-		if to.length() < 14.0 or _thread_t <= 0.0 or (is_on_wall() and _thread_t < THREAD_MAX - 0.1):
+		if to.length() < (18.0 if foe else 14.0) or _thread_t <= 0.0 or (is_on_wall() and _thread_t < THREAD_MAX - 0.1):
 			_thread_t = 0.0
 			var d := to.normalized() if to.length() > 0.1 else Vector2(facing, 0)
-			velocity = Vector2(d.x * 7.0 * U, minf(d.y * 7.0 * U, -6.0 * U))
+			if foe and to.length() < 24.0:
+				# Отталкивание от врага: его отбрасывает вниз-назад, путника — вверх.
+				_thread_node.call("thread_struck", d)
+				velocity = Vector2(d.x * 6.0 * U, -10.5 * U)
+				_thread_last = Vector2.INF
+				_spawn_dust(0.4)
+				Audio.play_sfx_id("enemy_hit", -6.0)
+				var w := get_tree().get_first_node_in_group("world")
+				if w and w.has_method("hit_stop"):
+					w.hit_stop(0.05)
+			else:
+				velocity = Vector2(d.x * 7.0 * U, minf(d.y * 7.0 * U, -6.0 * U))
+			_thread_node = null
 			_air_dash = true
 			_jumping = false
 		else:
@@ -281,6 +307,7 @@ func _physics_process(delta: float) -> void:
 			facing = int(_dash_dir)
 		_dash_t = DASH_TIME
 		_dash_cd = DASH_COOLDOWN
+		_graze = DASH_TIME + DASH_GRAZE
 		if not is_on_floor():
 			_air_dash = false
 		_jumping = false
@@ -400,6 +427,7 @@ func _tick_timers(delta: float) -> void:
 	_attack_show = maxf(_attack_show - delta, 0.0)
 	_update_swing(delta)
 	_invuln = maxf(_invuln - delta, 0.0)
+	_graze = maxf(_graze - delta, 0.0)
 	_stun = maxf(_stun - delta, 0.0)
 	if _drop_timer > 0.0:
 		_drop_timer -= delta
@@ -580,12 +608,14 @@ func _check_hurtbox() -> void:
 			hit_hazard()
 			return
 		if a.has_meta("damage"):
+			if _graze > 0.0:
+				continue
 			take_damage(int(a.get_meta("damage")), a.global_position)
 			return
 
 
 func take_damage(amount: int, from_pos: Vector2) -> void:
-	if _invuln > 0.0:
+	if _invuln > 0.0 or _graze > 0.0:
 		return
 	_invuln = invuln_time
 	_stun = hurt_stun_time
@@ -700,6 +730,17 @@ func _update_visual() -> void:
 func _draw() -> void:
 	if not _sprite:
 		_draw_placeholder()
+	if _thread_t <= 0.0 and Game.has_ability(&"thread") and not Game.is_input_locked():
+		# Прицел Нити: тонкие уголки вокруг того, за что зацепится нить.
+		var tp := thread_target()
+		if tp != Vector2.INF:
+			var o := tp - global_position
+			var r := 7.0 + sin(Time.get_ticks_msec() * 0.008) * 1.0
+			var col := Color(0.92, 0.88, 1.0, 0.55)
+			for i in 4:
+				var ang := i * TAU / 4.0 + PI / 4.0
+				var cdir := Vector2(cos(ang), sin(ang))
+				draw_line(o + cdir * r, o + cdir * (r + 3.0), col, 1.0)
 	if _thread_t > 0.0:
 		var chest := Vector2(0, -body_size.y * 0.55)
 		var tgt := _thread_to - global_position
@@ -743,14 +784,20 @@ func _draw_placeholder() -> void:
 
 ## Ближайшая закладка в пределах нити и прямой видимости (Vector2.INF — нет).
 ## Те, что впереди по взгляду, предпочтительнее.
+var _thread_pick: Node = null
+
+
 func thread_target() -> Vector2:
 	var chest := global_position + Vector2(0, -body_size.y * 0.55)
 	var best := Vector2.INF
 	var best_score := INF
+	_thread_pick = null
 	for n in get_tree().get_nodes_in_group("thread_anchor"):
 		if not n.is_visible_in_tree():
 			continue
 		var p: Vector2 = n.pull_point()
+		if p == Vector2.INF:
+			continue
 		var d := p.distance_to(chest)
 		if d > THREAD_RANGE * U or d < 10.0 or p.distance_to(_thread_last) < 1.0:
 			continue
@@ -760,6 +807,7 @@ func thread_target() -> Vector2:
 		if score < best_score:
 			best_score = score
 			best = p
+			_thread_pick = n
 	return best
 
 

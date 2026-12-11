@@ -744,6 +744,69 @@ func sc_thread() -> void:
 	_check(a == Vector2.INF or a.y < 14 * T, "сквозь пол галереи нить не идёт")
 
 
+## Способности в бою: рывок проходит сквозь врага без урона; Нить цепляется
+## за летучего врага, путник отталкивается от него вверх, а врага отбрасывает.
+func sc_ability_combat() -> void:
+	await _go("lower_galleries", "from_village")
+	var p := world.player
+	Game.grant_ability(&"dash")
+	await _frames(400)
+	var foe: Node = world.room.get_node_or_null("acolyte_1")
+	var b: Node2D = foe.get("body")
+	for e in _enemies():
+		if e != foe and "hp" in e:
+			e.queue_free()
+	Game.set_health(Game.max_health)
+	# На ровный пол у верхнего карниза (без стен между путником и врагом).
+	var T := WorldConst.TILE
+	p.reset_state(Vector2(41 * T, 14 * T))
+	p.facing = 1
+	b.global_position = Vector2(41 * T + 56, 14 * T - 2)
+	await _frames(3)
+	_press("dash", 2)
+	await _frames(16)
+	print("  путник ", p.global_position.x, " враг ", b.global_position.x, " здоровье ", Game.health)
+	_check(p.global_position.x > b.global_position.x + 8.0, "рывок проносит сквозь врага")
+	_check(Game.health == Game.max_health, "в рывке касание врага не ранит")
+	await _frames(40)
+	# Нить за летучего врага (вихрь страниц в архиве).
+	await _go("archive_halls", "from_stairs")
+	p = world.player
+	Game.grant_ability(&"thread")
+	await _frames(400)
+	var fl: Node = null
+	for e in _enemies():
+		if e.has_method("thread_struck") and fl == null and e.get_script().resource_path.ends_with("enemy_floater.gd"):
+			fl = e
+		elif "hp" in e:
+			e.queue_free()
+	_check(fl != null and fl.is_in_group("thread_anchor"), "вихрь страниц — цель для Нити")
+	var fb: Node2D = fl.get("body")
+	Game.set_health(Game.max_health)
+	var placed := false
+	for off in [Vector2(-90, 50), Vector2(90, 50), Vector2(-60, 80), Vector2(60, 80), Vector2(0, 90)]:
+		p.reset_state(fb.global_position + off)
+		p.facing = 1 if off.x < 0 else -1
+		await _frames(1)
+		if p.thread_target() != Vector2.INF and p.get("_thread_pick") == fl:
+			placed = true
+			break
+	_check(placed, "прицел Нити на враге")
+	_press("thread", 2)
+	var bounced := false
+	for i in 50:
+		await _frames(1)
+		if float(p.get("_thread_t")) <= 0.0 and p.velocity.y < -8.0 * WorldConst.MOVE_UNIT:
+			bounced = true
+			break
+	print("  скорость ", p.velocity / WorldConst.MOVE_UNIT, " отброс врага ", fl.get("_knock"), " здоровье ", Game.health)
+	_check(bounced, "от врага путник отталкивается вверх")
+	_check((fl.get("_knock") as Vector2).y > 0.0, "врага отбрасывает вниз")
+	await _shot("thread_foe")
+	await _frames(20)
+	_check(Game.health == Game.max_health, "касание на нити не ранит")
+
+
 ## Отзвук: без способности моста нет; со способностью — мост держит 7 с и тает.
 func sc_echo() -> void:
 	var T := WorldConst.TILE

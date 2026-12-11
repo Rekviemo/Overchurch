@@ -62,6 +62,8 @@ func setup() -> void:
 	if _sprite:
 		remove_child(_sprite)
 		body.add_child(_sprite)
+	# Печать Памяти: за летучего врага можно зацепиться Нитью.
+	add_to_group("thread_anchor")
 
 
 func _physics_process(delta: float) -> void:
@@ -112,6 +114,23 @@ func _drop() -> void:
 	d.room = room
 	d.position = body.global_position + Vector2(0, 8) - get_parent().global_position
 	get_parent().add_child(d)
+
+
+## Точка для Нити (Vector2.INF — цепляться не за что).
+func pull_point() -> Vector2:
+	if _dead or body == null:
+		return Vector2.INF
+	return body.global_position
+
+
+## Путник оттолкнулся от врага Нитью: того отбрасывает вниз по ходу нити.
+func thread_struck(dir: Vector2) -> void:
+	if _dead:
+		return
+	_knock = Vector2(dir.x, 1.0).normalized() * 9.0 * U
+	_flash = 0.12
+	_charge = 0.0
+	_timer = maxf(_timer, 1.2)
 
 
 func take_hit(amount: int, from_pos: Vector2) -> void:
