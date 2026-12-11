@@ -312,7 +312,10 @@ def bell_top():
          "ceiling": 16, "bell_x": 22, "bell_y": 6, "hp": 30,
          "sprite": "res://assets/sprites/enemies/bell_warden/bell_warden.json",
          "bell_prop": BT + "great_bell.png",
-         "dialogue_before": "part1_08_bell_warden_before", "dialogue_after": "part1_09_bell_warden_after"},
+         "dialogue_before": "part1_08_bell_warden_before", "dialogue_after": "part1_09_bell_warden_after",
+         "chimes": [12, 17, 27, 33], "chime_drop": 10},
+        # Механизм Колокола за ареной: шестерни крутятся весь бой (этап 2).
+        gear("top_gear_1", 5, 9), gear("top_gear_2", 35, 7), gear("top_gear_3", 38, 12, big=False),
     ]
     save("bell_top", r, "bell_tower", [5, -5], {}, entities,
          "Вершина колокольни: Колокол и Хранитель. Решётка закрывает арену на время боя.", background="#15161f",

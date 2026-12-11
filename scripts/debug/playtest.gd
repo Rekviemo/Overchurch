@@ -194,6 +194,53 @@ func sc_bell_boss_watch() -> void:
 	_check(true, "бой просмотрен")
 
 
+## Хлыст цепью и дрожь пола в «Часе»: высокий хлыст не задевает стоящего
+## на полу, низкий — стоящего на уступе; дрожь пола не задевает уступ.
+func sc_warden_lash() -> void:
+	Game.set_flag(&"met_bell_warden")
+	await _go("bell_top", "from_tower")
+	var boss: Node2D = world.room.get_node_or_null("warden")
+	var p := world.player
+	var T := WorldConst.TILE
+	p.position = Vector2(16 * T, 19 * T)
+	await _frames(30)
+	boss._change_phase(2)
+	await _frames(90)
+	var floor_pos := Vector2(20 * T, 19 * T)
+	var ledge_pos := Vector2(15 * T, 15 * T)
+	for case in [[84.0, floor_pos, false, "высокий хлыст: на полу цел"], [84.0, ledge_pos, true, "высокий хлыст: на уступе задет"],
+			[14.0, ledge_pos, false, "низкий хлыст: на уступе цел"], [14.0, floor_pos, true, "низкий хлыст: на полу задет"]]:
+		Game.set_health(Game.max_health)
+		p.reset_state(case[1])
+		p.set("_invuln", 0.0)
+		await _frames(20)
+		boss._lash_queue.clear()
+		boss._lash_queue.append(case[0])
+		boss._lash_begin()
+		for i in 70:
+			await _frames(1)
+			if i == 40:
+				await _shot("lash_%d_%s" % [int(case[0]), "ledge" if case[1] == ledge_pos else "floor"])
+		var hurt: bool = Game.health < Game.max_health
+		_check(hurt == case[2], case[3])
+		boss._go(boss.S.IDLE, 5.0)
+		await _frames(70)
+	# Дрожь пола.
+	for case in [[ledge_pos, false, "дрожь пола: уступ спасает"], [floor_pos, true, "дрожь пола: на полу задет"]]:
+		Game.set_health(Game.max_health)
+		p.reset_state(case[0])
+		p.set("_invuln", 0.0)
+		await _frames(20)
+		boss._go(boss.S.IDLE, 5.0)
+		boss._begin_quake()
+		for i in 90:
+			await _frames(1)
+			if i == 50:
+				await _shot("quake_%s" % ("ledge" if case[0] == ledge_pos else "floor"))
+		_check((Game.health < Game.max_health) == case[1], case[2])
+		await _frames(70)
+
+
 func sc_gate_look() -> void:
 	Game.set_flag(&"met_bell_warden")
 	Game.set_flag(&"bell_warden_fight", true)

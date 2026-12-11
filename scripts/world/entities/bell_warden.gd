@@ -41,10 +41,23 @@ extends RoomEntity
 ##     волны идут от стен к центру, с потолка падает камень (тени).
 ##     После третьего удара цепи бросают его — он падает на колени
 ##     и несколько секунд беззащитен.
+##
+## Переработка (этап 2, отзыв «скучные атаки и окружение»):
+##  • Цепной хлыст (фаза II+): цепь натягивается через всю арену от стены до
+##    стены — низко (перепрыгнуть) или на высоте уступов (остаться на полу);
+##    натяжение видно ~0.9 с, потом цепь хлещет. В III — низко и сразу высоко.
+##  • Третий удар «Часа» бьёт по всему полу: трещины пола разгораются
+##    заранее, спасают уступы или прыжок вовремя.
+##  • Волна — бронзовый гребень звука со следом по полу; камни — настоящие
+##    обломки: с потолка сперва сыплется пыль, камень крутится и раскалывается.
+##  • Арена живёт: висячие колокольчики качаются от волн, противовесы ходят
+##    вверх-вниз, когда цепи поднимают его; от тяжёлых ударов сыплется пыль;
+##    свет теплеет с фазами.
 
 enum S { WAIT, INTRO, IDLE, WALK, SLAM_WINDUP, SLAM, TOLL_WINDUP, TOLL,
 	LEAP_UP, LEAP_AIM, LEAP_LOCK, LEAP_FALL, LEAP_LAND, HOUR_UP, HOUR, HOUR_DROP,
-	KNEEL, TRANSITION, STAGGER, DEBRIS, CHARGE_WINDUP, CHARGE, WALL_STUN, RESOUND, DEAD, GONE }
+	KNEEL, TRANSITION, STAGGER, DEBRIS, CHARGE_WINDUP, CHARGE, WALL_STUN, RESOUND,
+	LASH_WINDUP, LASH, DEAD, GONE }
 
 const SIZE := Vector2(44, 88)
 ## Цепи в листе bell_warden.json уходят за верх кадра: x относительно опоры.
@@ -97,6 +110,20 @@ var _resound_ring := 0.0
 var _bell_area: Area2D
 var _bell_hint_shown := false
 
+## Цепной хлыст: высоты (px над полом), очередь ударов, зона урона.
+const LASH_LOW := 14.0
+const LASH_HIGH := 84.0
+const LASH_WARN := 0.9
+var _lash_queue: Array[float] = []
+var _lash_y := 0.0
+var _lash_snap := 0.0
+## Третий удар «Часа»: дрожь всего пола.
+var _quake_warn := 0.0
+var _quake_t := 0.0
+## Арена: висячие колокольчики [x, угол, скорость], противовесы, свет фазы.
+var _chimes: Array = []
+var _tint: CanvasModulate
+
 var _hit_area: Area2D
 var _contact: Area2D
 var _slam_area: Area2D
@@ -123,6 +150,7 @@ func setup() -> void:
 
 	_rig = Node2D.new()
 	add_child(_rig)
+	_build_arena_dressing()
 
 	if Game.has_flag(&"bell_warden_defeated"):
 		state = S.GONE
@@ -156,6 +184,7 @@ func setup() -> void:
 	_slam_area.add_child(_rect_shape(Vector2(64, 40), Vector2(0, -20)))
 	_rig.add_child(_slam_area)
 
+
 	_sprite = try_sprite("idle")
 	if _sprite:
 		remove_child(_sprite)
@@ -175,6 +204,91 @@ func setup() -> void:
 		_bell_area.set_meta("hit_target", bt)
 		_bell_area.add_child(_rect_shape(Vector2(96, 100), _bell_pos + Vector2(0, 6)))
 		add_child(_bell_area)
+
+
+## Оживление арены: колокольчики на балке, свет фазы.
+func _build_arena_dressing() -> void:
+	_chimes.clear()
+	var beam_y := -float(data.get("chime_drop", 10)) * T
+	for cx in data.get("chimes", [12, 17, 27, 33]):
+		_chimes.append([float(cx) * T + T * 0.5 - position.x, 0.0, 0.0, beam_y])
+	_tint = CanvasModulate.new()
+	_tint.color = Color.WHITE
+	add_child(_tint)
+
+
+func _set_phase_light(to: int) -> void:
+	if _tint == null:
+		return
+	var c: Color = [Color.WHITE, Color.WHITE, Color(1.0, 0.94, 0.86), Color(1.0, 0.86, 0.74)][clampi(to, 0, 3)]
+	create_tween().tween_property(_tint, "color", c, 1.2)
+
+
+## Тяжёлый удар: с потолка по всей арене сыплется пыль, колокольчики вздрагивают.
+func _ceiling_dust(strength: float) -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var cpu := CPUParticles2D.new()
+	cpu.position = Vector2((_x0 + _x1) * 0.5, position.y + _ceiling_y + 4.0)
+	cpu.amount = int(30 * strength) + 6
+	cpu.one_shot = true
+	cpu.explosiveness = 0.6
+	cpu.lifetime = 1.6
+	cpu.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	cpu.emission_rect_extents = Vector2((_x1 - _x0) * 0.5, 2.0)
+	cpu.direction = Vector2.DOWN
+	cpu.spread = 10.0
+	cpu.initial_velocity_min = 10.0
+	cpu.initial_velocity_max = 40.0
+	cpu.gravity = Vector2(0, 160)
+	cpu.scale_amount_min = 1.0
+	cpu.scale_amount_max = 2.0
+	cpu.color = Color(0.62, 0.58, 0.54, 0.8)
+	cpu.z_index = 2
+	parent.add_child(cpu)
+	cpu.emitting = true
+	get_tree().create_timer(2.2).timeout.connect(cpu.queue_free)
+	for c in _chimes:
+		c[2] += randf_range(-1.0, 1.0) * 2.5 * strength
+
+
+func _update_chimes(delta: float) -> void:
+	for c in _chimes:
+		# Волна под колокольчиком толкает его.
+		for n in get_parent().get_children():
+			if n is Wave and absf((n as Node2D).position.x - position.x - float(c[0])) < 10.0:
+				c[2] += float((n as Wave).dir) * 6.0 * delta * 10.0
+		c[2] -= float(c[1]) * 30.0 * delta
+		c[2] *= 1.0 - 2.2 * delta
+		c[1] = clampf(float(c[1]) + float(c[2]) * delta, -0.7, 0.7)
+
+
+func _draw_chimes() -> void:
+	for c in _chimes:
+		var top := Vector2(float(c[0]), float(c[3]))
+		var ang: float = c[1]
+		var tip := top + Vector2(sin(ang), cos(ang)) * 26.0
+		draw_line(top, tip, Color("#2a2622"), 1.0)
+		draw_set_transform(tip, -ang)
+		draw_colored_polygon(PackedVector2Array([Vector2(-3, 0), Vector2(3, 0), Vector2(5, 9), Vector2(7, 12),
+			Vector2(-7, 12), Vector2(-5, 9)]), Color("#8a7346"))
+		draw_line(Vector2(-6, 11), Vector2(6, 11), Color("#c9a865"), 1.0)
+		draw_circle(Vector2(0, 13), 1.5, Color("#4a3e2a"))
+		draw_set_transform(Vector2.ZERO)
+
+
+## Противовесы у стен: ходят вниз, когда цепи поднимают Хранителя.
+func _draw_counterweights() -> void:
+	var span := absf(_ceiling_y) - 40.0
+	for side in [0, 1]:
+		var x := (_x0 + 10.0 if side == 0 else _x1 - 10.0) - position.x
+		var k := clampf(_lift / 340.0, 0.0, 1.0)
+		var y := _ceiling_y + 30.0 + (span * 0.25) + k * span * 0.45 + sin(_bell_t * 1.3 + side) * 2.0
+		draw_line(Vector2(x, _ceiling_y), Vector2(x, y), Color("#2a2622"), 2.0)
+		draw_rect(Rect2(x - 7, y, 14, 20), Color("#3b3a40"))
+		draw_rect(Rect2(x - 7, y, 14, 3), Color("#5a5960"))
+		draw_rect(Rect2(x - 7, y, 14, 20), Color("#1d1c22"), false, 1.0)
 
 
 func _rect_shape(size: Vector2, at: Vector2) -> CollisionShape2D:
@@ -235,6 +349,8 @@ func _set_active_damage(on: bool) -> void:
 	_set_contact(on)
 	if not on:
 		_slam_area.set_deferred("collision_layer", 0)
+		_lash_queue.clear()
+		_quake_warn = 0.0
 
 
 # ---------------------------------------------------------------- поведение
@@ -299,6 +415,7 @@ func _on_anim_finished() -> void:
 func _physics_process(delta: float) -> void:
 	_flash = maxf(_flash - delta, 0.0)
 	_update_bell(delta)
+	_update_chimes(delta)
 	match state:
 		S.GONE, S.DEAD:
 			queue_redraw()
@@ -322,6 +439,14 @@ func _physics_process(delta: float) -> void:
 	_glow = maxf(_glow - delta * 2.0, 0.0)
 	_hum = maxf(_hum - delta, 0.0)
 	_resound_ring = maxf(_resound_ring - delta, 0.0)
+	_lash_snap = maxf(_lash_snap - delta, 0.0)
+	_update_quake(delta)
+	# Хлыст и дрожь пола — во всю арену: проверяем путника прямо по прямоугольнику
+	# (неподвижные зоны Area2D не замечают стоящего на месте путника).
+	if state == S.LASH:
+		_hurt_in_rect(Rect2(_x0, position.y - _lash_y - 9.0, _x1 - _x0, 18.0))
+	if _quake_t > 0.0:
+		_hurt_in_rect(Rect2(_x0, position.y - 14.0, _x1 - _x0, 14.0))
 	if _hum > 0.0 and not _bell_hint_shown and not Game.has_flag(&"hint_bell_resound"):
 		_bell_hint_shown = true
 		Game.set_flag(&"hint_bell_resound")
@@ -487,6 +612,22 @@ func _physics_process(delta: float) -> void:
 			if _t <= 0.0:
 				_set_contact(true)
 				_go(S.IDLE, 0.35)
+		S.LASH_WINDUP:
+			# Цепь натягивается через арену: дрожит и разгорается.
+			_glow = 1.0 - clampf(_t / LASH_WARN, 0.0, 1.0)
+			if _sprite:
+				_sprite.position.x = sin(_t * 60.0) * 1.0
+			if _t <= 0.0:
+				if _sprite:
+					_sprite.position.x = 0.0
+				_lash_strike()
+		S.LASH:
+			if _t <= 0.0:
+				if not _lash_queue.is_empty():
+					_lash_begin()
+				else:
+					_hum = HUM_TIME * 0.6
+					_go(S.IDLE, 0.6 * _k())
 		S.RESOUND:
 			if _sprite:
 				_sprite.position.x = sin(_bell_t * 40.0) * 1.5 * clampf(_t, 0.0, 1.0)
@@ -510,6 +651,7 @@ func _wall_crash() -> void:
 	Audio.play_sfx_id("bell_toll", -10.0)
 	_ring_bell(0.06)
 	_dust_at(body_pos() + Vector2(_charge_dir * SIZE.x * 0.5, -30))
+	_ceiling_dust(1.2)
 	# Камень — подальше от него: окно у стены для ответа не должно быть ловушкой.
 	if phase >= 2:
 		var xs: Array[float] = [body_pos().x - _charge_dir * randf_range(230.0, 300.0)]
@@ -580,9 +722,9 @@ func _choose_attack(dist: float) -> void:
 			options = {"slam": 5, "toll": 3, "charge": 2} if close else {"charge": 5, "toll": 3, "walk": 2}
 		_:
 			if close:
-				options = {"combo": 4, "count": 3, "leap": 2, "charge": 2}
+				options = {"combo": 4, "count": 3, "leap": 2, "charge": 2, "lash": 3}
 			else:
-				options = {"leap": 3, "count": 3, "charge": 4}
+				options = {"leap": 3, "count": 2, "charge": 3, "lash": 4}
 	if phase == 3 and _since_hour >= 2:
 		_since_hour = 0
 		_begin_hour()
@@ -620,6 +762,16 @@ func _choose_attack(dist: float) -> void:
 			_count = 2 + (randi() % 2)
 			_count_shown = 0
 			_go(S.TOLL_WINDUP, _count * _beat() + 0.25)
+		"lash":
+			_lash_queue.clear()
+			if phase >= 3:
+				# Низко и сразу высоко (или наоборот): прыжок, приземлиться, остаться внизу.
+				var first := LASH_LOW if randf() < 0.5 else LASH_HIGH
+				_lash_queue.append(first)
+				_lash_queue.append(LASH_HIGH if first == LASH_LOW else LASH_LOW)
+			else:
+				_lash_queue.append(LASH_LOW if randf() < 0.55 else LASH_HIGH)
+			_lash_begin()
 		"leap":
 			Audio.play_sfx_id("door_creak", -4.0)
 			_set_contact(false)
@@ -655,6 +807,7 @@ func _do_toll() -> void:
 		w.shake(0.25)
 	Audio.play_sfx_id("bell_toll")
 	_ring_bell(0.05 if phase == 1 else 0.08)
+	_ceiling_dust(0.5)
 	_spawn_wave(body_pos() + Vector2(-SIZE.x * 0.5, 0), -1, 1.0)
 	_spawn_wave(body_pos() + Vector2(SIZE.x * 0.5, 0), 1, 1.0)
 	if _sprite:
@@ -676,6 +829,7 @@ func _do_land() -> void:
 		w.shake(0.45)
 	Audio.play_sfx_id("hammer_slam")
 	_dust_at(body_pos())
+	_ceiling_dust(1.0)
 	for d in [-1, 1]:
 		_spawn_wave(body_pos() + Vector2(d * SIZE.x * 0.5, 0), d, 0.45)
 	# Сверху сыплется камень — в стороне от места падения, путник видит тени.
@@ -683,6 +837,66 @@ func _do_land() -> void:
 	_hum = HUM_TIME * 0.8
 	_go(S.LEAP_LAND, 1.1 * _k())
 	(_slam_area.get_child(0) as CollisionShape2D).set_deferred("shape", _slam_shape_default())
+
+
+## Путник в прямоугольнике (координаты комнаты) — получает удар.
+func _hurt_in_rect(r: Rect2) -> void:
+	var p := _player()
+	if p == null:
+		return
+	var feet: Vector2 = p.global_position - get_parent().global_position
+	var body := Rect2(feet + Vector2(-p.body_size.x * 0.5 + 1.0, -p.body_size.y + 2.0), p.body_size - Vector2(2, 4))
+	if body.intersects(r):
+		p.take_damage(1, Vector2(feet.x, r.get_center().y + 20.0) + get_parent().global_position)
+
+
+## Цепной хлыст: цепь натягивается через арену на высоте _lash_y.
+func _lash_begin() -> void:
+	_lash_y = _lash_queue.pop_front()
+	Audio.play_sfx_id("door_creak", -3.0)
+	_play("strike", 0.6)
+	if _sprite:
+		_pose("strike", F_RAISED)
+	_go_keep_anim(S.LASH_WINDUP, LASH_WARN * (_k() if phase < 3 else 0.85))
+
+
+func _lash_strike() -> void:
+	_lash_snap = 0.35
+	_glow = 0.0
+	if _sprite:
+		_pose("strike", F_IMPACT)
+	var w := world()
+	if w:
+		w.shake(0.25)
+	Audio.play_sfx_id("hammer_slam", -4.0)
+	Audio.play_sfx_id("door_unbolt", -2.0)
+	_ring_bell(0.04)
+	for c in _chimes:
+		c[2] += randf_range(-3.0, 3.0)
+	_go_keep_anim(S.LASH, 0.22)
+
+
+## Третий удар «Часа»: пол дрожит по всей арене. Сначала трещины разгораются.
+const QUAKE_WARN := 1.05
+
+
+func _begin_quake() -> void:
+	_quake_warn = QUAKE_WARN
+	Audio.play_sfx_id("door_creak", 0.0)
+
+
+func _update_quake(delta: float) -> void:
+	if _quake_warn > 0.0:
+		_quake_warn -= delta
+		if _quake_warn <= 0.0:
+			_quake_t = 0.3
+			var w := world()
+			if w:
+				w.shake(0.6)
+			Audio.play_sfx_id("hammer_slam")
+			_ceiling_dust(1.4)
+	elif _quake_t > 0.0:
+		_quake_t = maxf(_quake_t - delta, 0.0)
 
 
 func _slam_shape_default() -> RectangleShape2D:
@@ -718,6 +932,11 @@ func _hour_strike() -> void:
 	if p:
 		xs.append(p.global_position.x - get_parent().global_position.x)
 	xs.append(randf_range(_x0 + 24.0, _x1 - 24.0))
+	if _hour_strikes == 0:
+		# Третий удар — по всему полу (уступы спасают), без камней.
+		_begin_quake()
+		_go_keep_anim(S.HOUR, QUAKE_WARN + 0.5)
+		return
 	_rubble(xs, 0.75)
 	_go_keep_anim(S.HOUR, 1.25)
 
@@ -812,6 +1031,8 @@ func _change_phase(to: int) -> void:
 		_sprite.position.x = 0.0
 	_bark = Dialogue.ui("bw_bark_phase%d" % to)
 	_bark_t = 2.0
+	_lash_queue.clear()
+	_set_phase_light(to)
 	_ring_bell(0.12)
 	Audio.play_sfx_id("bell_toll")
 	var w := world()
@@ -834,6 +1055,7 @@ func _defeat() -> void:
 	for n in get_parent().get_children():
 		if n is Wave or n is Rubble:
 			n.queue_free()
+	_set_phase_light(0)
 	# Если победили в воздухе — тело опускается на пол.
 	if _lift > 0.0:
 		var tw := create_tween()
@@ -873,7 +1095,11 @@ func _draw_bar() -> void:
 # ---------------------------------------------------------------- графика
 
 func _draw() -> void:
+	_draw_counterweights()
+	_draw_chimes()
 	_draw_bell()
+	_draw_quake()
+	_draw_lash()
 	if state == S.GONE or _fade <= 0.0:
 		if _sprite:
 			_sprite.visible = false
@@ -908,6 +1134,56 @@ func _draw() -> void:
 	_draw_glint(o)
 	_draw_count(o + Vector2(0, -SIZE.y - 28.0))
 	_draw_bark(o + Vector2(0, -SIZE.y - 46.0))
+
+
+## Цепь хлыста: в замахе — тонкая, дрожащая, разгорается; удар — толстая вспышка.
+func _draw_lash() -> void:
+	var y := -_lash_y
+	var x0 := _x0 - position.x
+	var x1 := _x1 - position.x
+	if state == S.LASH_WINDUP:
+		var k := 1.0 - clampf(_t / LASH_WARN, 0.0, 1.0)
+		var col := Color(0.45, 0.38, 0.3, 0.5 + 0.3 * k).lerp(Color(1.0, 0.55, 0.3, 0.95), k * k)
+		var seg := 14.0
+		var x := x0
+		var i := 0
+		var pts := PackedVector2Array()
+		while x <= x1:
+			var sag := (1.0 - k) * 10.0 * sin(PI * (x - x0) / (x1 - x0))
+			pts.append(Vector2(x, y + sag + sin(_bell_t * 50.0 + i) * 1.5 * k))
+			x += seg
+			i += 1
+		draw_polyline(pts, col, 1.0 + 1.5 * k)
+		# Кольца в стенах, куда вбита цепь.
+		for xx in [x0 + 2.0, x1 - 2.0]:
+			draw_arc(Vector2(xx, y), 4.0, 0.0, TAU, 10, Color(0.7, 0.6, 0.4, 0.9), 1.5)
+	elif _lash_snap > 0.0:
+		var a := clampf(_lash_snap / 0.35, 0.0, 1.0)
+		draw_rect(Rect2(x0, y - 6.0 * a - 2.0, x1 - x0, 12.0 * a + 4.0), Color(1.0, 0.8, 0.45, 0.25 * a))
+		draw_line(Vector2(x0, y), Vector2(x1, y), Color(1.0, 0.92, 0.7, a), 3.0)
+		for i in 6:
+			var sx := lerpf(x0, x1, randf())
+			draw_line(Vector2(sx, y), Vector2(sx + randf_range(-6, 6), y + randf_range(-10, 10)), Color(1, 0.85, 0.5, a), 1.0)
+
+
+## Трещины пола перед третьим ударом «Часа»: разгораются, потом вспышка.
+func _draw_quake() -> void:
+	if _quake_warn <= 0.0 and _quake_t <= 0.0:
+		return
+	var x0 := _x0 - position.x
+	var x1 := _x1 - position.x
+	var k := 1.0 - clampf(_quake_warn / QUAKE_WARN, 0.0, 1.0) if _quake_warn > 0.0 else 1.0
+	var col := Color(1.0, 0.6, 0.3, 0.3 + 0.6 * k)
+	var x := x0 + 6.0
+	var i := 0
+	while x < x1 - 6.0:
+		var h := 3.0 + float((i * 7) % 5)
+		draw_line(Vector2(x, -1.0), Vector2(x + 5.0, -h * k), col, 1.0)
+		draw_line(Vector2(x + 5.0, -h * k), Vector2(x + 10.0, -1.0), col, 1.0)
+		x += 18.0
+		i += 1
+	if _quake_t > 0.0:
+		draw_rect(Rect2(x0, -14.0, x1 - x0, 14.0), Color(1.0, 0.75, 0.4, 0.35 * _quake_t / 0.3))
 
 
 ## Блик на бойке молота в замахе — главный сигнал «сейчас ударит».
@@ -1045,6 +1321,8 @@ class Wave extends Area2D:
 	var min_x := -INF
 	var max_x := INF
 	var _age := 0.0
+	var _start_x := 0.0
+	var _specks: Array = []   # [смещение, скорость, жизнь]
 
 	func _ready() -> void:
 		collision_layer = WorldConst.LAYER_ENEMIES
@@ -1057,21 +1335,48 @@ class Wave extends Area2D:
 		col.shape = shape
 		col.position = Vector2(0, -9)
 		add_child(col)
+		_start_x = position.x
 
 	func _physics_process(delta: float) -> void:
 		if Game.is_input_locked():
 			return
 		_age += delta
 		position.x += dir * speed * delta
+		# Гребень поднимает пыль с пола: она отстаёт и оседает.
+		if randf() < 0.6:
+			_specks.append([Vector2(randf_range(-4, 4), -2), Vector2(-dir * randf_range(10, 40), -randf_range(20, 60)), 0.5])
+		for sp in _specks:
+			sp[0] += sp[1] * delta - Vector2(dir * speed * delta, 0)
+			sp[1].y += 160.0 * delta
+			sp[2] -= delta
+		_specks = _specks.filter(func(sp: Array) -> bool: return float(sp[2]) > 0.0)
 		if _age >= life or position.x < min_x or position.x > max_x:
 			queue_free()
 		queue_redraw()
 
 	func _draw() -> void:
-		var a := clampf(1.0 - _age / life, 0.2, 1.0)
-		var c := Color(0.95, 0.85, 0.55, 0.85 * a)
+		var a := clampf(1.0 - _age / life, 0.25, 1.0)
+		# След по полу: светлая полоса от места удара, гаснет к хвосту.
+		var back := clampf(absf(position.x - _start_x), 0.0, 90.0)
+		for i in 6:
+			var k := float(i) / 6.0
+			draw_line(Vector2(-dir * back * k, -1), Vector2(-dir * back * (k + 1.0 / 6.0), -1),
+				Color(1.0, 0.78, 0.42, 0.55 * a * (1.0 - k)), 2.0)
+		# Гребень звука: светящийся «полумесяц» и два отстающих.
 		for i in 3:
-			draw_arc(Vector2(-dir * i * 5, 0), 10.0 + i * 3, PI, TAU, 10, c, 2.0)
+			var off := Vector2(-dir * i * 7.0, 0)
+			var h := 22.0 - i * 4.0
+			var col := Color(1.0, 0.88, 0.55, (0.95 - i * 0.28) * a)
+			var pts := PackedVector2Array()
+			for j in 9:
+				var t := float(j) / 8.0
+				pts.append(off + Vector2(dir * sin(t * PI) * (6.0 - i), -t * h))
+			draw_polyline(pts, col, 2.0 if i == 0 else 1.0)
+		draw_set_transform(Vector2(0, -8), 0.0, Vector2(0.6, 1.0))
+		draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.8, 0.45, 0.16 * a))
+		draw_set_transform(Vector2.ZERO)
+		for sp in _specks:
+			draw_rect(Rect2(sp[0], Vector2(1.5, 1.5)), Color(0.75, 0.68, 0.58, clampf(float(sp[2]) * 2.0, 0.0, 1.0)))
 
 
 ## Камень с потолка: тень-предупреждение, потом падение.
@@ -1082,6 +1387,12 @@ class Rubble extends Area2D:
 	var _vy := 0.0
 	var _falling := false
 	var _done := 0.0
+	var _rot := 0.0
+	var _spin := 0.0
+	var _shape := PackedVector2Array()
+	var _trickle: Array = []   # пыль с потолка до падения: [y, скорость]
+	var _bits: Array = []      # осколки после удара: [pos, vel]
+	var _total := 0.8
 
 	func _ready() -> void:
 		collision_layer = 0
@@ -1095,6 +1406,11 @@ class Rubble extends Area2D:
 		add_child(col)
 		_y = ceiling_y - position.y
 		(get_child(0) as Node2D).position = Vector2(0, _y)
+		_total = maxf(delay, 0.1)
+		_spin = randf_range(-6.0, 6.0)
+		for i in 7:
+			var ang := i * TAU / 7.0 + randf_range(-0.25, 0.25)
+			_shape.append(Vector2(cos(ang), sin(ang)) * randf_range(7.0, 11.0))
 
 	func _physics_process(delta: float) -> void:
 		if Game.is_input_locked():
@@ -1106,25 +1422,55 @@ class Rubble extends Area2D:
 			queue_redraw()
 			return
 		delay -= delta
+		if not _falling and randf() < 0.5:
+			_trickle.append([_y + 4.0, randf_range(60, 120), randf_range(-5, 5)])
+		for tr in _trickle:
+			tr[0] += float(tr[1]) * delta
+		_trickle = _trickle.filter(func(tr: Array) -> bool: return float(tr[0]) < -4.0)
 		if delay <= 0.0 and not _falling:
 			_falling = true
 			collision_layer = WorldConst.LAYER_ENEMIES
 		if _falling:
 			_vy += 900.0 * delta
 			_y += _vy * delta
+			_rot += _spin * delta
 			if _y >= -9.0:
 				_y = -9.0
-				_done = 0.25
+				_done = 0.5
 				collision_layer = 0
+				Audio.play_sfx_id("door_break", -10.0)
+				for i in 6:
+					_bits.append([Vector2(randf_range(-6, 6), -6), Vector2(randf_range(-90, 90), -randf_range(60, 160))])
 		(get_child(0) as Node2D).position = Vector2(0, _y)
 		queue_redraw()
 
 	func _draw() -> void:
-		var shadow := clampf(1.0 - delay, 0.15, 0.6)
-		if _done <= 0.0:
-			draw_rect(Rect2(-10, -2, 20, 3), Color(0, 0, 0, shadow))
-		draw_rect(Rect2(-9, _y - 9, 18, 18), Color("#5a5650"))
-		draw_rect(Rect2(-9, _y - 9, 18, 3), Color("#77736a"))
+		if _done > 0.0:
+			# Раскололся: осколки разлетаются и падают.
+			var dt := 0.5 - _done
+			for b in _bits:
+				var p: Vector2 = b[0] + b[1] * dt + Vector2(0, 450.0 * dt * dt)
+				p.y = minf(p.y, -1.0)
+				draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 3)), Color(0.42, 0.4, 0.38, _done * 2.0))
+			draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.3))
+			draw_circle(Vector2.ZERO, 16.0 * (1.0 - _done), Color(0.6, 0.57, 0.52, 0.5 * _done * 2.0))
+			draw_set_transform(Vector2.ZERO)
+			return
+		# Тень растёт, пока камень не упал.
+		var k := clampf(1.0 - delay / _total, 0.0, 1.0) if not _falling else 1.0
+		draw_set_transform(Vector2(0, -1), 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, 6.0 + 8.0 * k, Color(0, 0, 0, 0.2 + 0.4 * k))
+		draw_set_transform(Vector2.ZERO)
+		for tr in _trickle:
+			draw_rect(Rect2(Vector2(float(tr[2]), float(tr[0])), Vector2(1, 2)), Color(0.65, 0.6, 0.55, 0.8))
+		draw_set_transform(Vector2(0, _y), _rot)
+		draw_colored_polygon(_shape, Color("#57534d"))
+		var top := PackedVector2Array([_shape[4], _shape[5], _shape[6], Vector2.ZERO])
+		draw_colored_polygon(top, Color("#6f6a62"))
+		var outline := _shape.duplicate()
+		outline.append(_shape[0])
+		draw_polyline(outline, Color("#2c2a27"), 1.0)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## Колокол как цель удара: передаёт удар Хранителю.
