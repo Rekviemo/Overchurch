@@ -12,7 +12,7 @@ func setup() -> void:
 func _draw() -> void:
 	var oy := float(data.get("oy", -40))
 	var text := String(data.get("text", ""))
-	var font := ThemeDB.fallback_font
+	var font := Fonts.title()  # знаки и римские цифры — голосом Храма
 	var w := maxf(32.0, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 12.0)
 	draw_rect(Rect2(-w * 0.5, oy - 12, w, 16), Color("#2a2420"))
 	draw_rect(Rect2(-w * 0.5, oy - 12, w, 16), Color("#8a7346"), false, 1.0)

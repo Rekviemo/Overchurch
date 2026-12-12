@@ -18,6 +18,7 @@ var _loaded := false
 
 
 func _ready() -> void:
+	Fonts.install_default_theme()   # Golos Text для всего интерфейса (docs/TYPOGRAPHY.md)
 	_ensure_bus(&"Music")
 	_ensure_bus(&"SFX")
 	ensure_loaded()
