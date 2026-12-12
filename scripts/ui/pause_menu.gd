@@ -25,11 +25,14 @@ func _ready() -> void:
 	_root.add_child(col)
 	var title := Label.new()
 	title.text = Dialogue.ui("pause_title")
+	title.add_theme_font_override("font", Fonts.title())
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", Color("b89b5e"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
 	_menu = MenuList.new()
+	_menu.font = Fonts.quote_bold()
+	_menu.font_size = 16
 	col.add_child(_menu)
 	_menu.set_items([
 		{"id": "resume", "text": Dialogue.ui("pause_resume")},
