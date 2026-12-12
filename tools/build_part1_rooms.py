@@ -138,14 +138,21 @@ save({
  ]})
 
 # --- Подворье --------------------------------------------------------------
+# Расширение, тайник с возвратом: галерея над двором, только Нитью (часть III).
+cc_map = flat(60, open_left=True)
+cc_map[8] = cc_map[8][:20] + "=" * 8 + cc_map[8][28:]
 save({
  "id": "church_court", "location": "church_court", "map_pos": [3, 0], "status": "draft",
  "note": "Часть I, сцены 2 и 9: настоятель, книга пришедших, ворота к колокольне.",
  **area("church_court"),
- "map": flat(60, open_left=True),
+ "map": cc_map,
  "exits": {"left": {"room": "lantern_village", "spawn": "from_court"}},
  "entities": [
   {"type": "spawn", "id": "from_village", "x": 4, "y": F},
+  {"type": "anchor", "id": "gallery_anchor", "x": 31, "y": 4},
+  {"type": "pickup", "id": "gallery_wax", "x": 22, "y": 7, "wax_max": 3, "message": "toast_wax_up"},
+  {"type": "scripture", "id": "gallery_bellrope", "x": 25, "y": 7, "scripture": "scr_court_gallery",
+   "prop": S + "props/temple_hall/lectern.png"},
   prop(9, CC + "brazier.png"),
   insp("choir", 16, "court_choir", CC + "choir_bench.png"),
   prop(21, CC + "choir_bench.png"),

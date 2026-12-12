@@ -82,13 +82,18 @@ def timed(x, base, after, **kw):
     return [{"type": "prop", "x": x, "y": F, "prop": base, "if": "!" + TIME, **kw},
             {"type": "prop", "x": x, "y": F, "prop": after, "if": TIME, **kw}]
 
+# Расширение, тайник с возвратом: ветка над садом, к ней — мост Отзвука (после печати Времени).
+sg_map = flat(70)
+sg_map[8] = sg_map[8][:50] + "=" * 8 + sg_map[8][58:]
 save({
  "id": "still_gardens", "location": "still_gardens", "map_pos": [-6, 0], "status": "draft",
  "note": "Часть III, сцены 1 и 6: сады, листья которых не падают; после печати Времени — первая осень.",
- **area("still_gardens"), "map": flat(70),
+ **area("still_gardens"), "map": sg_map,
  "entities": [
   {"type": "spawn", "id": "from_reading", "x": 6, "y": F},
   {"type": "spawn", "id": "from_gallery", "x": 66, "y": F},
+  {"type": "echo_bridge", "id": "garden_echo", "x": 41, "y": F, "dx": -3, "dy": -6, "w": 8},
+  {"type": "pickup", "id": "garden_vessel", "x": 55, "y": 7, "max_health": 1, "message": "toast_health_up"},
   {"type": "use", "id": "to_reading", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "reading_rooms", "then_spawn": "from_gardens"},
   {"type": "inspect", "id": "tree1", "x": 14, "y": F, "inspect": "garden_tree"},
