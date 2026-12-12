@@ -1,0 +1,71 @@
+{
+  "frame_w": 128,
+  "frame_h": 112,
+  "pivot": [
+    56,
+    110
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "row": 1,
+      "frames": 6,
+      "fps": 7,
+      "loop": true
+    },
+    "windup": {
+      "row": 2,
+      "frames": 3,
+      "fps": 8,
+      "loop": false
+    },
+    "throw": {
+      "row": 3,
+      "frames": 3,
+      "fps": 12,
+      "loop": false
+    },
+    "pull": {
+      "row": 4,
+      "frames": 4,
+      "fps": 8,
+      "loop": true
+    },
+    "sweep": {
+      "row": 5,
+      "frames": 5,
+      "fps": 14,
+      "loop": true
+    },
+    "sink": {
+      "row": 6,
+      "frames": 5,
+      "fps": 10,
+      "loop": false
+    },
+    "rise": {
+      "row": 7,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "hurt": {
+      "row": 8,
+      "frames": 2,
+      "fps": 10,
+      "loop": false
+    },
+    "death": {
+      "row": 9,
+      "frames": 6,
+      "fps": 6,
+      "loop": false
+    }
+  }
+}

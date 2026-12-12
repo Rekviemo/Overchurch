@@ -99,15 +99,14 @@ func _ready() -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
 	_name = Label.new()
-	_name.add_theme_color_override("font_color", Color("b89b5e"))
-	_name.add_theme_font_size_override("font_size", 12)
+	Fonts.apply(_name, Fonts.title(), Fonts.SIZE_NAME + 1, Fonts.GOLD)
 	v.add_child(_name)
 	_text = RichTextLabel.new()
 	_text.bbcode_enabled = true
 	_text.fit_content = true
 	_text.scroll_active = false
-	_text.add_theme_font_size_override("normal_font_size", 12)
-	_text.add_theme_font_size_override("italics_font_size", 12)
+	Fonts.apply_book_rich(_text, Fonts.SIZE_BODY, 1)
+	_text.add_theme_color_override("default_color", Fonts.PARCHMENT)
 	v.add_child(_text)
 	_choices_box = VBoxContainer.new()
 	v.add_child(_choices_box)
@@ -209,7 +208,7 @@ func _render_choices() -> void:
 		c.queue_free()
 	for i in _choices.size():
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 12)
+		Fonts.apply(l, Fonts.book(), Fonts.SIZE_BODY, Fonts.PARCHMENT)
 		l.text = ("› " if i == _selected else "   ") + str(_choices[i].get("text", ""))
 		if i == _selected:
 			l.add_theme_color_override("font_color", Color("e8b860"))

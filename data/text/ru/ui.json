@@ -70,6 +70,10 @@
   "journal_scriptures": "Писания",
   "journal_empty": "Пока пусто.",
   "journal_where": "Отмечено на карте",
+  "journal_abilities": "Способности",
+  "journal_ability_locked": "Ещё не найдено.",
+  "journal_ability_count": "Найдено {n} из {total}",
+  "journal_keys": "Кнопки",
   "journal_hint": "←/→ — вкладка · ↑/↓ или колесо — запись · {key}, Esc или ПКМ — закрыть",
   "map_title": "Карта",
   "map_no_room": "Этого места нет на карте. Ниже — то, что ты уже прошёл.",
@@ -109,5 +113,9 @@
   "bw_bark_resound": "…Звон. Не мой.",
   "hint_bell_resound": "Колокол гудит. Ударьте по нему, пока Хранитель рядом",
   "hint_golden_page": "Золотая страница — его собственная. Отбейте её ударом",
-  "hint_singer_breath": "Пока он поёт, голос его защищает. Бейте, когда он переводит дыхание"
+  "hint_singer_breath": "Пока он поёт, голос его защищает. Бейте, когда он переводит дыхание",
+  "hookman_bark_phase2": "Вставайте. Работа.",
+  "hookman_bark_phase3": "Держу... держу...",
+  "ringers_bark_phase2": "Раз! Два!",
+  "ringers_bark_phase3": "Вместе!"
 }

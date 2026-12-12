@@ -15,6 +15,9 @@ signal back
 var items: Array = []
 var selected: int = 0
 var font_size: int = 14
+## Шрифт пунктов: по умолчанию Golos Text (интерфейс); главное меню и пауза
+## ставят Fonts.quote_bold() — см. docs/TYPOGRAPHY.md.
+var font: Font = null
 ## Сколько пунктов видно сразу; длинный список (управление) листается за выбором.
 var max_visible: int = 10
 var _first: int = 0
@@ -52,6 +55,7 @@ func _render() -> void:
 	for i in range(_first, last):
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_font_override("font", font if font else Fonts.ui())
 		l.add_theme_font_size_override("font_size", font_size)
 		var active := i == selected
 		l.text = ("›  %s  ‹" if active else "%s") % str(items[i].get("text", ""))
@@ -66,6 +70,7 @@ func _render() -> void:
 func _more(mark: String) -> Label:
 	var l := Label.new()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", Fonts.ui())
 	l.add_theme_font_size_override("font_size", font_size - 4)
 	l.add_theme_color_override("font_color", Color("6b6558"))
 	l.text = mark

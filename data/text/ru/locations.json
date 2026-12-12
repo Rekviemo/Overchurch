@@ -70,5 +70,13 @@
   "the_exit": {
     "name": "Выход",
     "subtitle": ""
+  },
+  "drains": {
+    "name": "Сточные ходы",
+    "subtitle": ""
+  },
+  "counterweights": {
+    "name": "Противовесы",
+    "subtitle": ""
   }
 }
