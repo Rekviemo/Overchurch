@@ -1,11 +1,10 @@
 {
-  "frame_w": 96,
-  "frame_h": 72,
+  "frame_w": 120,
+  "frame_h": 80,
   "pivot": [
-    30,
-    70
+    48,
+    77
   ],
-  "facing": "right",
   "animations": {
     "walk": {
       "row": 0,

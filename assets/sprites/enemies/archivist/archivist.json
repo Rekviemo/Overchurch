@@ -1,11 +1,10 @@
 {
-  "frame_w": 96,
-  "frame_h": 112,
+  "frame_w": 144,
+  "frame_h": 124,
   "pivot": [
-    48,
-    110
+    64,
+    120
   ],
-  "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
