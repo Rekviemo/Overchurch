@@ -171,8 +171,10 @@ func _draw_bar() -> void:
 	if not _vigil:
 		super._draw_bar()
 		return
-	var font := ThemeDB.fallback_font
-	_bar_ctrl.draw_string(font, Vector2(0, 0), Dialogue.ui("singer_vigil_title"), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#d8c8a0"))
+	var font := Fonts.title()
+	var title := Dialogue.ui("singer_vigil_title")
+	_bar_ctrl.draw_string_outline(font, Vector2(0, -1), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.05, 0.04, 0.03, 0.85))
+	_bar_ctrl.draw_string(font, Vector2(0, -1), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a0"))
 	_bar_ctrl.draw_rect(Rect2(0, 4, 400, 6), Color(0.05, 0.05, 0.07, 0.85))
 	var k := clampf(1.0 - _vigil_t / _vigil_total, 0.0, 1.0)
 	_bar_ctrl.draw_rect(Rect2(1, 5, 398 * k, 4), Color("#d8c48a"))
