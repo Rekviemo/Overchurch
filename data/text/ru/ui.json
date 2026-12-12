@@ -116,5 +116,7 @@
   "binder_bark_phase3": "Сиди смирно!",
   "binder_bark_close": "Закрываю.",
   "pendulum_bark_phase2": "Без четверти.",
-  "pendulum_bark_phase3": "Обратно!"
+  "pendulum_bark_phase3": "Обратно!",
+  "threshold_bark_phase2": "Почему?",
+  "threshold_bark_phase3": "Все?"
 }

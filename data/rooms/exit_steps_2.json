@@ -1,0 +1,162 @@
+{
+ "id": "exit_steps_2",
+ "status": "draft",
+ "note": "Порог: подбосс Страж порога (двойник путника). После победы — дверь к Выходу.",
+ "location": "exit_steps",
+ "map_pos": [
+  -6,
+  -7
+ ],
+ "background": "#141318",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "alpha": 0.8
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "########################################",
+  "########################################",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##......======............======......##",
+  "##....................................##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "exit_steps_1",
+   "spawn": "from_arena"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_steps",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_exit",
+   "x": 35,
+   "y": 18
+  },
+  {
+   "type": "gate",
+   "id": "arena_gate",
+   "x": 6,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!threshold_fight"
+  },
+  {
+   "type": "boss_threshold",
+   "id": "threshold",
+   "x": 28,
+   "y": 18,
+   "flag": "threshold",
+   "hp": 30,
+   "speaker": "threshold",
+   "sprite": "res://assets/sprites/hero/hero.json",
+   "arena": [
+    7,
+    37
+   ],
+   "start_x": 12,
+   "start_event": "boss_threshold_start",
+   "anchors": [
+    [
+     12,
+     6
+    ],
+    [
+     20,
+     5
+    ],
+    [
+     28,
+     6
+    ]
+   ],
+   "dialogue_before": "exp7_threshold_before",
+   "dialogue_after": "exp7_threshold_after",
+   "fade_event": "threshold_fades"
+  },
+  {
+   "type": "anchor",
+   "id": "t_a1",
+   "x": 12,
+   "y": 6
+  },
+  {
+   "type": "anchor",
+   "id": "t_a2",
+   "x": 20,
+   "y": 5
+  },
+  {
+   "type": "anchor",
+   "id": "t_a3",
+   "x": 28,
+   "y": 6
+  },
+  {
+   "type": "use",
+   "id": "to_exit",
+   "x": 36,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_open.png",
+   "then_room": "the_exit",
+   "then_spawn": "from_nave",
+   "if": "threshold_defeated"
+  }
+ ]
+}

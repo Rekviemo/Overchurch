@@ -565,6 +565,79 @@ def chapel_2():
          background="#18171d", parallax=ARCHIVE_BG)
 
 
+# ================================================================ 7. Ступени Выхода
+EXIT_DOOR = "res://assets/sprites/props/church/door_open.png"
+
+
+def exit_steps_1():
+    """Ступени: всё, чему научился путник, по очереди. Рывок, зов, отзвук, Нить, затем бой."""
+    r = Room(120, 23)
+    r.clear(118, 14, 119, 18)
+    # 1. Низкий свод над шипами — рывок.
+    r.box(12, 2, 24, 13)
+    r.box(15, 18, 21, 18, "^")
+    # 2. Полая кладка во всю высоту — Колокольный зов.
+    r.box(30, 2, 31, 18, "B")
+    # 3. Провал 21 клетка — только мост Отзвука.
+    r.clear(37, 19, 57, 22)
+    # 4. Стена в 11 рядов — Нитью через верх.
+    r.box(64, 8, 70, 18)
+    # 5. Зал испытания: маятники и враги.
+    r.box(96, 13, 100, 18)
+    entities = [
+        {"type": "spawn", "id": "from_nave", "x": 5, "y": 18},
+        {"type": "spawn", "id": "from_arena", "x": 115, "y": 18},
+        {"type": "use", "id": "to_nave", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": EXIT_DOOR,
+         "then_room": "eternal_nave", "then_spawn": "from_exit"},
+        {"type": "rest_point", "id": "bench", "x": 8, "y": 18, "prop": PEW},
+        {"type": "plate", "id": "steps_hint", "x": 27, "y": 18, "text": "·  ·  ·", "oy": -64},
+        {"type": "echo_bridge", "id": "steps_echo", "x": 36, "y": 18, "dx": 0.5, "dy": 0, "w": 22},
+        {"type": "anchor", "id": "steps_a", "x": 67, "y": 4},
+        {"type": "rest_point", "id": "bench_2", "x": 76, "y": 18, "prop": PEW},
+        blade("b1", 86, 3, 13, 0.0, period=2.0),
+        blade("b2", 106, 3, 13, 0.5, period=2.0),
+        walker("acolyte_1", 90, 18, hp=4),
+        walker("bearer_1", 110, 18, kind="bell_bearer"),
+        walker("scribe_1", 103, 12, kind="scribe"),
+        floater("dust_1", 94, 8, hp=3),
+        wisp("wisp_1", 84, 10), wisp("wisp_2", 112, 10),
+        {"type": "scripture", "id": "steps_names", "x": 79, "y": 18, "scripture": "scr_steps_names", "prop": LECTERN},
+    ]
+    save("exit_steps_1", r, "exit_steps", [-9, -7],
+         {"right": {"room": "exit_steps_2", "spawn": "from_steps"}}, entities,
+         "Ступени Выхода: пять испытаний подряд — низкий свод с шипами (рывок), полая кладка во всю высоту "
+         "(зов), провал 21 клетка (мост Отзвука), стена 11 рядов (Нить), зал с маятниками и врагами.",
+         background="#141318", parallax=ARCHIVE_BG, hollow=[[x, y] for x in (30, 31) for y in range(2, 19)])
+
+
+def exit_steps_2():
+    """Порог: арена Стража порога. За ним — Выход."""
+    r = Room(40, 23)
+    r.clear(0, 14, 1, 18)
+    r.plat(8, 13, 12)
+    r.plat(26, 31, 12)
+    entities = [
+        {"type": "spawn", "id": "from_steps", "x": 3, "y": 18},
+        {"type": "spawn", "id": "from_exit", "x": 35, "y": 18},
+        {"type": "gate", "id": "arena_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!threshold_fight"},
+        {"type": "boss_threshold", "id": "threshold", "x": 28, "y": 18, "flag": "threshold", "hp": 30,
+         "speaker": "threshold", "sprite": "res://assets/sprites/hero/hero.json",
+         "arena": [7, 37], "start_x": 12, "start_event": "boss_threshold_start",
+         "anchors": [[12, 6], [20, 5], [28, 6]],
+         "dialogue_before": "exp7_threshold_before", "dialogue_after": "exp7_threshold_after",
+         "fade_event": "threshold_fades"},
+        {"type": "anchor", "id": "t_a1", "x": 12, "y": 6},
+        {"type": "anchor", "id": "t_a2", "x": 20, "y": 5},
+        {"type": "anchor", "id": "t_a3", "x": 28, "y": 6},
+        {"type": "use", "id": "to_exit", "x": 36, "y": 18, "prompt": "prompt_enter", "prop": EXIT_DOOR,
+         "then_room": "the_exit", "then_spawn": "from_nave", "if": "threshold_defeated"},
+    ]
+    save("exit_steps_2", r, "exit_steps", [-6, -7],
+         {"left": {"room": "exit_steps_1", "spawn": "from_arena"}}, entities,
+         "Порог: подбосс Страж порога (двойник путника). После победы — дверь к Выходу.",
+         background="#141318", parallax=ARCHIVE_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
     "counterweights": [counterweights_1, counterweights_2],
@@ -572,6 +645,7 @@ AREAS = {
     "stacks": [stacks_1, stacks_2],
     "aqueduct": [aqueduct_1, aqueduct_2],
     "chapel": [chapel_1, chapel_2],
+    "exit_steps": [exit_steps_1, exit_steps_2],
 }
 
 if __name__ == "__main__":

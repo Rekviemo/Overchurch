@@ -34,7 +34,7 @@ const PART2 := ["archive_stairs", "archive_halls", "archive_heart", "reading_roo
 	"bindery_1", "bindery_2", "bindery_3"]
 const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2",
 	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2"]
-const PART4 := ["the_exit", "wasteland_end", "final_trial"]
+const PART4 := ["the_exit", "wasteland_end", "final_trial", "exit_steps_1", "exit_steps_2"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
 const PART1_DASH := ["drains_1", "drains_2", "drains_3"]
 
@@ -45,11 +45,16 @@ const PRESET := {
 	"drains_3": ["hookman_defeated"],
 	"bindery_3": ["binder_defeated"],
 	"chapel_2": ["pendulum_defeated"],
+	"exit_steps_2": ["threshold_defeated"],
 }
 
 ## Комнаты, где полая стена стоит на обязательном пути (рушится Колокольным
 ## зовом, способность к этому времени уже есть): стены убираем сразу.
-const BREAK_ON_PATH := ["bindery_1"]
+const BREAK_ON_PATH := ["bindery_1", "exit_steps_1"]
+
+## Комнаты, где мост Отзвука стоит на обязательном пути: мост считаем
+## постоянной односторонней площадкой (7 секунд хватает с запасом).
+const ECHO_ON_PATH := ["exit_steps_1"]
 
 ## Известные односторонние/сюжетные места: [комната, точка появления, цель] → причина.
 const ALLOW := {
@@ -60,7 +65,7 @@ const ALLOW := {
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
-	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "pendulum_trap",
+	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap",
 	"bell_warden", "final_trial", "lift", "switch"]
 
 var ok := 0
@@ -91,6 +96,22 @@ func _add_lift_stops(d: Dictionary) -> void:
 		body.add_child(col)
 		room.add_child(body)
 	_lifts.append([a, b, w * 0.5])
+
+
+func _add_echo_plank(d: Dictionary) -> void:
+	var at := WorldConst.tile_feet(int(d["x"]), int(d["y"])) + Vector2(float(d.get("dx", 1)) * T, float(d.get("dy", 0)) * T)
+	var w := float(d.get("w", 6)) * T
+	var body := StaticBody2D.new()
+	body.collision_layer = WorldConst.LAYER_WORLD
+	body.add_to_group("one_way")
+	var sh := RectangleShape2D.new()
+	sh.size = Vector2(w, 6)
+	var col := CollisionShape2D.new()
+	col.shape = sh
+	col.one_way_collision = true
+	col.position = at + Vector2(w * 0.5, 3)
+	body.add_child(col)
+	room.add_child(body)
 
 
 func _ready() -> void:
@@ -149,6 +170,8 @@ func _check_room(id: String) -> void:
 		var ty := String(dd.get("type", ""))
 		if ty == "lift":
 			_add_lift_stops(dd)
+		elif ty == "echo_bridge" and id in ECHO_ON_PATH:
+			_add_echo_plank(dd)
 		elif ty == "switch":
 			_switches.append([WorldConst.tile_feet(int(dd["x"]), int(dd["y"])), StringName(String(dd.get("flag", "")))])
 		if ty in REMOVE_TYPES:

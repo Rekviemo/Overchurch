@@ -94,5 +94,9 @@
   "chapel": {
     "name": "Часовня маятников",
     "subtitle": ""
+  },
+  "exit_steps": {
+    "name": "Ступени Выхода",
+    "subtitle": ""
   }
 }

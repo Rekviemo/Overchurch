@@ -129,7 +129,7 @@ save({
   {"type": "npc", "id": "vedran_edge", "x": 54, "y": F, "dialogue": "part3_09_vedran_edge", "if": TIME,
    "sprite": S + "npc/vedran/vedran.json"},
   {"type": "use", "id": "to_exit", "x": 60, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_open.png",
-   "then_room": "the_exit", "then_spawn": "from_nave", "if": "exit_revealed"},
+   "then_room": "exit_steps_1", "then_spawn": "from_nave", "if": "exit_revealed"},
   {"type": "prop", "x": 66, "y": F, "prop": T + "candle_stand.png"},
   {"type": "use", "id": "to_loft", "x": 77, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "chapel_1", "then_spawn": "from_nave"},
