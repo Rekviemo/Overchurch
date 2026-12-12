@@ -90,5 +90,9 @@
   "aqueduct": {
     "name": "Висячий акведук",
     "subtitle": ""
+  },
+  "chapel": {
+    "name": "Часовня маятников",
+    "subtitle": ""
   }
 }

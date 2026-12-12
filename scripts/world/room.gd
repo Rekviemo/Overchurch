@@ -48,6 +48,8 @@ const ENTITY_SCRIPTS := {
 	"boss_hookman": preload("res://scripts/world/entities/boss_hookman.gd"),
 	"boss_ringers": preload("res://scripts/world/entities/boss_ringers.gd"),
 	"boss_binder": preload("res://scripts/world/entities/boss_binder.gd"),
+	"boss_pendulum": preload("res://scripts/world/entities/boss_pendulum.gd"),
+	"pendulum_trap": preload("res://scripts/world/entities/pendulum_trap.gd"),
 	"final_trial": preload("res://scripts/world/entities/final_trial.gd"),
 	"acolyte": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"drowned": preload("res://scripts/world/entities/enemy_foe.gd"),

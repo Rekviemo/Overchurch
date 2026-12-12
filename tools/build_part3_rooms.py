@@ -132,7 +132,7 @@ save({
    "then_room": "the_exit", "then_spawn": "from_nave", "if": "exit_revealed"},
   {"type": "prop", "x": 66, "y": F, "prop": T + "candle_stand.png"},
   {"type": "use", "id": "to_loft", "x": 77, "y": F, "prompt": "prompt_enter", "prop": DOOR,
-   "then_room": "singer_loft", "then_spawn": "from_nave"},
+   "then_room": "chapel_1", "then_spawn": "from_nave"},
  ]})
 
 save({

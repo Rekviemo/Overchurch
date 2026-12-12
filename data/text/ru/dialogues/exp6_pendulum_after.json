@@ -1,0 +1,37 @@
+{
+  "id": "exp6_pendulum_after",
+  "status": "draft",
+  "note": "После боя с Маятником. Открыта дверь на хоры.",
+  "lines": [
+    {
+      "speaker": "pendulum",
+      "text": "Тик... тик..."
+    },
+    {
+      "speaker": "pendulum",
+      "text": "Медленнее. Слышишь?"
+    },
+    {
+      "speaker": "traveler",
+      "text": "Снять тебя оттуда?"
+    },
+    {
+      "speaker": "pendulum",
+      "text": "Не трогай. Пусть сам дойдёт донизу. Хочу узнать, где это — низ."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "pendulum_stops"
+        }
+      ]
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Диск ходит всё короче. На последнем ходу едва сдвигается. Дверь на хоры открыта."
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "exp6_pendulum_before",
+  "status": "draft",
+  "note": "Расширение, область 6. Часы в Часовне маятников, перед боем с Маятником.",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Над залом ходит маятник. Без скрипа. В диске — лицо, глаза закрыты."
+    },
+    {
+      "speaker": "pendulum",
+      "text": "Тик."
+    },
+    {
+      "speaker": "pendulum",
+      "text": "Рано пришёл. Или поздно. Тут разницы нет."
+    },
+    {
+      "speaker": "traveler",
+      "text": "Мне на хоры."
+    },
+    {
+      "speaker": "pendulum",
+      "text": "Подожди. Я скажу когда."
+    },
+    {
+      "speaker": "pendulum",
+      "text": "...Не сейчас."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_pendulum_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

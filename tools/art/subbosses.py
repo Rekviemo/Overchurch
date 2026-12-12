@@ -342,9 +342,67 @@ def binder_sheet():
             'death': (death, 6, False)}
 
 
+# ---------------------------------------------------------------- PENDULUM (Маятник)
+PW_, PH_, PPX, PGY = 96, 96, 48, 48     # опора — центр диска
+
+
+def pendulum(glow_k=0.0, crack=0, eyes=True, hand=0, tilt=0):
+    """Диск маятника: бронзовый, с циферблатом без стрелок; к нему прирос служитель —
+    торс и руки обхватывают обод, лицо в центре циферблата."""
+    im = canvas(PW_, PH_); d = ImageDraw.Draw(im)
+    cx, cy = PPX, PGY
+    R = 30
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=P['Y1'])
+    d.ellipse([cx - R + 3, cy - R + 3, cx + R - 3, cy + R - 3], fill=P['Y0'])
+    d.arc([cx - R, cy - R, cx + R, cy + R], 200, 320, fill=P['Y3'], width=2)
+    d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=P['W'])
+    d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=P['L'])
+    for i in range(12):
+        a = i * math.tau / 12
+        x0, y0 = cx + math.cos(a) * 17, cy + math.sin(a) * 17
+        x1, y1 = cx + math.cos(a) * 20, cy + math.sin(a) * 20
+        d.line([x0, y0, x1, y1], fill=P['G'], width=2 if i % 3 == 0 else 1)
+    # лицо служителя в центре: серое, глаза закрыты или открыты
+    d.ellipse([cx - 9, cy - 11, cx + 9, cy + 9], fill=P['S2'])
+    d.polygon([(cx - 10, cy - 8), (cx, cy - 15), (cx + 10, cy - 8), (cx + 9, cy - 3), (cx - 9, cy - 3)], fill=P['G'])   # капюшон
+    if eyes:
+        d.line([cx - 5, cy - 2, cx - 2, cy - 2], fill=P['K']); d.line([cx + 2, cy - 2, cx + 5, cy - 2], fill=P['K'])
+    else:
+        d.point((cx - 4, cy - 2), fill=P['O3']); d.point((cx + 4, cy - 2), fill=P['O3'])
+    d.line([cx - 2, cy + 4, cx + 2, cy + 4], fill=P['S1'])
+    # руки, вросшие в обод
+    for s in (-1, 1):
+        ax = cx + s * (12 + hand)
+        d.line([cx + s * 8, cy + 6, ax + s * 8, cy + 18, cx + s * 18, cy + 26], fill=P['G'], width=4)
+        d.ellipse([cx + s * 18 - 3, cy + 23, cx + s * 18 + 3, cy + 29], fill=P['S2'])
+    # трещины
+    rng = np.random.default_rng(11)
+    for k in range(crack):
+        a = rng.uniform(0, math.tau); x, y = cx + math.cos(a) * 26, cy + math.sin(a) * 26
+        for _ in range(4):
+            nx, ny = x + rng.integers(-5, 6), y + rng.integers(-5, 6)
+            d.line([x, y, nx, ny], fill=P['K']); x, y = nx, ny
+    out = finish(im)
+    if tilt:
+        out = out.rotate(tilt, resample=Image.NEAREST)
+    if glow_k > 0:
+        out = glow(out, cx, cy, 40, (255, 235, 180), 0.5 * glow_k)
+    return out
+
+
+def pendulum_sheet():
+    idle = [pendulum(hand=(0, 1, 2, 1)[k]) for k in range(4)]
+    freeze = [pendulum(glow_k=k / 3, eyes=False) for k in range(4)]
+    hurt = [white(pendulum(eyes=False)), pendulum(eyes=False)]
+    death = [pendulum(crack=2, eyes=False), pendulum(crack=4), pendulum(crack=6, tilt=8), pendulum(crack=8, tilt=16),
+             fade(pendulum(crack=10, tilt=24), 0.6), fade(pendulum(crack=12, tilt=30), 0.3)]
+    return {'idle': (idle, 6, True), 'freeze': (freeze, 8, False), 'hurt': (hurt, 10, False), 'death': (death, 6, False)}
+
+
 SHEETS = {
     'hookman': (hookman_sheet, HW, HH, [HPX, HGY + 1]),
     'ringer_elder': (lambda: ringer_sheet(('R0', 'R1', 'R2')), RW, RH, [RPX, RGY + 1]),
+    'pendulum': (pendulum_sheet, PW_, PH_, [PPX, PGY]),
     'binder': (binder_sheet, BW, BH, [BPX, BGY + 1]),
     'ringer_younger': (lambda: ringer_sheet(('D', 'G', 'g')), RW, RH, [RPX, RGY + 1]),
 }

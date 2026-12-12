@@ -610,6 +610,10 @@ func sc_binder_watch() -> void:
 	await _boss_watch("bindery_3", "from_loft", "binder", ["WALK", "WINDUP", "THROW", "SEAM", "CROUCH", "AIR", "LAND", "STUCK", "CLOSE", "TRANSITION"])
 
 
+func sc_pendulum_watch() -> void:
+	await _boss_watch("chapel_2", "from_chapel", "pendulum", ["SWING", "FREEZE", "TRANSITION"])
+
+
 func sc_singer_watch() -> void:
 	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
 

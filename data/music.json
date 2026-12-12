@@ -50,7 +50,9 @@
   "stacks_1": "lyria_reading_rooms",
   "stacks_2": "lyria_reading_rooms",
   "aqueduct_1": "mystery",
-  "aqueduct_2": "mystery"
+  "aqueduct_2": "mystery",
+  "chapel_1": "eternal_nave",
+  "chapel_2": "eternal_nave"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun",
@@ -58,7 +60,8 @@
   "boss_singer_start": "chorister_boss",
   "boss_hookman_start": "dual_of_fates",
   "boss_ringers_start": "dual_of_fates",
-  "boss_binder_start": "dual_of_fates"
+  "boss_binder_start": "dual_of_fates",
+  "boss_pendulum_start": "dual_of_fates"
  },
  "ends": [
   "bell_warden_fades",
@@ -66,7 +69,8 @@
   "time_break",
   "hookman_fades",
   "ringers_fade",
-  "binder_fades"
+  "binder_fades",
+  "pendulum_stops"
  ],
  "fallbacks": {
   "_note": "Если файла трека нет (ещё не добавлен), играет этот.",

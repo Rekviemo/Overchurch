@@ -33,7 +33,7 @@ const T := WorldConst.TILE
 const PART2 := ["archive_stairs", "archive_halls", "archive_heart", "reading_rooms", "copyists_quarter",
 	"bindery_1", "bindery_2", "bindery_3"]
 const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2",
-	"aqueduct_1", "aqueduct_2"]
+	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2"]
 const PART4 := ["the_exit", "wasteland_end", "final_trial"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
 const PART1_DASH := ["drains_1", "drains_2", "drains_3"]
@@ -44,6 +44,7 @@ const PRESET := {
 	"counterweights_2": ["ringers_defeated"], # решётка к колокольне открывается победой над звонарями
 	"drains_3": ["hookman_defeated"],
 	"bindery_3": ["binder_defeated"],
+	"chapel_2": ["pendulum_defeated"],
 }
 
 ## Комнаты, где полая стена стоит на обязательном пути (рушится Колокольным
@@ -59,7 +60,7 @@ const ALLOW := {
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
-	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder",
+	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "pendulum_trap",
 	"bell_warden", "final_trial", "lift", "switch"]
 
 var ok := 0

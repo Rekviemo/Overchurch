@@ -495,12 +495,83 @@ def aqueduct_2():
          background="#18171d", parallax=ARCHIVE_BG)
 
 
+# ================================================================ 6. Часовня маятников
+NAVE_DOOR = "res://assets/sprites/props/church/door_closed.png"
+
+
+def blade(id_, x, y, ln, phase=0.0, period=2.4, amp=0.9):
+    return {"type": "pendulum_trap", "id": id_, "x": x, "y": y, "len": ln, "phase": phase, "period": period, "amp": amp}
+
+
+def chapel_1():
+    """Часовня маятников: длинный проход под качающимися грузами."""
+    r = Room(100, 23)
+    r.clear(98, 14, 99, 18)
+    r.box(24, 18, 30, 18, "^")
+    r.box(52, 18, 60, 18, "^")
+    r.plat(52, 60, 12)                   # мостки над шипами
+    r.box(70, 14, 73, 18)                # тумба
+    r.box(84, 18, 89, 18, "^")
+    # Ниша наверху справа: мост Отзвука (после печати Времени) — воск.
+    r.box(88, 6, 97, 7)
+    entities = [
+        {"type": "spawn", "id": "from_nave", "x": 5, "y": 18},
+        {"type": "spawn", "id": "from_arena", "x": 95, "y": 18},
+        {"type": "use", "id": "to_nave", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": NAVE_DOOR,
+         "then_room": "eternal_nave", "then_spawn": "from_loft"},
+        {"type": "rest_point", "id": "bench", "x": 10, "y": 18, "prop": PEW},
+        {"type": "scripture", "id": "winders", "x": 14, "y": 18, "scripture": "scr_clock_winders", "prop": LECTERN},
+        blade("b1", 20, 3, 13, 0.0),
+        blade("b2", 34, 3, 13, 0.5),
+        blade("b3", 44, 3, 13, 0.25, period=2.0),
+        blade("b4", 56, 2, 8, 0.0, period=1.8, amp=1.1),
+        blade("b5", 66, 3, 13, 0.6),
+        blade("b6", 80, 3, 13, 0.1, period=2.0),
+        {"type": "echo_bridge", "id": "ch_echo", "x": 73, "y": 13, "dx": 2, "dy": -7, "w": 12},
+        {"type": "pickup", "id": "ch_wax", "x": 93, "y": 5, "wax_max": 3, "message": "toast_wax_up"},
+        walker("acolyte_1", 40, 18, hp=4),
+        walker("acolyte_2", 78, 18, hp=4),
+        floater("dust_1", 58, 8, hp=3),
+        wisp("wisp_1", 30, 10),
+    ]
+    save("chapel_1", r, "chapel", [-9, -4],
+         {"right": {"room": "chapel_2", "spawn": "from_chapel"}}, entities,
+         "Часовня маятников: шесть качающихся грузов над проходом, шипы, мостки, тумба. "
+         "Наверху справа ниша — мост Отзвука с тумбы (после печати Времени), воск.",
+         background="#18171d", parallax=ARCHIVE_BG)
+
+
+def chapel_2():
+    """Часы: арена Маятника. После победы — дверь на хоры к Певчему."""
+    r = Room(40, 23)
+    r.clear(0, 14, 1, 18)
+    r.plat(3, 7, 13)
+    r.plat(33, 37, 13)
+    entities = [
+        {"type": "spawn", "id": "from_chapel", "x": 3, "y": 18},
+        {"type": "spawn", "id": "from_loft", "x": 35, "y": 18},
+        {"type": "gate", "id": "arena_gate", "x": 2, "y": 11, "w": 1, "h": 8, "open_if": "!pendulum_fight"},
+        {"type": "boss_pendulum", "id": "pendulum", "x": 20, "y": 18, "flag": "pendulum", "hp": 24, "pivot_h": 15,
+         "speaker": "pendulum", "sprite": "res://assets/sprites/enemies/pendulum/pendulum.json",
+         "arena": [3, 37], "start_x": 6, "start_event": "boss_pendulum_start",
+         "dialogue_before": "exp6_pendulum_before", "dialogue_after": "exp6_pendulum_after",
+         "fade_event": "pendulum_stops"},
+        {"type": "use", "id": "to_loft", "x": 36, "y": 18, "prompt": "prompt_enter", "prop": NAVE_DOOR,
+         "then_room": "singer_loft", "then_spawn": "from_nave", "if": "pendulum_defeated"},
+    ]
+    save("chapel_2", r, "chapel", [-9, -5],
+         {"left": {"room": "chapel_1", "spawn": "from_arena"}}, entities,
+         "Часы: подбосс Маятник (ось над серединой, качается через всю арену). После победы дверь на хоры.",
+         background="#18171d", parallax=ARCHIVE_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
     "counterweights": [counterweights_1, counterweights_2],
     "bindery": [bindery_1, bindery_2, bindery_3],
     "stacks": [stacks_1, stacks_2],
     "aqueduct": [aqueduct_1, aqueduct_2],
+    "chapel": [chapel_1, chapel_2],
 }
 
 if __name__ == "__main__":
