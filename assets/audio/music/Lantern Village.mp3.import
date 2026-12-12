@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c6oakjmqfyjj8"
+path="res://.godot/imported/Lantern Village.mp3-83eb915e7d5bad0ac8388fdff7ffbe72.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Lantern Village.mp3"
+dest_files=["res://.godot/imported/Lantern Village.mp3-83eb915e7d5bad0ac8388fdff7ffbe72.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
