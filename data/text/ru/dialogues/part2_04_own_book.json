@@ -10,6 +10,6 @@
     {"speaker": "traveler_thought", "text": "Дальше колокольня. Тишина. Архив. Эта самая полка."},
     {"speaker": "traveler_thought", "text": "Дальше страницы пустые."},
     {"speaker": "traveler_thought", "text": "...Нет. Не совсем. На последней — одно слово, ещё влажное: «Выбери».", "end": true},
-    {"speaker": "traveler_thought", "text": "Нет. Пусть лежит. Я ещё не дописал её сам.", "label": "leave"}
+    {"speaker": "traveler_thought", "text": "Нет. Пусть стоит.", "label": "leave"}
   ]
 }
