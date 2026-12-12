@@ -5,7 +5,7 @@
   "lines": [
     {"speaker": "traveler_thought", "text": "...Свет."},
     {"speaker": "traveler_thought", "text": "Церковь? Здесь?"},
-    {"speaker": "traveler_thought", "text": "Маленькая. На картах её нет. Впрочем, на моих картах здесь вообще ничего нет."},
-    {"speaker": "traveler_thought", "text": "Где свет, там обычно и люди. Попрошу ночлега. И хлеба, если повезёт.", "set_flag": "saw_church"}
+    {"speaker": "traveler_thought", "text": "Маленькая. На карте её нет. На карте тут вообще ничего нет."},
+    {"speaker": "traveler_thought", "text": "Раз свет, значит, кто-то есть. Попрошусь переночевать.", "set_flag": "saw_church"}
   ]
 }

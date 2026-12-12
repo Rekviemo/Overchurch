@@ -5,11 +5,11 @@
   "lines": [
     {"speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_knock"}, {"type": "wait", "seconds": 1.5}]},
     {"speaker": "keeper", "text": "Кто там, в такой час?"},
-    {"speaker": "", "text": "", "choices": [{"text": "Путник. Ищу ночлега.", "goto": "n3"}, {"text": "Прохожий. Мне бы переждать ночь. И хлеба, если найдётся.", "goto": "n3", "set_flag": "asked_for_bread"}]},
+    {"speaker": "", "text": "", "choices": [{"text": "Путник. Ищу ночлега.", "goto": "n3"}, {"text": "Переночевать бы. И поесть, если есть что.", "goto": "n3", "set_flag": "asked_for_bread"}]},
     {"label": "n3", "speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_unbolt"}, {"type": "scene", "id": "church_door_open_slow"}]},
-    {"speaker": "keeper", "text": "Путник..."},
-    {"speaker": "keeper", "text": "Давно никто не стучал в эту дверь."},
-    {"speaker": "keeper", "text": "Входи. Ночью в пустоши не место живым."},
-    {"speaker": "keeper", "text": "Только ноги вытри. Пол здесь старше нас обоих.", "set_flag": "entered_church"}
+    {"speaker": "keeper", "text": "Путник, значит."},
+    {"speaker": "keeper", "text": "Давно никто не стучал."},
+    {"speaker": "keeper", "text": "Заходи, заходи. Ночью тут холодно."},
+    {"speaker": "keeper", "text": "Ноги только вытри. Я днём мыл.", "set_flag": "entered_church"}
   ]
 }

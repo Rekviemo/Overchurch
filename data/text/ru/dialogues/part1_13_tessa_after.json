@@ -10,7 +10,7 @@
     {"speaker": "tessa", "text": "Если вода ушла не совсем, а просто сдвинулась, её можно найти."},
     {"speaker": "tessa", "text": "Пойдёшь со мной?"},
     {"speaker": "", "text": "", "choices": [{"text": "Пойду.", "goto": "go", "set_flag": "water_quest_started"}, {"text": "Позже.", "goto": "later"}]},
-    {"speaker": "tessa", "text": "Тогда держись рядом. Проходы теперь не там, где были вчера. И, наверное, не там, где будут завтра.", "label": "go", "end": true},
-    {"speaker": "tessa", "text": "«Позже» может и не быть. Но я подожду. Недолго.", "label": "later"}
+    {"speaker": "tessa", "text": "Тогда держись рядом. Проходы теперь где попало.", "label": "go", "end": true},
+    {"speaker": "tessa", "text": "Ну, позже так позже.", "label": "later"}
   ]
 }

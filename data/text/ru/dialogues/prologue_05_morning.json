@@ -4,7 +4,7 @@
   "note": "Утро в церкви. Дальше: prologue_05b_take_bread (игрок берёт хлеб), prologue_05c_reveal (открывает дверь).",
   "lines": [
     {"speaker": "", "text": "", "events": [{"type": "fade", "to": "scene", "seconds": 2}]},
-    {"speaker": "traveler_thought", "text": "Утро. Кажется, впервые за неделю выспался."},
-    {"speaker": "traveler_thought", "text": "Старика нет. На столе — хлеб, завёрнутый в ткань. Для меня?"}
+    {"speaker": "traveler_thought", "text": "Утро. Выспался. Первый раз за неделю."},
+    {"speaker": "traveler_thought", "text": "Старика нет. На столе хлеб в тряпице. Это мне, что ли?"}
   ]
 }
