@@ -34,7 +34,7 @@ const PART2 := ["archive_stairs", "archive_halls", "archive_heart", "reading_roo
 	"bindery_1", "bindery_2", "bindery_3"]
 const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2",
 	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2"]
-const PART4 := ["the_exit", "wasteland_end", "final_trial", "exit_steps_1", "exit_steps_2"]
+const PART4 := ["the_exit", "wasteland_end", "final_trial", "exit_steps_1", "exit_steps_2", "city_1", "city_2", "city_3"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
 const PART1_DASH := ["drains_1", "drains_2", "drains_3"]
 
@@ -46,11 +46,12 @@ const PRESET := {
 	"bindery_3": ["binder_defeated"],
 	"chapel_2": ["pendulum_defeated"],
 	"exit_steps_2": ["threshold_defeated"],
+	"city_3": ["nameless_defeated"],
 }
 
 ## Комнаты, где полая стена стоит на обязательном пути (рушится Колокольным
 ## зовом, способность к этому времени уже есть): стены убираем сразу.
-const BREAK_ON_PATH := ["bindery_1", "exit_steps_1"]
+const BREAK_ON_PATH := ["bindery_1", "exit_steps_1", "city_1"]
 
 ## Комнаты, где мост Отзвука стоит на обязательном пути: мост считаем
 ## постоянной односторонней площадкой (7 секунд хватает с запасом).
@@ -65,7 +66,7 @@ const ALLOW := {
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
-	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap",
+	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap", "boss_nameless", "ambush",
 	"bell_warden", "final_trial", "lift", "switch"]
 
 var ok := 0

@@ -1140,3 +1140,43 @@ func sc_bell_charge_resound() -> void:
 	await _frames(15)
 	_release_all()
 	_check(float(boss.get("_hum")) == 0.0, "с уступа до Колокола дотянуться можно")
+
+
+func sc_nameless_watch() -> void:
+	await _boss_watch("city_3", "from_square", "nameless", ["WALK", "WINDUP", "SWING", "VANISH", "DOOR", "APPEAR", "CALL", "RECOVER", "TRANSITION"])
+
+
+## Засада на площади Затворённого города: решётки закрываются, три волны,
+## после последней — флаг town_square_defeated и решётки открыты.
+func sc_ambush_square() -> void:
+	await _go("city_2", "from_city3")
+	var amb: Node2D = world.room.get_node_or_null("town_square")
+	_check(amb != null, "засада на месте")
+	if amb == null:
+		return
+	world.player.position = Vector2(50 * WorldConst.TILE, world.player.position.y)
+	var waves_seen := {}
+	for i in 60 * 60:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if Game.has_flag(&"town_square_defeated"):
+			break
+		if Game.has_flag(&"town_square_fight") and not waves_seen.has("closed"):
+			waves_seen["closed"] = true
+			await _shot("ambush_closed")
+		var w: int = amb._wave
+		if w >= 0 and not waves_seen.has(w):
+			waves_seen[w] = true
+			print("  волна %d: врагов %d" % [w, amb._alive.size()])
+			await _frames(40)
+			await _shot("ambush_wave%d" % w)
+		if i % 20 == 0:
+			for e in amb._alive:
+				if is_instance_valid(e) and e.has_method("take_hit") and int(e.get("hp")) > 0:
+					e.take_hit(1, e.global_position + Vector2(-20, 0))
+	_check(waves_seen.has("closed"), "решётки закрывались")
+	_check(waves_seen.has(0) and waves_seen.has(1) and waves_seen.has(2), "три волны")
+	_check(Game.has_flag(&"town_square_defeated"), "засада пройдена")
+	_check(not Game.has_flag(&"town_square_fight"), "решётки снова открыты")
+	await _frames(30)
+	await _shot("ambush_done")

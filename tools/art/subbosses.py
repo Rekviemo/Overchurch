@@ -399,12 +399,89 @@ def pendulum_sheet():
     return {'idle': (idle, 6, True), 'freeze': (freeze, 8, False), 'hurt': (hurt, 10, False), 'death': (death, 6, False)}
 
 
+# ---------------------------------------------------------------- NAMELESS (Безымянный)
+NW, NH, NPX, NGY = 96, 120, 46, 117
+
+
+def nameless(lean=0, step=0, arm=0.0, lamp=True, lamp_k=0.6, raise_=0.0, crouch=0, fall=0.0):
+    """Безымянный: высокий, худой, в длинном пальто и широкополой шляпе; лица нет —
+    гладкий бледный овал. В руке фонарь на цепи. arm: -1 фонарь занесён назад, 0 у бедра,
+    1 выброшен вперёд. raise_: обе руки вверх (зовёт имена)."""
+    im = canvas(NW, NH); d = ImageDraw.Draw(im)
+    cx, gy = NPX, NGY
+    top = 22 + crouch + int(fall * 50)
+    bx = cx + lean
+    for s, k in ((-1, step), (1, -step)):
+        fx = cx + s * 5 + k * 3
+        d.polygon([(cx + s * 2, gy - 34), (cx + s * 8, gy - 34), (fx + s * 3, gy - 3), (fx - s * 3, gy - 3)], fill=P['D'])
+        d.rectangle([fx - 4, gy - 4, fx + 5, gy], fill=P['K'])
+    # пальто до щиколоток, полы расходятся
+    d.polygon([(bx - 11, top + 18), (bx + 11, top + 18), (cx + 17, gy - 10), (cx + 6, gy - 6), (cx - 6, gy - 6), (cx - 17, gy - 10)], fill=P['M1'])
+    d.polygon([(bx - 11, top + 18), (bx - 4, top + 18), (cx - 7, gy - 7), (cx - 17, gy - 10)], fill=P['M0'])
+    d.line([bx + 1, top + 20, cx + 1, gy - 8], fill=P['M0'])
+    for i in range(4):
+        d.point((bx + 3, top + 26 + i * 9), fill=P['Y1'])
+    # шея, голова-овал без лица
+    hx, hy = bx + 2, top
+    d.rectangle([hx - 2, hy + 12, hx + 3, hy + 19], fill=P['S2'])
+    d.ellipse([hx - 7, hy - 2, hx + 7, hy + 15], fill=P['L'])
+    d.arc([hx - 7, hy - 2, hx + 7, hy + 15], 300, 60, fill=P['W'])
+    # шляпа
+    d.rectangle([hx - 14, hy + 1, hx + 15, hy + 3], fill=P['K'])
+    d.polygon([(hx - 8, hy + 1), (hx - 7, hy - 9), (hx + 8, hy - 9), (hx + 9, hy + 1)], fill=P['D'])
+    d.line([hx - 8, hy - 1, hx + 9, hy - 1], fill=P['R1'])
+    # дальняя рука
+    if raise_ > 0:
+        d.line([bx - 8, top + 22, bx - 12, top + 22 - int(26 * raise_)], fill=P['M1'], width=4)
+        d.ellipse([bx - 15, top + 18 - int(26 * raise_), bx - 9, top + 24 - int(26 * raise_)], fill=P['L'])
+    else:
+        d.line([bx - 8, top + 22, cx - 13, gy - 46], fill=P['M0'], width=4)
+        d.ellipse([cx - 16, gy - 49, cx - 10, gy - 43], fill=P['L'])
+    # ближняя рука с фонарём
+    sx, sy = bx + 8, top + 22
+    if raise_ > 0:
+        ex, ey = bx + 12, top + 22 - int(26 * raise_)
+    else:
+        ang = math.radians(80 - 75 * arm) if arm >= 0 else math.radians(80 - 150 * arm)
+        ex, ey = sx + math.cos(ang) * 18, sy + math.sin(ang) * 18
+    d.line([sx, sy, ex, ey], fill=P['M1'], width=4)
+    d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill=P['L'])
+    out = finish(im)
+    if lamp:
+        d = ImageDraw.Draw(out)
+        lx, ly = ex + (4 if arm >= 0 else -4), ey + 12
+        d.line([ex, ey, lx, ly - 6], fill=P['G'])
+        d.rectangle([lx - 4, ly - 6, lx + 4, ly + 5], fill=P['K'])
+        d.rectangle([lx - 3, ly - 4, lx + 3, ly + 3], fill=P['Y2'] if lamp_k > 0.3 else P['O1'])
+        d.point((lx, ly - 1), fill=P['W'])
+        if lamp_k > 0:
+            out = glow(out, int(lx), int(ly), 18, (255, 220, 140), lamp_k)
+    return out
+
+
+def nameless_sheet():
+    idle = [nameless(lamp_k=(0.5, 0.6, 0.7, 0.6)[k], lean=(0, 0, 1, 0)[k]) for k in range(4)]
+    walk = [nameless(step=(-2, -1, 1, 2, 1, -1)[k], lean=1) for k in range(6)]
+    windup = [nameless(arm=-0.4, lean=-2), nameless(arm=-0.8, lean=-3, lamp_k=0.8), nameless(arm=-1.0, lean=-4, lamp_k=1.0)]
+    swing = [nameless(arm=0.4, lean=4, lamp_k=1.0), nameless(arm=1.0, lean=6, lamp_k=1.0), nameless(arm=0.8, lean=5, lamp_k=0.7)]
+    vanish = [fade(nameless(lamp_k=0.2), a) for a in (0.8, 0.55, 0.3, 0.1)]
+    appear = [fade(nameless(lamp_k=0.4, arm=-0.6), a) for a in (0.15, 0.4, 0.7, 1.0)]
+    call = [nameless(raise_=r, lamp_k=0.9) for r in (0.4, 0.8, 1.0, 1.0)]
+    hurt = [white(nameless(lean=-3)), nameless(lean=-3)]
+    death = [nameless(lean=-3, lamp_k=0.3), nameless(crouch=6, lamp_k=0.2), nameless(crouch=14, lamp=False),
+             nameless(fall=0.3, lamp=False), fade(nameless(fall=0.5, lamp=False), 0.6), fade(nameless(fall=0.6, lamp=False), 0.3)]
+    return {'idle': (idle, 4, True), 'walk': (walk, 8, True), 'windup': (windup, 8, False), 'swing': (swing, 12, False),
+            'vanish': (vanish, 10, False), 'appear': (appear, 10, False), 'call': (call, 8, False), 'hurt': (hurt, 10, False),
+            'death': (death, 6, False)}
+
+
 SHEETS = {
     'hookman': (hookman_sheet, HW, HH, [HPX, HGY + 1]),
     'ringer_elder': (lambda: ringer_sheet(('R0', 'R1', 'R2')), RW, RH, [RPX, RGY + 1]),
     'pendulum': (pendulum_sheet, PW_, PH_, [PPX, PGY]),
     'binder': (binder_sheet, BW, BH, [BPX, BGY + 1]),
     'ringer_younger': (lambda: ringer_sheet(('D', 'G', 'g')), RW, RH, [RPX, RGY + 1]),
+    'nameless': (nameless_sheet, NW, NH, [NPX, NGY + 1]),
 }
 
 if __name__ == '__main__':

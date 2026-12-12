@@ -638,6 +638,122 @@ def exit_steps_2():
          background="#141318", parallax=ARCHIVE_BG)
 
 
+# ================================================================ 8. Затворённый город (секрет)
+CITY_TILES = "res://assets/sprites/tiles/lantern_village/tileset.json"
+CITY_BG = [
+    {"texture": "res://assets/sprites/backgrounds/lantern_village/far.png", "scroll": [0.0, 0.0], "alpha": 0.35},
+    {"texture": "res://assets/sprites/backgrounds/lantern_village/mid.png", "scroll": [0.3, 0.0], "alpha": 0.4},
+]
+LV = "res://assets/sprites/props/lantern_village/"
+
+
+def house(id_, x, y):
+    return {"type": "prop", "id": id_, "x": x, "y": y, "prop": LV + "house.png", "z": -2, "modulate": [0.55, 0.55, 0.65]}
+
+
+def city_1():
+    """Улица: дома с заколоченными окнами, утопленники-горожане. По крышам — тайник за кладкой."""
+    r = Room(110, 23)
+    r.clear(108, 14, 109, 18)            # выход вправо
+    r.box(28, 15, 29, 18)                # завал на улице
+    r.box(78, 18, 84, 18, "^")           # битое стекло
+    r.plat(34, 40, 13)                   # на крыши
+    r.plat(44, 52, 9)
+    r.box(54, 9, 63, 10)                 # карниз
+    r.box(64, 2, 76, 10)                 # чердак над улицей
+    r.clear(66, 4, 75, 8)
+    r.box(65, 4, 65, 8, "B")             # треснувшая кладка
+    entities = [
+        {"type": "spawn", "id": "from_cisterns", "x": 5, "y": 18},
+        {"type": "spawn", "id": "from_city2", "x": 105, "y": 18},
+        {"type": "use", "id": "to_cisterns", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "cistern_halls", "then_spawn": "from_city"},
+        {"type": "rest_point", "id": "bench", "x": 9, "y": 18, "prop": PEW},
+        house("house_1", 18, 18), house("house_2", 42, 18), house("house_3", 66, 18), house("house_4", 92, 18),
+        {"type": "scripture", "id": "city_doors", "x": 46, "y": 18, "scripture": "scr_city_doors", "prop": LECTERN},
+        {"type": "pickup", "id": "city_attic_wax", "x": 72, "y": 8, "wax_max": 3, "message": "toast_wax_up"},
+        drowned("drowned_1", 24, 18), drowned("drowned_2", 52, 18),
+        walker("acolyte_1", 70, 18, hp=5),
+        walker("bearer_1", 96, 18, kind="bell_bearer"),
+        wisp("wisp_1", 36, 10), wisp("wisp_2", 88, 12),
+        floater("dust_1", 60, 13, hp=3),
+        {"type": "prop", "id": "barrel_1", "x": 31, "y": 18, "prop": LV + "barrel.png"},
+        {"type": "prop", "id": "crate_1", "x": 86, "y": 18, "prop": LV + "crate.png"},
+    ]
+    save("city_1", r, "sealed_city", [-5, 2],
+         {"right": {"room": "city_2", "spawn": "from_city1"}}, entities,
+         "Затворённый город, улица (секрет после трёх печатей, вход из Цистерн). Завал, битое стекло, "
+         "утопленники-горожане. По крышам — чердак за треснувшей кладкой (зов): воск.",
+         background="#0f1016", tileset=CITY_TILES, parallax=CITY_BG,
+         hollow=[[65, y] for y in range(4, 9)])
+
+
+def city_2():
+    """Колодец и площадь: спуск по срубу колодца, внизу площадь — засада в три волны."""
+    r = Room(84, 46)
+    r.clear(0, 10, 1, 14)                # вход слева сверху
+    r.box(2, 15, 8, 16)                  # входная полка (ноги y=14)
+    r.plat(10, 15, 20)                   # уступы сруба лесенкой вправо-вниз,
+    r.plat(18, 23, 26)                   # ни один не висит над другим
+    r.plat(26, 31, 32)
+    r.plat(34, 37, 37)
+    r.box(20, 12, 28, 13)                # высокая полка с сосудом (рывком с входной)
+    r.clear(82, 37, 83, 41)              # выход вправо внизу
+    entities = [
+        {"type": "spawn", "id": "from_city1", "x": 4, "y": 14},
+        {"type": "spawn", "id": "from_city3", "x": 81, "y": 41},
+        {"type": "rest_point", "id": "bench", "x": 30, "y": 41, "prop": PEW},
+        {"type": "pickup", "id": "well_vessel", "x": 26, "y": 11, "max_health": 1, "message": "toast_health_up"},
+        {"type": "scripture", "id": "well_names", "x": 22, "y": 11, "scripture": "scr_well_names", "prop": LECTERN},
+        {"type": "gate", "id": "square_gate_l", "x": 40, "y": 34, "w": 1, "h": 8, "open_if": "!town_square_fight"},
+        {"type": "gate", "id": "square_gate_r", "x": 80, "y": 34, "w": 1, "h": 8, "open_if": "!town_square_fight"},
+        {"type": "ambush", "id": "town_square", "x": 60, "y": 41, "flag": "town_square", "start_x": 45,
+         "title": "ambush_square_title", "done": "ambush_square_done",
+         "waves": [
+             [{"type": "acolyte", "x": 52, "y": 41, "hp": 4}, {"type": "acolyte", "x": 72, "y": 41, "hp": 4}],
+             [{"type": "drowned", "x": 48, "y": 41}, {"type": "drowned", "x": 74, "y": 41},
+              {"type": "candle_wisp", "x": 60, "y": 36}],
+             [{"type": "bell_bearer", "x": 70, "y": 41}, {"type": "scribe", "x": 50, "y": 41},
+              {"type": "enemy_floater", "x": 60, "y": 34, "hp": 3}],
+         ]},
+        house("house_1", 56, 41), house("house_2", 68, 41),
+        wisp("wisp_1", 14, 22),
+    ]
+    save("city_2", r, "sealed_city", [-8, 2],
+         {"left": {"room": "city_1", "spawn": "from_city2"}, "right": {"room": "city_3", "spawn": "from_square"}},
+         entities,
+         "Колодец и площадь: спуск по уступам сруба лесенкой; высокая полка с сосудом — рывком со входной полки. "
+         "Внизу площадь за решётками: засада в три волны.",
+         background="#0f1016", tileset=CITY_TILES, parallax=CITY_BG)
+
+
+def city_3():
+    """Ратуша: Безымянный. После победы — сосуд, писание и короткий путь в Цистерны."""
+    r = Room(44, 23)
+    r.clear(0, 14, 1, 18)
+    r.plat(11, 16, 12)
+    r.plat(28, 33, 12)
+    entities = [
+        {"type": "spawn", "id": "from_square", "x": 3, "y": 18},
+        {"type": "gate", "id": "hall_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!nameless_fight"},
+        {"type": "boss_nameless", "id": "nameless", "x": 33, "y": 18, "flag": "nameless", "hp": 34,
+         "speaker": "nameless", "sprite": "res://assets/sprites/enemies/nameless/nameless.json",
+         "arena": [7, 42], "start_x": 13, "start_event": "boss_nameless_start",
+         "dialogue_before": "exp8_nameless_before", "dialogue_after": "exp8_nameless_after",
+         "fade_event": "nameless_fades"},
+        {"type": "pickup", "id": "hall_vessel", "x": 30, "y": 18, "max_health": 1, "message": "toast_health_up",
+         "if": "nameless_defeated"},
+        {"type": "scripture", "id": "city_hall", "x": 36, "y": 18, "scripture": "scr_city_hall", "prop": LECTERN,
+         "if": "nameless_defeated"},
+        {"type": "use", "id": "to_cisterns", "x": 40, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "cistern_halls", "then_spawn": "from_city", "if": "nameless_defeated"},
+    ]
+    save("city_3", r, "sealed_city", [-10, 3],
+         {"left": {"room": "city_2", "spawn": "from_city3"}}, entities,
+         "Ратуша: необязательный подбосс Безымянный. После победы — сосуд, писание и проход обратно в Цистерны.",
+         background="#0f1016", tileset=CITY_TILES, parallax=CITY_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
     "counterweights": [counterweights_1, counterweights_2],
@@ -646,6 +762,7 @@ AREAS = {
     "aqueduct": [aqueduct_1, aqueduct_2],
     "chapel": [chapel_1, chapel_2],
     "exit_steps": [exit_steps_1, exit_steps_2],
+    "city": [city_1, city_2, city_3],
 }
 
 if __name__ == "__main__":

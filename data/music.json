@@ -54,7 +54,10 @@
   "chapel_1": "eternal_nave",
   "chapel_2": "eternal_nave",
   "exit_steps_1": "the_exit",
-  "exit_steps_2": "the_exit"
+  "exit_steps_2": "the_exit",
+  "city_1": "mystery",
+  "city_2": "mystery",
+  "city_3": "mystery"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun",
@@ -64,7 +67,8 @@
   "boss_ringers_start": "dual_of_fates",
   "boss_binder_start": "dual_of_fates",
   "boss_pendulum_start": "dual_of_fates",
-  "boss_threshold_start": "dual_of_fates"
+  "boss_threshold_start": "dual_of_fates",
+  "boss_nameless_start": "dual_of_fates"
  },
  "ends": [
   "bell_warden_fades",
@@ -74,7 +78,8 @@
   "ringers_fade",
   "binder_fades",
   "pendulum_stops",
-  "threshold_fades"
+  "threshold_fades",
+  "nameless_fades"
  ],
  "fallbacks": {
   "_note": "Если файла трека нет (ещё не добавлен), играет этот.",

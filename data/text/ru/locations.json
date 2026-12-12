@@ -98,5 +98,9 @@
   "exit_steps": {
     "name": "Ступени Выхода",
     "subtitle": ""
+  },
+  "sealed_city": {
+    "name": "Затворённый город",
+    "subtitle": ""
   }
 }

@@ -51,6 +51,8 @@ const ENTITY_SCRIPTS := {
 	"boss_pendulum": preload("res://scripts/world/entities/boss_pendulum.gd"),
 	"boss_threshold": preload("res://scripts/world/entities/boss_threshold.gd"),
 	"pendulum_trap": preload("res://scripts/world/entities/pendulum_trap.gd"),
+	"boss_nameless": preload("res://scripts/world/entities/boss_nameless.gd"),
+	"ambush": preload("res://scripts/world/entities/ambush.gd"),
 	"final_trial": preload("res://scripts/world/entities/final_trial.gd"),
 	"acolyte": preload("res://scripts/world/entities/enemy_foe.gd"),
 	"drowned": preload("res://scripts/world/entities/enemy_foe.gd"),

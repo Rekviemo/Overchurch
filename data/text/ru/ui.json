@@ -118,5 +118,11 @@
   "pendulum_bark_phase2": "Без четверти.",
   "pendulum_bark_phase3": "Обратно!",
   "threshold_bark_phase2": "Почему?",
-  "threshold_bark_phase3": "Все?"
+  "threshold_bark_phase3": "Все?",
+  "nameless_bark_phase2": "Перекличка.",
+  "nameless_bark_phase3": "Ставни закрыть!",
+  "nameless_bark_call": "Кто там? Отзовись.",
+  "nameless_bark_shutters": "По домам!",
+  "ambush_square_title": "Хлопают ставни. Решётки упали.",
+  "ambush_square_done": "Тихо. Решётки поднялись."
 }

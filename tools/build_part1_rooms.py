@@ -183,6 +183,12 @@ save({
    "then_room": "lantern_village", "then_spawn": "from_cisterns", "if": "!" + BROKEN},
   {"type": "use", "id": "back_new", "x": 56, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_open.png",
    "then_room": "lantern_village", "then_spawn": "from_cisterns", "if": BROKEN},
+  # Затворённый город (секрет расширения): дверь в нише слева, открыта после всех трёх печатей.
+  {"type": "spawn", "id": "from_city", "x": 11, "y": F},
+  {"type": "use", "id": "to_city", "x": 10, "y": F, "prompt": "prompt_enter", "prop": S + "props/common/gate.png",
+   "then_room": "city_1", "then_spawn": "from_cisterns", "if": "seal:order seal:memory seal:time"},
+  {"type": "inspect", "id": "sealed_door", "x": 10, "y": F, "inspect": "insp_cistern_sealed", "prop": S + "props/common/gate.png",
+   "if": "!seal:time"},
   prop(12, CH + "mooring_post.png"),
   insp("water", 20, "cisterns_water", CH + "steps_into_water.png"),
   insp("boat", 30, "cisterns_boat", CH + "boat.png", oy=-40),
