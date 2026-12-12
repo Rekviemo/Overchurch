@@ -43,8 +43,14 @@ def key(img, tol=38, bg=None):
 
 
 def calm(img, size=5):
-    """Flatten painterly hatching before downscaling (median on colour, alpha untouched)."""
-    rgb = img.convert('RGB').filter(ImageFilter.MedianFilter(size))
+    """Flatten painterly hatching before downscaling (median on colour, alpha untouched).
+    Transparent pixels first take the colour of the nearest opaque one, so the white key does not leak in."""
+    a = np.array(img)
+    tr = a[..., 3] < 128
+    if tr.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(tr, return_indices=True)
+        a = a.copy(); a[..., :3] = a[iy, ix, :3]
+    rgb = Image.fromarray(a[..., :3]).filter(ImageFilter.MedianFilter(size))
     return Image.merge('RGBA', (*rgb.split(), img.split()[3]))
 
 
@@ -181,3 +187,36 @@ def pixelize2(img, scale, pal=None, ss=3, mode_k=3, contrast=1.15, sat=1.0):
 def palette_from(imgs, scale, n=20, ss=3, contrast=1.15, sat=1.0):
     smooth = [pixelize2(i, scale, None, ss, contrast=contrast, sat=sat) for i in imgs]
     return palette_of(smooth, n)
+
+
+def despeckle(img, passes=2):
+    """Replace pixels that match none of their 4 neighbours with the most common neighbour colour."""
+    a = np.array(img).copy()
+    H, W = a.shape[:2]
+    for _ in range(passes):
+        key_ = (a[..., 0].astype(np.int64) << 24) | (a[..., 1].astype(np.int64) << 16) | (a[..., 2].astype(np.int64) << 8) | a[..., 3]
+        key_[a[..., 3] == 0] = -1
+        out = a.copy()
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                k = key_[y, x]
+                if k < 0: continue
+                nb = [key_[y - 1, x], key_[y + 1, x], key_[y, x - 1], key_[y, x + 1]]
+                if k in nb: continue
+                vals, cnt = np.unique([n for n in nb if n >= 0], return_counts=True)
+                if len(vals) and cnt.max() >= 2:
+                    v = vals[cnt.argmax()]
+                    yy, xx = [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)][nb.index(v)]
+                    out[y, x] = a[yy, xx]
+        a = out
+    return Image.fromarray(a)
+
+
+def stylize(img, scale, n=12, sat=1.0, contrast=1.2, smooth=0.5, ol=0.18, passes=2):
+    """The shared 'Overchurch' level: painterly detail flattened, small palette, clean clusters, dark outline."""
+    k = max(3, int(round(smooth / scale)) | 1)          # median window ~ half an output pixel... per smooth
+    src = calm(img, min(k, 15))
+    pal = palette_from([src], scale, n, contrast=contrast, sat=sat)
+    im = pixelize2(src, scale, pal, ss=4, contrast=contrast, sat=sat)
+    im = despeckle(im, passes)
+    return outline(im, k=ol)

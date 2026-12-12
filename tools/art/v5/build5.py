@@ -12,7 +12,7 @@ from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.append(os.path.join(os.path.dirname(HERE), 'v4'))
-from px import key, split, pixelize2, palette_from, outline       # noqa: E402
+from px import key, split, pixelize2, palette_from, outline, despeckle       # noqa: E402
 from paint import flash, fade, dissolve, glow                       # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
@@ -33,18 +33,25 @@ def clean(im, min_px=10):
 
 class Char:
     """Pose sheet -> pixel poses. anchors: source-x of the body centre on the ground for each pose."""
-    def __init__(self, sheet, height, anchors, colors=20, sat=1.0, contrast=1.15, ref=0, drop_debris=False, ol=0.3):
+    def __init__(self, sheet, height, anchors=None, colors=16, sat=1.0, contrast=1.05, ref=0, drop_debris=False, ol=0.2, coarse=False):
         src = key(Image.open(os.path.join(CONC, sheet)))
         parts = split(src)
-        if drop_debris: parts = parts
         self.src_parts = parts
         ref_h = parts[ref][1].height
         self.scale = sc = height / ref_h
-        pal = palette_from([p for _, p, _ in parts], sc, colors, contrast=contrast, sat=sat)
+        imgs = [p for _, p, _ in parts]
+        if coarse:   # painted source: flatten the brushwork first so it matches the pixel-art sheets
+            from px import calm
+            imgs = [calm(p, max(3, int(0.9 / sc) | 1)) for p in imgs]
+        pal = palette_from(imgs, sc, colors, contrast=contrast, sat=sat)
         self.poses = []
-        for (x0, p, (ox, oy)), ax in zip(parts, anchors):
-            im = clean(outline(pixelize2(p, sc, pal, contrast=contrast, sat=sat), k=ol))
-            # anchor: ground = bottom of the pose, x from source
+        if anchors is None: anchors = [None] * len(parts)
+        for (x0, p0, (ox, oy)), p, ax in zip(parts, imgs, anchors):
+            im = despeckle(clean(outline(pixelize2(p, sc, pal, ss=4, contrast=contrast, sat=sat), k=ol)), 1)
+            if ax is None:   # body centre: median x of the figure between 50% and 85% of its height
+                al = np.array(p0)[..., 3] > 0
+                band = al[int(p0.height * 0.5):int(p0.height * 0.85)]
+                ax = ox + float(np.median(np.nonzero(band)[1]))
             self.poses.append((im, ((ax - ox) * sc, im.height - 1)))
         self.offsets = [(ox, oy) for _, _, (ox, oy) in parts]
 
@@ -114,9 +121,9 @@ def impact(im, x, y, k=0):
 
 # ============================================================ BELL WARDEN
 def warden():
-    C = Char('warden_poses.png', 104, [318, 690, 1035], colors=24, sat=1.05, contrast=1.15)
+    C = Char('px_warden.png', 104, colors=18)
     FW, FH, PV = 176, 136, [80, 132]
-    eye = [(444, 238), (721, 228), (1200, 318)]
+    eye = [(452, 240), (728, 233), (1192, 345)]
 
     def fr(i, dx=0, dy=0, br=0, eye_k=1.0):
         f, (x, y) = place(FW, FH, PV, C.poses[i], dx, dy)
@@ -129,7 +136,7 @@ def warden():
         return f, (x, y)
     idle = [fr(0, br=b, eye_k=k)[0] for b, k in ((0, 1), (1, .8), (1, .6), (0, .9))]
     s3, (x3, y3) = fr(2)
-    hx, hy = C.to_px(2, 1255, 670)
+    hx, hy = C.to_px(2, 1262, 660)
     strike = [fr(0)[0], fr(1)[0], fr(1, dy=-2)[0], impact(s3.copy(), x3 + hx, y3 + hy), impact(fr(2)[0], x3 + hx, y3 + hy, 1), fr(0, br=1)[0]]
     hurt = [flash(fr(0, dx=-3)[0]), fr(0, dx=-2, eye_k=0.3)[0]]
     death = [fr(2)[0], fr(2, dy=2, eye_k=.5)[0], dissolve(fr(2, dy=3, eye_k=.2)[0], 0.15, 1), dissolve(fr(2, dy=4, eye_k=0)[0], 0.35, 2),
@@ -139,9 +146,9 @@ def warden():
 
 # ============================================================ ARCHIVIST
 def archivist():
-    C = Char('archivist_poses.png', 96, [235, 625, 1065], colors=20, sat=1.0, contrast=1.12)
+    C = Char('px_archivist.png', 96, colors=16)
     FW, FH, PV = 144, 124, [64, 120]
-    hand = C.to_px(1, 975, 160)
+    hand = C.to_px(1, 968, 162)
 
     def base(i, dx=0, dy=0, br=0):
         f, (x, y) = place(FW, FH, PV, C.poses[i], dx, dy)
@@ -180,9 +187,9 @@ def archivist():
 
 # ============================================================ SINGER
 def singer():
-    C = Char('singer_poses.png', 84, [235, 630, 1075], colors=22, sat=1.7, contrast=1.1)
+    C = Char('px_singer.png', 84, colors=16, sat=1.1)
     FW, FH, PV = 112, 112, [52, 108]
-    mouth = [(343, 175), (688, 135), None]
+    mouth = [(340, 172), (690, 140), None]
 
     def base(i, dx=0, dy=0, br=0):
         f, (x, y) = place(FW, FH, PV, C.poses[i], dx, dy)
@@ -216,23 +223,15 @@ def singer():
 # ============================================================ regular foes (120x80, pivot [48,77])
 FOE = {
     #            sheet                height  anchors (source x of the feet centre per pose)
-    'acolyte': ('acolyte_poses.png', 58, [165, 455, 750, 1045], dict(colors=18, sat=1.1)),
-    'drowned': ('drowned_poses.png', 54, [165, 470, 775, 1035], dict(colors=18, sat=1.0)),
-    'bell_bearer': ('bell_bearer_poses.png', 60, None, dict(colors=20, sat=1.05)),
-    'scribe': ('scribe_poses.png', 58, None, dict(colors=18, sat=1.1)),
+    'acolyte': ('px_acolyte.png', 58, None, dict(colors=12)),
+    'drowned': ('px_drowned.png', 54, None, dict(colors=12)),
+    'bell_bearer': ('px_bell_bearer.png', 60, None, dict(colors=14)),
+    'scribe': ('scribe_poses.png', 58, None, dict(colors=10, coarse=True, contrast=1.2)),
 }
 
 
 def foe(name):
     sheet, h, anchors, kw = FOE[name]
-    if anchors is None:   # auto: centre of the lowest rows of each pose
-        src = key(Image.open(os.path.join(CONC, sheet))); parts = split(src)
-        anchors = []
-        for _, p, (ox, oy) in parts:
-            al = np.array(p)[..., 3] > 0
-            rows = al[int(p.height * 0.9):]
-            xs = np.nonzero(rows.any(0))[0]
-            anchors.append(ox + (xs.min() + xs.max()) / 2)
     C = Char(sheet, h, anchors, **kw)
     FW, FH, PV = 120, 80, [48, 77]
 
@@ -254,7 +253,7 @@ def fliers():
     parts = split(src)
     wisp_p, swirl_p = parts[0][1], parts[1][1]
     out = {}
-    pal = palette_from([wisp_p], 29 / wisp_p.height, 14, sat=1.1)
+    pal = palette_from([wisp_p], 29 / wisp_p.height, 10, sat=1.1)
     w = clean(outline(pixelize2(wisp_p, 29 / wisp_p.height, pal, sat=1.1), k=0.3), 4)
 
     def wf(t, fl=False, burst=0.0):
@@ -274,7 +273,7 @@ def fliers():
                            'hurt': ([wf(0, fl=True), wf(0)], 10, False),
                            'death': ([wf(0, burst=k / 5) for k in range(5)], 10, False)}, 32, 32, [16, 16])
     sc = 44 / swirl_p.height
-    pal = palette_from([swirl_p], sc, 14)
+    pal = palette_from([swirl_p], sc, 10)
     s = clean(outline(pixelize2(swirl_p, sc, pal), k=0.3), 4)
     so = parts[1][2]
     eyes = [((ex - so[0]) * sc, (ey - so[1]) * sc) for ex, ey in ((918, 345), (962, 345))]
@@ -303,9 +302,9 @@ def fliers():
 
 
 # ============================================================ dialogue portraits (64x64, kept frame + backdrop)
-BUSTS = {'bell_warden': ('warden_poses.png', (290, 70, 550, 330)),
-         'archivist': ('archivist_poses.png', (190, 80, 410, 300)),
-         'singer': ('singer_poses.png', (230, 75, 410, 255))}
+BUSTS = {'bell_warden': ('px_warden.png', (290, 70, 550, 330)),
+         'archivist': ('px_archivist.png', (190, 80, 410, 300)),
+         'singer': ('px_singer.png', (230, 70, 410, 250))}
 
 
 def portraits(ui):
@@ -313,8 +312,8 @@ def portraits(ui):
         old = Image.open(f'{ui}/portrait_{name}.png').convert('RGBA')
         src = key(Image.open(os.path.join(CONC, sheet))).crop(box)
         sc = 60 / src.width
-        pal = palette_from([src], sc, 24, sat=1.2)
-        bust = clean(outline(pixelize2(src, sc, pal, sat=1.2), k=0.3), 4)
+        pal = palette_from([src], sc, 16)
+        bust = clean(outline(pixelize2(src, sc, pal, ss=4), k=0.2), 4)
         frame = old.copy()
         inner = Image.new('RGBA', (60, 60), (22, 33, 50, 255))
         g = ImageDraw.Draw(inner)
