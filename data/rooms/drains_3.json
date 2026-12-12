@@ -5,7 +5,7 @@
  "location": "drains",
  "map_pos": [
   6,
-  4
+  5
  ],
  "background": "#0c1116",
  "tileset": "res://assets/sprites/tiles/lower_galleries/tileset.json",

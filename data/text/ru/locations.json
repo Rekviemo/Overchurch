@@ -74,5 +74,9 @@
   "drains": {
     "name": "Сточные ходы",
     "subtitle": ""
+  },
+  "counterweights": {
+    "name": "Противовесы",
+    "subtitle": ""
   }
 }

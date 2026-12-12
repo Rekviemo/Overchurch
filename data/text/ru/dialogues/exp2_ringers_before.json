@@ -1,0 +1,46 @@
+{
+  "id": "exp2_ringers_before",
+  "status": "draft",
+  "note": "Расширение, область 2. Зал звонарей в Противовесах, перед боем.",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Двое. Стоят лицом друг к другу и раскачиваются, медленно, в одну сторону."
+    },
+    {
+      "speaker": "ringer_elder",
+      "text": "Раз."
+    },
+    {
+      "speaker": "ringer_younger",
+      "text": "Два."
+    },
+    {
+      "speaker": "ringer_younger",
+      "text": "Слушай. Шаги."
+    },
+    {
+      "speaker": "ringer_elder",
+      "text": "Не сбивайся. Три."
+    },
+    {
+      "speaker": "ringer_younger",
+      "text": "Да вот же он стоит!"
+    },
+    {
+      "speaker": "ringer_elder",
+      "text": "...Тогда четыре. По нему."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_ringers_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

@@ -39,6 +39,8 @@ const PART1_DASH := ["drains_1", "drains_2", "drains_3"]
 ## Флаги, которые стоят к моменту, когда игрок идёт дальше (сюжет внутри комнаты).
 const PRESET := {
 	"galleries_deep": ["knows_tower_path"],   # Ведран в этой же комнате рассказывает о пути
+	"counterweights_2": ["ringers_defeated"], # решётка к колокольне открывается победой над звонарями
+	"drains_3": ["hookman_defeated"],
 }
 
 ## Известные односторонние/сюжетные места: [комната, точка появления, цель] → причина.
@@ -46,7 +48,7 @@ const ALLOW := {
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
-	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman",
+	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers",
 	"bell_warden", "final_trial", "lift", "switch"]
 
 var ok := 0

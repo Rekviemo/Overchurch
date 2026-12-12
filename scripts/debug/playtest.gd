@@ -601,6 +601,11 @@ func sc_hookman_watch() -> void:
 	await _boss_watch("drains_3", "from_drains2", "hookman", ["WALK", "WINDUP", "THROW", "STUCK", "RETRACT", "SWEEP", "SINK", "RIPPLE", "RISE", "TRANSITION"])
 
 
+func sc_ringers_watch() -> void:
+	Game.grant_ability(&"dash")
+	await _boss_watch("counterweights_2", "from_shaft", "ringers", ["WALK", "WINDUP", "STUN", "CHARGE_WIND", "CHARGE"])
+
+
 func sc_singer_watch() -> void:
 	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
 

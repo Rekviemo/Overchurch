@@ -12,8 +12,8 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_part1_combat_rooms import (Room, save, walker, wisp, fungus, prop, PEW, LECTERN, GATE,  # noqa: E402
-                                      GAL_TILES, GAL_BG)
+from build_part1_combat_rooms import (Room, save, walker, wisp, fungus, prop, gear, PEW, LECTERN, GATE,  # noqa: E402
+                                      GAL_TILES, GAL_BG, TOWER_BG, BT)
 
 DRAIN_BG = [dict(l) for l in GAL_BG]
 DRAIN_DARK = "#0c1116"
@@ -108,7 +108,7 @@ def drains_2():
         prop("rubble_1", 45, 18, "rubble.png"),
         prop("statue", 86, 18, "broken_statue.png", z=-1),
     ]
-    save("drains_2", r, "drains", [3, 4],
+    save("drains_2", r, "drains", [3, 5],
          {"left": {"room": "drains_1", "spawn": "from_drains2"},
           "right": {"room": "drains_3", "spawn": "from_drains2"}}, entities,
          "Затопленный коридор: два низких свода над ямами с обломками (только рывком), мостки, утопленники. "
@@ -139,14 +139,92 @@ def drains_3():
          "then_room": "galleries_deep", "then_spawn": "from_drains", "if": "hookman_defeated"},
         prop("chain_l", 12, 11, "cage.png", chain=10),
     ]
-    save("drains_3", r, "drains", [6, 4],
+    save("drains_3", r, "drains", [6, 5],
          {"left": {"room": "drains_2", "spawn": "from_drains3"}}, entities,
          "Шлюз: арена Багорщика (подбосс). После победы сосуд здоровья и проход наверх в Глубину галерей.",
          background=DRAIN_DARK, tileset=GAL_TILES, parallax=DRAIN_BG, ledge_tile="ledge_broken")
 
 
+# ================================================================ 2. Противовесы
+def counterweights_1():
+    """Шахта противовесов: подъём к залу звонарей. Слева уступы, справа подъёмник."""
+    r = Room(48, 69)
+    r.clear(0, 60, 1, 64)                # вход слева внизу (из Глубины галерей)
+    r.clear(46, 7, 47, 11)               # выход справа вверху
+    # Левый подъём уступами.
+    r.plat(4, 10, 59)
+    r.plat(12, 18, 53)
+    r.plat(4, 10, 47)
+    r.plat(12, 18, 41)
+    r.plat(4, 10, 35)
+    r.plat(20, 26, 59)
+    r.box(30, 54, 45, 55)                # площадка A (подъёмник)
+    r.box(11, 30, 34, 31)                # площадка B: скамья
+    r.box(40, 64, 44, 64, "^")
+    # Верх: к выходу.
+    r.plat(36, 42, 24)
+    r.plat(26, 32, 18)
+    r.plat(14, 20, 14)
+    r.box(36, 12, 45, 13)                # площадка C у выхода
+    # Келья противовесов: решётку открывает немой колокольчик (Колокольный зов).
+    r.box(2, 2, 12, 11)
+    r.clear(3, 6, 11, 10)
+    entities = [
+        {"type": "spawn", "id": "from_deep", "x": 4, "y": 64},
+        {"type": "spawn", "id": "from_hall", "x": 43, "y": 11},
+        {"type": "rest_point", "id": "bench", "x": 22, "y": 29, "prop": PEW},
+        {"type": "lift", "id": "lift", "x": 36, "y": 53, "to_y": 29, "w": 3, "mode": "ride", "speed": 3.0},
+        {"type": "gate", "id": "cell_gate", "x": 12, "y": 7, "w": 1, "h": 4, "open_if": "chime_cw"},
+        {"type": "chime", "id": "chime_cw", "x": 22, "y": 6, "flag": "chime_cw", "hang": 2},
+        {"type": "pickup", "id": "cw_vessel", "x": 6, "y": 10, "max_health": 1, "message": "toast_health_up"},
+        {"type": "scripture", "id": "weights_note", "x": 28, "y": 29, "scripture": "scr_counterweights", "prop": LECTERN},
+        walker("bearer_1", 30, 64, kind="bell_bearer"),
+        walker("acolyte_1", 16, 29),
+        walker("acolyte_2", 40, 53),
+        wisp("wisp_1", 30, 15),
+        wisp("wisp_2", 8, 40),
+        gear("gear_1", 24, 50), gear("gear_2", 30, 24, big=False), gear("gear_3", 8, 22),
+    ]
+    save("counterweights_1", r, "counterweights", [1, -3],
+         {"left": {"room": "galleries_deep", "spawn": "from_tower"},
+          "right": {"room": "counterweights_2", "spawn": "from_shaft"}}, entities,
+         "Шахта противовесов: два пути наверх (уступы слева, подъёмник справа), колокононосец внизу, скамья на "
+         "средней площадке. Келья с сосудом за решёткой — немой колокольчик, только Колокольным зовом.",
+         background="#14121a", parallax=TOWER_BG)
+
+
+def counterweights_2():
+    """Зал звонарей: арена «Двое звонарей», за ней проход в колокольню."""
+    r = Room(60, 23)
+    r.clear(0, 14, 1, 18)
+    r.clear(58, 14, 59, 18)
+    r.plat(14, 19, 12)
+    r.plat(40, 45, 12)
+    entities = [
+        {"type": "spawn", "id": "from_shaft", "x": 3, "y": 18},
+        {"type": "spawn", "id": "from_tower", "x": 56, "y": 18},
+        {"type": "gate", "id": "arena_gate", "x": 7, "y": 11, "w": 1, "h": 8, "open_if": "!ringers_fight"},
+        {"type": "gate", "id": "tower_gate", "x": 52, "y": 11, "w": 1, "h": 8, "open_if": "ringers_defeated"},
+        {"type": "boss_ringers", "id": "ringers", "x": 34, "y": 18, "x2": 24, "flag": "ringers", "hp": 28,
+         "speaker": "ringers", "arena": [8, 51], "start_x": 12, "start_event": "boss_ringers_start",
+         "sprites": ["res://assets/sprites/enemies/ringer_elder/ringer_elder.json",
+                     "res://assets/sprites/enemies/ringer_younger/ringer_younger.json"],
+         "dialogue_before": "exp2_ringers_before", "dialogue_after": "exp2_ringers_after",
+         "fade_event": "ringers_fade"},
+        {"type": "scripture", "id": "ringers_pair", "x": 55, "y": 18, "scripture": "scr_ringers_pair", "prop": LECTERN,
+         "if": "ringers_defeated"},
+        gear("gear_1", 10, 8), gear("gear_2", 48, 8), gear("gear_3", 30, 6, big=False),
+    ]
+    save("counterweights_2", r, "counterweights", [3, -3],
+         {"left": {"room": "counterweights_1", "spawn": "from_hall"},
+          "right": {"room": "bell_tower", "spawn": "from_galleries"}}, entities,
+         "Зал звонарей: подбосс «Двое звонарей». Решётка к колокольне открывается после победы.",
+         background="#14121a", parallax=TOWER_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
+    "counterweights": [counterweights_1, counterweights_2],
 }
 
 if __name__ == "__main__":

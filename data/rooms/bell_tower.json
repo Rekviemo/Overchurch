@@ -159,7 +159,7 @@
  ],
  "exits": {
   "left": {
-   "room": "galleries_deep",
+   "room": "counterweights_2",
    "spawn": "from_tower"
   }
  },

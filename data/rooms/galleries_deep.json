@@ -94,8 +94,8 @@
    "spawn": "from_deep"
   },
   "right": {
-   "room": "bell_tower",
-   "spawn": "from_galleries"
+   "room": "counterweights_1",
+   "spawn": "from_deep"
   }
  },
  "entities": [

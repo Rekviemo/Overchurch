@@ -237,7 +237,7 @@ def galleries_deep():
     ]
     save("galleries_deep", r, "lower_galleries", [3, 1],
          {"left": {"room": "lower_galleries", "spawn": "from_deep"},
-          "right": {"room": "bell_tower", "spawn": "from_galleries"}}, entities,
+          "right": {"room": "counterweights_1", "spawn": "from_deep"}}, entities,
          "Глубина галерей: подъёмник на верхний ярус, логово Ведрана, решётка к колокольне "
          "(открывается после разговора с Ведраном, флаг knows_tower_path).",
          tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken")
@@ -300,7 +300,7 @@ def bell_tower():
         {"type": "pickup", "id": "hollow_wax", "x": 44, "y": 43, "wax_max": 3, "message": "toast_wax_up"},
     ]
     save("bell_tower", r, "bell_tower", [5, -4],
-         {"left": {"room": "galleries_deep", "spawn": "from_tower"}}, entities,
+         {"left": {"room": "counterweights_2", "spawn": "from_tower"}}, entities,
          "Колокольня: подъём, Служители на уступах, скамья на среднем ярусе, шахта с подъёмником и засовом "
          "(короткий путь вниз), тайник наверху за стеной 'B', писания звонарей, полая ниша у правой стены "
          "(Колокольный зов).", background="#131420",

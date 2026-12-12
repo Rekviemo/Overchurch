@@ -174,8 +174,95 @@ def hookman_sheet():
             'hurt': (hurt, 10, False), 'death': (death, 6, False)}
 
 
+# ---------------------------------------------------------------- RINGER (Двое звонарей)
+RW, RH, RPX, RGY = 96, 112, 44, 109
+
+
+def ringer(robe=('R1', 'R2', 'R3'), lean=0, step=0, arm=0.0, bell_tilt=0, bell_off=0.0, collapse=0.0, glint=False):
+    """Звонарь: высокий, в рясе, вместо головы — бронзовый колокол под капюшоном.
+    arm: 0 — било у бедра, -1 — занесено над головой, 1 — ударило в пол.
+    bell_off: 0..1 колокол сползает с плеч (смерть). collapse: 0..1 ряса оседает."""
+    im = canvas(RW, RH); d = ImageDraw.Draw(im)
+    c0, c1, c2 = (P[k] for k in robe)
+    cx = RPX
+    gy = RGY
+    drop = int(collapse * 40)
+    top = 20 + drop
+    bx = cx + lean
+    # ноги под рясой
+    for s, k in ((-1, step), (1, -step)):
+        fx = cx + s * 6 + k * 3
+        d.rectangle([fx - 4, gy - 4, fx + 4, gy], fill=P['D'])
+    # ряса: длинная, узкая у плеч, колоколом к подолу
+    d.polygon([(bx - 10, top + 16), (bx + 10, top + 16), (cx + 14, gy - 30), (cx + 20, gy - 3), (cx - 20, gy - 3), (cx - 14, gy - 30)], fill=c1)
+    d.polygon([(bx - 10, top + 16), (bx - 4, top + 16), (cx - 8, gy - 3), (cx - 20, gy - 3), (cx - 14, gy - 30)], fill=c2)
+    for fx in (-9, -2, 6, 13):
+        d.line([bx + fx * 0.4, top + 22, cx + fx, gy - 4], fill=c0)
+    d.line([cx - 19, gy - 6, cx + 19, gy - 6], fill=P['Y0'])
+    for x in range(cx - 18, cx + 19, 4):
+        d.point((x, gy - 7), fill=P['Y1'])
+    # верёвка-пояс с узлами, как колокольная
+    d.line([cx - 13, gy - 44, cx + 13, gy - 42], fill=P['Y1'], width=2)
+    for i in range(3):
+        d.line([cx + 4 + i * 3, gy - 42, cx + 3 + i * 4, gy - 30 + i * 3], fill=P['Y0'])
+    # колокол вместо головы, капюшон наброшен сверху
+    hx_ = bx + 1 + int(bell_off * 16)
+    hy = top - 2 + int(bell_off * (gy - top - 14))
+    tilt = bell_tilt + int(bell_off * 6)
+    d.polygon([(hx_ - 7 + tilt, hy - 2), (hx_ + 7 + tilt, hy - 2), (hx_ + 11, hy + 15), (hx_ + 13, hy + 18), (hx_ - 13, hy + 18), (hx_ - 11, hy + 15)], fill=P['Y1'])
+    d.polygon([(hx_ - 7 + tilt, hy - 2), (hx_ - 3 + tilt, hy - 2), (hx_ - 8, hy + 18), (hx_ - 13, hy + 18), (hx_ - 11, hy + 15)], fill=P['Y2'])
+    d.line([hx_ - 12, hy + 16, hx_ + 12, hy + 16], fill=P['Y0'])
+    d.point((hx_ - 6, hy + 4), fill=P['Y3'])
+    d.ellipse([hx_ - 2 + tilt, hy - 5, hx_ + 2 + tilt, hy - 1], outline=P['Y0'])  # ушко
+    if bell_off < 0.3:
+        # тёмная пустота под колоколом, в ней язык
+        d.polygon([(hx_ - 11, hy + 18), (hx_ + 11, hy + 18), (hx_ + 6, hy + 21), (hx_ - 6, hy + 21)], fill=P['K'])
+        d.ellipse([hx_ - 2, hy + 17, hx_ + 2, hy + 22], fill=P['l'])
+        # капюшон спадает на плечи
+        d.polygon([(hx_ - 13, hy + 10), (hx_ - 9, hy + 2), (hx_ - 15, hy + 22), (bx - 11, top + 20)], fill=c2)
+        d.polygon([(hx_ + 13, hy + 10), (hx_ + 9, hy + 4), (hx_ + 14, hy + 22), (bx + 11, top + 20)], fill=c0)
+    # руки и било
+    sx, sy = bx + 8, top + 22
+    ang = math.radians(80 - 55 * arm)
+    if arm < 0:
+        ang = math.radians(80 + 150 * arm)        # -1 → над головой
+    ex, ey = sx + math.cos(ang) * 14, sy + math.sin(ang) * 14
+    hx2, hy2 = ex + math.cos(ang - 0.3) * 13, ey + math.sin(ang - 0.3) * 13
+    d.line([sx, sy, ex, ey], fill=c1, width=5)
+    d.line([ex, ey, hx2, hy2], fill=c1, width=4)
+    d.ellipse([hx2 - 3, hy2 - 3, hx2 + 3, hy2 + 3], fill=P['S2'])
+    # било: тяжёлый железный язык на рукояти
+    ca = ang + (0.9 if arm >= 0 else -0.6)
+    tx, ty = hx2 + math.cos(ca) * 24, hy2 + math.sin(ca) * 24
+    d.line([hx2, hy2, tx, ty], fill=P['M1'], width=3)
+    d.ellipse([tx - 6, ty - 6, tx + 6, ty + 6], fill=P['g'])
+    d.ellipse([tx - 4, ty - 5, tx + 2, ty + 1], fill=P['l'])
+    d.line([bx - 8, top + 22, cx - 16, gy - 40], fill=c2, width=5)
+    out = finish(im)
+    if glint:
+        out = glow(out, int(hx_), int(hy + 8), 14, (255, 225, 150), 0.6)
+    return out
+
+
+def ringer_sheet(robe):
+    R = lambda **k: ringer(robe=robe, **k)
+    idle = [R(bell_tilt=(0, 1, 0, -1)[k]) for k in range(4)]
+    walk = [R(step=(-2, -1, 1, 2, 1, -1)[k], lean=1, bell_tilt=(k % 2)) for k in range(6)]
+    windup = [R(arm=-0.4, lean=-1), R(arm=-0.8, lean=-2, glint=True), R(arm=-1.0, lean=-3, glint=True)]
+    slam = [R(arm=0.5, lean=3), R(arm=1.0, lean=5, bell_tilt=2), R(arm=0.9, lean=4, bell_tilt=1)]
+    toll = [R(bell_tilt=t, glint=k % 2 == 0) for k, t in enumerate((3, -3, 2, -2))]
+    charge = [R(lean=8, step=(-2, 2, -2, 2)[k], bell_tilt=4, arm=0.3) for k in range(4)]
+    hurt = [white(R(lean=-2, bell_tilt=-2)), R(lean=-2, bell_tilt=-2)]
+    death = [R(bell_tilt=-3), R(bell_off=0.25, collapse=0.1), R(bell_off=0.5, collapse=0.3), R(bell_off=0.8, collapse=0.55),
+             R(bell_off=1.0, collapse=0.8), fade(R(bell_off=1.0, collapse=0.95), 0.75)]
+    return {'idle': (idle, 4, True), 'walk': (walk, 8, True), 'windup': (windup, 8, False), 'slam': (slam, 12, False),
+            'toll': (toll, 10, True), 'charge': (charge, 12, True), 'hurt': (hurt, 10, False), 'death': (death, 6, False)}
+
+
 SHEETS = {
     'hookman': (hookman_sheet, HW, HH, [HPX, HGY + 1]),
+    'ringer_elder': (lambda: ringer_sheet(('R0', 'R1', 'R2')), RW, RH, [RPX, RGY + 1]),
+    'ringer_younger': (lambda: ringer_sheet(('D', 'G', 'g')), RW, RH, [RPX, RGY + 1]),
 }
 
 if __name__ == '__main__':
