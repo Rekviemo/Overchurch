@@ -606,6 +606,10 @@ func sc_ringers_watch() -> void:
 	await _boss_watch("counterweights_2", "from_shaft", "ringers", ["WALK", "WINDUP", "STUN", "CHARGE_WIND", "CHARGE"])
 
 
+func sc_binder_watch() -> void:
+	await _boss_watch("bindery_3", "from_loft", "binder", ["WALK", "WINDUP", "THROW", "SEAM", "CROUCH", "AIR", "LAND", "STUCK", "CLOSE", "TRANSITION"])
+
+
 func sc_singer_watch() -> void:
 	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
 

@@ -111,5 +111,8 @@
   "hookman_bark_phase2": "Вставайте. Работа.",
   "hookman_bark_phase3": "Держу... держу...",
   "ringers_bark_phase2": "Раз! Два!",
-  "ringers_bark_phase3": "Вместе!"
+  "ringers_bark_phase3": "Вместе!",
+  "binder_bark_phase2": "Тут подтянем...",
+  "binder_bark_phase3": "Сиди смирно!",
+  "binder_bark_close": "Закрываю."
 }

@@ -78,5 +78,13 @@
   "counterweights": {
     "name": "Противовесы",
     "subtitle": ""
+  },
+  "bindery": {
+    "name": "Переплётная",
+    "subtitle": ""
+  },
+  "stacks": {
+    "name": "Стеллажи",
+    "subtitle": ""
   }
 }

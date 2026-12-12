@@ -43,21 +43,28 @@
   "drains_2": "lower_galleries",
   "drains_3": "lower_galleries",
   "counterweights_1": "bell_climb",
-  "counterweights_2": "bell_climb"
+  "counterweights_2": "bell_climb",
+  "bindery_1": "mystery",
+  "bindery_2": "mystery",
+  "bindery_3": "mystery",
+  "stacks_1": "lyria_reading_rooms",
+  "stacks_2": "lyria_reading_rooms"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun",
   "boss_archivist_start": "archivist_boss",
   "boss_singer_start": "chorister_boss",
   "boss_hookman_start": "dual_of_fates",
-  "boss_ringers_start": "dual_of_fates"
+  "boss_ringers_start": "dual_of_fates",
+  "boss_binder_start": "dual_of_fates"
  },
  "ends": [
   "bell_warden_fades",
   "archive_break",
   "time_break",
   "hookman_fades",
-  "ringers_fade"
+  "ringers_fade",
+  "binder_fades"
  ],
  "fallbacks": {
   "_note": "Если файла трека нет (ещё не добавлен), играет этот.",

@@ -12,6 +12,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from build_part2_combat_rooms import ARCHIVE_BG, floater  # noqa: E402
 from build_part1_combat_rooms import (Room, save, walker, wisp, fungus, prop, gear, PEW, LECTERN, GATE,  # noqa: E402
                                       GAL_TILES, GAL_BG, TOWER_BG, BT)
 
@@ -222,9 +223,204 @@ def counterweights_2():
          background="#14121a", parallax=TOWER_BG)
 
 
+# ================================================================ 3. Переплётная
+BOOKS = "res://assets/sprites/props/temple_hall/books.png"
+
+
+def press(id_, x, y, mark):
+    return {"type": "switch", "id": id_, "x": x, "y": y, "flag": id_, "mark": mark, "lock_if": "press_solved"}
+
+
+def bindery_1():
+    """Переплётная: нижний цех, полая стена (Колокольный зов) и головоломка прессов."""
+    r = Room(90, 46)
+    r.clear(0, 36, 1, 41)                # вход слева (из Архива)
+    r.clear(88, 6, 89, 11)               # выход справа вверху
+    # Левый цех: стеллажи и полка с писанием.
+    r.plat(12, 18, 36)
+    r.plat(22, 28, 30)
+    r.box(30, 24, 44, 25)                # полка: писание, воск
+    r.plat(46, 52, 30)
+    r.box(36, 41, 40, 41, "^")
+    # Тайник за треснувшей стеной (мечом) в левом верхнем углу.
+    r.box(2, 2, 12, 20)
+    r.clear(3, 16, 11, 19)
+    r.box(12, 16, 12, 19, "B")
+    r.plat(13, 18, 24)
+    # Перегородка: внизу полая кладка, только Колокольным зовом.
+    r.box(60, 2, 61, 41)
+    r.box(60, 36, 61, 41, "B")
+    # Правый цех: прессы, решётка, подъём к выходу.
+    r.plat(78, 84, 36)
+    r.plat(80, 86, 30)
+    r.plat(76, 81, 24)
+    r.plat(76, 81, 18)
+    r.box(82, 12, 87, 13)
+    entities = [
+        {"type": "spawn", "id": "from_halls", "x": 3, "y": 41},
+        {"type": "spawn", "id": "from_loft", "x": 85, "y": 11},
+        {"type": "rest_point", "id": "bench", "x": 8, "y": 41, "prop": PEW},
+        {"type": "scripture", "id": "binders_rule", "x": 34, "y": 23, "scripture": "scr_binders_rule", "prop": LECTERN},
+        {"type": "pickup", "id": "shelf_wax", "x": 42, "y": 23, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "pickup", "id": "corner_vessel", "x": 6, "y": 19, "max_health": 1, "message": "toast_health_up"},
+        press("press_i", 64, 41, "I"), press("press_ii", 68, 41, "II"), press("press_iii", 72, 41, "III"),
+        {"type": "plate", "id": "press_hint", "x": 66, "y": 41, "text": "I · · III", "oy": -64},
+        {"type": "gate", "id": "press_gate", "x": 75, "y": 34, "w": 1, "h": 8,
+         "open_if": "press_i !press_ii press_iii", "solve_flag": "press_solved"},
+        {"type": "prop", "id": "books_1", "x": 20, "y": 41, "prop": BOOKS},
+        {"type": "prop", "id": "books_2", "x": 50, "y": 41, "prop": BOOKS},
+        walker("scribe_1", 26, 41, kind="scribe"),
+        walker("scribe_2", 48, 41, kind="scribe", dir=-1),
+        walker("acolyte_1", 70, 41, hp=4),
+        floater("pages_1", 34, 32), floater("pages_2", 54, 20, hp=3), floater("pages_3", 82, 22),
+        wisp("wisp_1", 40, 18),
+    ]
+    save("bindery_1", r, "bindery", [10, 0],
+         {"left": {"room": "archive_halls", "spawn": "from_heart"},
+          "right": {"room": "bindery_2", "spawn": "from_press"}}, entities,
+         "Переплётная: левый цех (переписчики, полка с писанием и воском, тайник за стеной B вверху слева), "
+         "перегородка с полой кладкой внизу — только Колокольным зовом. Справа прессы: I и III нажать, II нет; "
+         "решётка открывает подъём к выходу.",
+         background="#16151b", parallax=ARCHIVE_BG, hollow=[[x, y] for x in (60, 61) for y in range(36, 42)])
+
+
+def bindery_2():
+    """Сушильня: высокий зал с развешанными листами; пол в шипах, подвижная площадка."""
+    r = Room(48, 69)
+    r.clear(0, 60, 1, 64)                # вход слева внизу
+    r.clear(46, 7, 47, 11)               # выход справа вверху
+    r.box(14, 64, 45, 64, "^")
+    r.plat(6, 12, 59)
+    r.box(36, 53, 45, 54)                # площадка со скамьёй
+    r.plat(28, 34, 47)
+    r.plat(18, 24, 41)
+    r.plat(8, 14, 35)
+    r.plat(18, 24, 29)
+    r.plat(28, 34, 23)
+    r.plat(36, 42, 17)
+    r.box(38, 12, 45, 13)
+    r.box(2, 14, 10, 15)                 # высокая ниша слева: дверь в Стеллажи (Нить)
+    r.plat(14, 20, 24)
+    entities = [
+        {"type": "spawn", "id": "from_stacks", "x": 7, "y": 13},
+        {"type": "door", "id": "to_stacks", "x": 4, "y": 13, "target_room": "stacks_1", "target_spawn": "from_bindery"},
+        {"type": "anchor", "id": "sb_2", "x": 10, "y": 10},
+        {"type": "spawn", "id": "from_press", "x": 4, "y": 64},
+        {"type": "spawn", "id": "from_arena", "x": 43, "y": 11},
+        {"type": "lift", "id": "drift", "x": 16, "y": 54, "to_x": 32, "w": 3, "mode": "loop", "speed": 2.4, "wait": 0.6},
+        {"type": "rest_point", "id": "bench", "x": 41, "y": 52, "prop": PEW},
+        {"type": "scripture", "id": "drying_list", "x": 38, "y": 52, "scripture": "scr_drying_list", "prop": LECTERN},
+        walker("scribe_1", 44, 52, kind="scribe", dir=-1),
+        floater("pages_1", 24, 44), floater("pages_2", 12, 30, hp=3), floater("pages_3", 34, 20),
+        wisp("wisp_1", 20, 36), wisp("wisp_2", 38, 12),
+    ]
+    save("bindery_2", r, "bindery", [13, 0],
+         {"left": {"room": "bindery_1", "spawn": "from_loft"},
+          "right": {"room": "bindery_3", "spawn": "from_loft"}}, entities,
+         "Сушильня: пол в шипах, через него — подвижная площадка к скамье; дальше зигзаг уступов наверх.",
+         background="#16151b", parallax=ARCHIVE_BG)
+
+
+def bindery_3():
+    """Пресс: арена Переплётчика, дальше Сердце Архива."""
+    r = Room(40, 23)
+    r.clear(0, 14, 1, 18)
+    r.clear(38, 14, 39, 18)
+    r.plat(10, 15, 12)
+    r.plat(26, 31, 12)
+    entities = [
+        {"type": "spawn", "id": "from_loft", "x": 3, "y": 18},
+        {"type": "spawn", "id": "from_heart", "x": 36, "y": 18},
+        {"type": "gate", "id": "arena_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!binder_fight"},
+        {"type": "gate", "id": "heart_gate", "x": 34, "y": 11, "w": 1, "h": 8, "open_if": "binder_defeated"},
+        {"type": "boss_binder", "id": "binder", "x": 26, "y": 18, "flag": "binder", "hp": 26, "speaker": "binder",
+         "sprite": "res://assets/sprites/enemies/binder/binder.json",
+         "arena": [7, 33], "start_x": 12, "start_event": "boss_binder_start",
+         "dialogue_before": "exp3_binder_before", "dialogue_after": "exp3_binder_after",
+         "fade_event": "binder_fades"},
+        {"type": "use", "id": "to_halls", "x": 36, "y": 18, "prompt": "prompt_enter",
+         "prop": GATE,
+         "then_room": "archive_halls", "then_spawn": "from_heart", "if": "binder_defeated"},
+    ]
+    save("bindery_3", r, "bindery", [13, 3],
+         {"left": {"room": "bindery_2", "spawn": "from_arena"},
+          "right": {"room": "archive_heart", "spawn": "from_halls"}}, entities,
+         "Пресс: подбосс Переплётчик. После победы открыта решётка к Сердцу Архива и дверь обратно в Архив.",
+         background="#16151b", parallax=ARCHIVE_BG)
+
+
+# ================================================================ 4. Стеллажи (после печати Памяти, Нить)
+def stacks_1():
+    """Стеллажи: левая шахта — только Нитью (закладки над каждым ярусом), внизу зал с тайником."""
+    r = Room(60, 69)
+    r.clear(58, 15, 59, 19)              # выход справа вверху
+    for y in (55, 46, 37, 28, 19):
+        r.plat(4, 11, y)
+    r.box(12, 20, 57, 21)                # верхняя галерея
+    r.box(12, 22, 13, 58)                # перегородка шахты (снизу проход)
+    r.box(24, 64, 33, 64, "^")
+    r.box(40, 40, 50, 41)                # высокая полка с сосудом
+    r.plat(16, 22, 56)
+    entities = [
+        {"type": "spawn", "id": "from_bindery", "x": 6, "y": 64},
+        {"type": "spawn", "id": "from_stacks2", "x": 55, "y": 19},
+        {"type": "door", "id": "to_bindery", "x": 3, "y": 64, "target_room": "bindery_2", "target_spawn": "from_stacks"},
+        {"type": "rest_point", "id": "bench", "x": 9, "y": 64, "prop": PEW},
+        {"type": "anchor", "id": "s_1", "x": 8, "y": 44},
+        {"type": "anchor", "id": "s_2", "x": 8, "y": 35},
+        {"type": "anchor", "id": "s_3", "x": 8, "y": 26},
+        {"type": "anchor", "id": "s_4", "x": 8, "y": 17},
+        {"type": "anchor", "id": "s_5", "x": 8, "y": 53},
+        {"type": "anchor", "id": "s_6", "x": 30, "y": 46},
+        {"type": "anchor", "id": "s_7", "x": 38, "y": 36},
+        {"type": "pickup", "id": "stacks_vessel", "x": 46, "y": 39, "max_health": 1, "message": "toast_health_up"},
+        {"type": "scripture", "id": "shelf_marks", "x": 44, "y": 39, "scripture": "scr_shelf_marks", "prop": LECTERN},
+        {"type": "prop", "id": "books_1", "x": 20, "y": 64, "prop": BOOKS},
+        {"type": "prop", "id": "books_2", "x": 52, "y": 64, "prop": BOOKS},
+        walker("scribe_1", 40, 64, kind="scribe"),
+        floater("pages_1", 30, 56, hp=3), floater("pages_2", 26, 14), floater("pages_3", 46, 14, hp=3),
+        wisp("wisp_1", 50, 52),
+    ]
+    save("stacks_1", r, "stacks", [11, -3],
+         {"right": {"room": "stacks_2", "spawn": "from_stacks1"}}, entities,
+         "Стеллажи: шахта слева — ярусы через 9 рядов, наверх только Нитью по закладкам. Внизу зал с "
+         "переписчиком и высокой полкой (сосуд, писание) — тоже Нитью. Вверху галерея к выходу.",
+         background="#141318", parallax=ARCHIVE_BG)
+
+
+def stacks_2():
+    """Провал между стеллажами: пол в шипах, через него — по закладкам. В конце читальня и спуск."""
+    r = Room(80, 23)
+    r.clear(0, 14, 1, 18)
+    r.box(10, 18, 70, 18, "^")
+    r.box(32, 14, 34, 18)
+    r.box(56, 14, 58, 18)
+    entities = [
+        {"type": "spawn", "id": "from_stacks1", "x": 4, "y": 18},
+        {"type": "spawn", "id": "from_reading", "x": 75, "y": 18},
+        {"type": "anchor", "id": "g_1", "x": 15, "y": 8},
+        {"type": "anchor", "id": "g_2", "x": 25, "y": 7},
+        {"type": "anchor", "id": "g_3", "x": 42, "y": 8},
+        {"type": "anchor", "id": "g_4", "x": 50, "y": 7},
+        {"type": "anchor", "id": "g_5", "x": 64, "y": 8},
+        floater("pages_1", 40, 12), floater("pages_2", 62, 12, hp=3),
+        {"type": "pickup", "id": "reader_wax", "x": 72, "y": 18, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "scripture", "id": "last_reader", "x": 74, "y": 18, "scripture": "scr_last_reader", "prop": LECTERN},
+        {"type": "use", "id": "to_reading", "x": 77, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "reading_rooms", "then_spawn": "from_halls"},
+    ]
+    save("stacks_2", r, "stacks", [13, -2],
+         {"left": {"room": "stacks_1", "spawn": "from_stacks2"}}, entities,
+         "Провал между стеллажами: шипы по всему полу, два каменных столба для передышки, через провал — Нитью. "
+         "В конце воск, писание и спуск в Читальни (короткий путь).",
+         background="#141318", parallax=ARCHIVE_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
     "counterweights": [counterweights_1, counterweights_2],
+    "bindery": [bindery_1, bindery_2, bindery_3],
+    "stacks": [stacks_1, stacks_2],
 }
 
 if __name__ == "__main__":
