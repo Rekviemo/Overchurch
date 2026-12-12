@@ -46,6 +46,11 @@ func setup() -> void:
 	Game.set_flag(&"final_trial_active", false)
 	if Game.has_flag(&"final_trial_done"):
 		st = St.DONE
+	elif Game.has_flag(&"ending_exit_chosen"):
+		# Путник уже выбрал «Выход» и погиб во время испытания: Смотрителя
+		# здесь больше нет, и диалог, который начинает испытание, не повторится.
+		# Испытание начинается заново само, как только путник войдёт.
+		_restart_later.call_deferred()
 	Dialogue.event_fired.connect(_on_event)
 	_bar = CanvasLayer.new()
 	_bar.layer = 6
@@ -74,6 +79,20 @@ func _on_event(ev: Dictionary) -> void:
 				w.flash_screen(Color.WHITE, 1.2)
 			Audio.play_sfx_id("door_break")
 			queue_redraw()
+
+
+func _restart_later() -> void:
+	if not is_inside_tree():
+		await tree_entered
+	await get_tree().create_timer(1.5).timeout
+	while is_inside_tree() and Game.is_input_locked():
+		await get_tree().create_timer(0.2).timeout
+	if not is_inside_tree() or st != St.WAIT:
+		return
+	var w := world()
+	if w and w.has_method("toast"):
+		w.toast(Dialogue.ui("toast_trial_again"), 3.0)
+	_start()
 
 
 func _start() -> void:

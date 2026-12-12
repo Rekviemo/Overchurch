@@ -346,8 +346,18 @@ func _singer_peace() -> void:
 	_player_to(w, float(boss.data.get("start_x", 10)) + 1.0, boss.global_position.y)
 	await _secs(1.0)
 	var ended := await _wait_dialogue_end(60.0)
-	await _secs(3.0)
 	_check(ended, "певчий мирно: диалог закончился")
+	# «Допой» — песня-испытание; здесь её укорачиваем и не даём путнику погибнуть.
+	_check(bool(boss.get("_vigil")), "певчий мирно: началась последняя песня")
+	boss.set("_vigil_total", 3.0)
+	for i in 60 * 6:
+		Game.set_health(Game.max_health)
+		await _frames(1)
+		if Dialogue.is_active():
+			break
+	var ended2 := await _wait_dialogue_end(60.0)
+	await _secs(3.0)
+	_check(ended2, "певчий мирно: после песни диалог закончился")
 	_check(Game.is_seal_broken(&"time"), "певчий мирно: печать Времени сломана")
 	_check(not Game.has_flag(&"singer_fight"), "певчий мирно: боя не было")
 	w._load_room("singer_loft", _first_spawn("singer_loft"))

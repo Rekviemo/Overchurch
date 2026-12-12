@@ -25,3 +25,7 @@ player_swing, player_jump, player_land, player_hurt.
 - enemy_hit.wav — попадание по врагу (шумовой щелчок + низкий тон).
 - enemy_hit_armor.wav — попадание по бронированному (колокол, колокононосец, Хранитель).
 - wisp_death.wav — огонёк гаснет (шипение).
+
+## ElevenLabs (eleven_text_to_sound_v2, 2026-12-12; тред аудита, бой с Певчим)
+- singer_choir.ogg — призрачный хор нарастает («аах»): кольцо голоса, хоры отзываются.
+- singer_chord.ogg — один мощный хоровой аккорд: крещендо, разрыв кольца.

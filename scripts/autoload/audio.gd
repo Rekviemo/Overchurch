@@ -155,18 +155,18 @@ func play_music_id(id: String, fade_in: float = 0.0) -> void:
 
 
 ## Звук по id: assets/audio/sfx/<id>.ogg|wav|mp3. Если файла ещё нет — тихо пропускаем.
-func play_sfx_id(id: String, volume_db: float = 0.0) -> void:
+func play_sfx_id(id: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	for ext in SFX_EXT:
 		var path := "%s/%s.%s" % [SFX_DIR, id, ext]
 		if ResourceLoader.exists(path):
-			play_sfx(path, volume_db)
+			play_sfx(path, volume_db, pitch)
 			return
 	if not _missing_reported.has(id):
 		_missing_reported[id] = true
 		print_verbose("Звука пока нет: %s" % id)
 
 
-func play_sfx(path: String, volume_db: float = 0.0) -> void:
+func play_sfx(path: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var stream := load(path) as AudioStream
 	if stream == null:
 		push_warning("Звук не найден: %s" % path)
@@ -174,6 +174,7 @@ func play_sfx(path: String, volume_db: float = 0.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = volume_db
+	p.pitch_scale = pitch
 	p.bus = &"SFX"
 	add_child(p)
 	p.finished.connect(p.queue_free)
