@@ -59,5 +59,5 @@ func _draw() -> void:
 	var book := Rect2(-5 + (6 if on else 0), -40, 10, 26)
 	draw_rect(book, Color("#7a2f35") if on else Color("#3d3448"))
 	draw_rect(Rect2(book.position + Vector2(0, 4), Vector2(10, 2)), Color("#b89b5e"))
-	var font := ThemeDB.fallback_font
+	var font := Fonts.title()  # знаки и римские цифры — голосом Храма
 	draw_string(font, Vector2(-12, -48), String(data.get("mark", "")), HORIZONTAL_ALIGNMENT_CENTER, 24, 10, Color("#d8c8a0"))

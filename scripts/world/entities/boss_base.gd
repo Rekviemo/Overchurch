@@ -309,9 +309,10 @@ func _build_bar() -> void:
 
 
 func _draw_bar() -> void:
-	var font := ThemeDB.fallback_font
+	var font := Fonts.title()
 	var title := Dialogue.speaker_name(String(data.get("speaker", _flag)))
-	_bar_ctrl.draw_string(font, Vector2(0, 0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#d8c8a0"))
+	_bar_ctrl.draw_string_outline(font, Vector2(0, -1), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.05, 0.04, 0.03, 0.85))
+	_bar_ctrl.draw_string(font, Vector2(0, -1), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8c8a0"))
 	_bar_ctrl.draw_rect(Rect2(0, 4, 400, 6), Color(0.05, 0.05, 0.07, 0.85))
 	var k := clampf(float(hp) / max_hp, 0.0, 1.0)
 	_bar_ctrl.draw_rect(Rect2(1, 5, 398 * k, 4), Color("#8a2f35"))
@@ -340,9 +341,9 @@ func _bark_height() -> float:
 func _draw_bark() -> void:
 	if _bark_t <= 0.0 or _bark == "" or stage != Stage.FIGHT:
 		return
-	var font := ThemeDB.fallback_font
+	var font := Fonts.quote_strong()
 	var a := clampf(_bark_t, 0.0, 1.0) * fade
 	var at := Vector2(0, -_bark_height())
-	var w := font.get_string_size(_bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	draw_string_outline(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color(0.05, 0.04, 0.03, 0.9 * a))
-	draw_string(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.92, 0.86, 0.72, a))
+	var w := font.get_string_size(_bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	draw_string_outline(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0.05, 0.04, 0.03, 0.9 * a))
+	draw_string(font, at + Vector2(-w * 0.5, 0), _bark, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.92, 0.86, 0.72, a))

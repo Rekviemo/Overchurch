@@ -29,6 +29,7 @@ var _pips: Control
 var _reader: PanelContainer
 var _reader_title: Label
 var _reader_text: Label
+var _reader_dim: ColorRect
 var _debug: Label
 var _map: MapView
 var _shake := 0.0
@@ -148,14 +149,22 @@ func _on_player_died() -> void:
 # ---------------------------------------------------------------- писания и подписи
 
 func show_scripture(s: Dictionary) -> void:
+	var cat := String(s.get("category", ""))
+	var st: Dictionary = Paper.style(cat)
+	_reader.add_theme_stylebox_override("panel", Paper.stylebox(cat))
+	Paper.apply(_reader_title, "title", 14, st["title"])
+	Paper.apply(_reader_text, "book", 12, st["text"])
+	_reader_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if st["center"] else HORIZONTAL_ALIGNMENT_LEFT
 	_reader_title.text = String(s.get("title", ""))
 	_reader_text.text = String(s.get("text", ""))
+	_reader_dim.visible = true
 	_reader.visible = true
 	Game.lock_input(&"scripture")
 
 
 func _close_scripture() -> void:
 	_reader.visible = false
+	_reader_dim.visible = false
 	Game.unlock_input(&"scripture")
 
 
@@ -362,24 +371,28 @@ func _build_ui() -> void:
 	_toast.modulate.a = 0.0
 	_ui.add_child(_toast)
 
+	# Лист писания: вид бумаги зависит от категории (Paper), задаётся в show_scripture.
+	_reader_dim = ColorRect.new()
+	_reader_dim.color = Color(0.02, 0.02, 0.04, 0.55)
+	_reader_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_reader_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reader_dim.visible = false
+	_ui.add_child(_reader_dim)
 	_reader = PanelContainer.new()
 	_reader.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_reader.offset_left = 96
 	_reader.offset_right = -96
 	_reader.offset_top = 40
 	_reader.offset_bottom = -40
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#d8cba6")
-	style.border_color = Color("#5b4630")
-	style.set_border_width_all(2)
-	style.set_content_margin_all(14)
-	_reader.add_theme_stylebox_override("panel", style)
+	_reader.add_theme_stylebox_override("panel", Paper.stylebox("parable"))
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
 	_reader.add_child(v)
 	_reader_title = Label.new()
 	_reader_title.add_theme_font_size_override("font_size", 12)
 	_reader_title.add_theme_color_override("font_color", Color("#3a2a1c"))
 	_reader_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reader_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_reader_title)
 	_reader_text = Label.new()
 	_reader_text.add_theme_font_size_override("font_size", 10)
