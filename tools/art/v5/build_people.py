@@ -71,10 +71,83 @@ def hero():
     return anims, FW, FH, PV
 
 
+def unthread(im):
+    """Drop 1-px-thick runs (pixels with nothing above and below, or nothing left and right)."""
+    a = np.array(im); al = a[..., 3] > 0
+    up = np.zeros_like(al); up[1:] = al[:-1]
+    dn = np.zeros_like(al); dn[:-1] = al[1:]
+    lf = np.zeros_like(al); lf[:, 1:] = al[:, :-1]
+    rt = np.zeros_like(al); rt[:, :-1] = al[:, 1:]
+    a[al & ((~up & ~dn) | (~lf & ~rt)), 3] = 0
+    return Image.fromarray(a)
+
+
+def drop_lines(im):
+    """Remove capture artefacts: thin lines (page edges) and the mouse cursor."""
+    from scipy import ndimage
+    a = np.array(im); al = a[..., 3] > 0
+    lab, n = ndimage.label(al)
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if min(h, w) < 8 or h * w < 900:
+            a[lab == i + 1, 3] = 0
+    return Image.fromarray(a)
+
+
+# ============================================================ NPCs
+# name: (height of the standing pose incl. head and held items, colours)
+NPC = {'keeper': 54, 'tessa': 54, 'abbot': 58, 'vedran': 56, 'gash': 54, 'court_guard': 66, 'villager_woman': 54}
+
+
+def npc(name, ui=None):
+    src = drop_lines(key(Image.open(os.path.join(CONC, f'px_{name}.png'))))
+    parts = split(src)[-3:]                       # stand, walk A, walk B (a leading copy of the reference is skipped)
+    sc = NPC[name] / parts[0][1].height
+    pal = palette_from([p for _, p, _ in parts], sc, 14)
+    P = []
+    for _, p, _ in parts:
+        im = despeckle(clean(unthread(outline(pixelize2(p, sc, pal, ss=4), k=0.2))), 1)
+        al = np.array(im)[..., 3] > 0
+        band = al[int(im.height * 0.5):int(im.height * 0.85)]
+        P.append((im, (float(np.median(np.nonzero(band)[1])), im.height - 1)))
+    stand, wa, wb = P
+    FW, FH, PV = 64, 72, [30, 70]
+
+    def b(p, dx=0, dy=0, br=0):
+        f, (x, y) = place(FW, FH, PV, p, dx, dy)
+        if br: f = breathe(f, y + int(p[0].height * 0.55), br)
+        return f
+    anims = {'idle': ([b(stand), b(stand), b(stand, br=1), b(stand, br=1)], 3, True),
+             'talk': ([b(stand), b(stand, br=1)], 4, True),
+             'walk': ([b(wa), b(wa, dy=-1), b(stand), b(wb), b(wb, dy=-1), b(stand), b(wa), b(wb)], 9, True)}
+    if ui:   # dialogue portrait: head and shoulders of the standing pose, same pixel style
+        p0 = parts[0][1]
+        bb = p0.getbbox(); w = int(min(bb[2] - bb[0], (bb[3] - bb[1]) * 0.42) * 1.25)
+        hb = np.array(p0)[..., 3][int(bb[3] * 0.12):int(bb[3] * 0.3)] > 0
+        cx = int(np.median(np.nonzero(hb)[1]))
+        box = (cx - w // 2, bb[1] - w // 12, cx + w // 2, bb[1] - w // 12 + w)
+        bust_src = p0.crop(box)
+        s2 = 60 / bust_src.width
+        bust = clean(outline(pixelize2(bust_src, s2, palette_from([bust_src], s2, 16), ss=4), k=0.2), 4)
+        frame = Image.open(f'{ui}/portrait_{name}.png').convert('RGBA')
+        inner = Image.new('RGBA', (60, 60))
+        g = ImageDraw.Draw(inner)
+        for yy in range(60):
+            c = int(14 + yy * 0.25)
+            g.line([(0, yy), (59, yy)], fill=(c, c + 9, c + 22, 255))
+        inner.alpha_composite(bust, (0, 60 - bust.height))
+        frame.paste(inner, (2, 2))
+        frame.save(f'{ui}/portrait_{name}.png')
+    return anims, FW, FH, PV
+
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    names = sys.argv[2:] or ['hero']
+    names = sys.argv[2:] or ['hero'] + list(NPC)
     for n in names:
         if n == 'hero':
             anims, fw, fh, pv = hero()
             write_sheet(anims, fw, fh, pv, f'{out}/hero/hero'); print('hero')
+        elif n in NPC:
+            anims, fw, fh, pv = npc(n, f'{out}/ui')
+            write_sheet(anims, fw, fh, pv, f'{out}/npc/{n}/{n}'); print(n)
