@@ -43,3 +43,6 @@ if __name__ == '__main__':
     auto_portrait(st.crop((2, 0, 34, 48)), mask=False).save(f'{ui}/portrait_stranger.png')
     tint(auto_portrait(sta.crop((2, 0, 34, 48)), mask=False), (23, 34, 51), 0.22).save(f'{ui}/portrait_stranger_after.png')
     print('portraits')
+    # bosses, enemies and boss portraits now come from the v5 concept-art pipeline: rebuild them over the v4 versions
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), 'v5', 'build5.py'), out], check=True)
