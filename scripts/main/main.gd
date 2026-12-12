@@ -30,7 +30,8 @@ func _ready() -> void:
 	layer.add_child(col)
 	var title := Label.new()
 	title.text = Dialogue.ui("title")
-	title.add_theme_font_size_override("font_size", 40)
+	title.add_theme_font_override("font", Fonts.title_spaced())
+	title.add_theme_font_size_override("font_size", Fonts.SIZE_TITLE_HUGE)
 	title.add_theme_color_override("font_color", Color("b89b5e"))
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	title.add_theme_constant_override("outline_size", 6)
@@ -38,6 +39,8 @@ func _ready() -> void:
 	col.add_child(title)
 
 	_main = MenuList.new()
+	_main.font = Fonts.quote_bold()
+	_main.font_size = 17
 	col.add_child(_main)
 	_main.chosen.connect(_on_chosen)
 	_settings = SettingsPanel.new()

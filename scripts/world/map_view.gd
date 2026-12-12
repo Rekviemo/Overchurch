@@ -135,7 +135,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.04, 0.88))
 	# Заголовок и подсказка рисуются всегда, даже там, где карты нет:
 	# иначе экран просто темнеет и кажется, что игра зависла.
-	draw_string(ThemeDB.fallback_font, Vector2(8, 16), Dialogue.ui("map_title"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12,
+	draw_string(Fonts.title(), Vector2(8, 19), Dialogue.ui("map_title"), HORIZONTAL_ALIGNMENT_LEFT, -1, Fonts.SIZE_HEADING,
 		Color("#e8b860"))
 	var hint := Dialogue.ui("map_hint", {"mark": Game.key_name(&"interact"), "kind": Game.key_name(&"attack"),
 		"key": Game.key_name(&"map")})

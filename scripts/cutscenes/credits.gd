@@ -32,7 +32,8 @@ func _ready() -> void:
 		layer.add_child(shade)
 	_label = Label.new()
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", 14)
+	_label.add_theme_font_override("font", Fonts.quote())
+	_label.add_theme_font_size_override("font_size", Fonts.SIZE_QUOTE)
 	_label.add_theme_color_override("font_color", Color("e8d9a8"))
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_label.add_theme_constant_override("outline_size", 4)

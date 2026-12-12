@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cqyybmm6q4vo1"
+path="res://.godot/imported/Dual of fates.mp3-195e304959df8bee240fadc25cc38dac.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Dual of fates.mp3"
+dest_files=["res://.godot/imported/Dual of fates.mp3-195e304959df8bee240fadc25cc38dac.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -93,9 +93,9 @@ for rid, d in rooms.items():
             if k in e:
                 cond(e[k], w)
         for k in ("flag", "solve_flag", "set_flag"):
-            if k in e and t not in ("boss_archivist", "boss_singer"):
+            if k in e and not t.startswith("boss_"):
                 set_flags.add(str(e[k]))
-        if t in ("boss_archivist", "boss_singer"):
+        if t.startswith("boss_"):
             for suf in ("_met", "_fight", "_defeated"):
                 set_flags.add(str(e.get("flag")) + suf)
         if "dialogue" in e and e["dialogue"] not in dialogues:

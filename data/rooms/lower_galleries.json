@@ -131,6 +131,22 @@
    "prop": "res://assets/sprites/props/temple_hall/pew.png"
   },
   {
+   "type": "spawn",
+   "id": "from_drains",
+   "x": 21,
+   "y": 41
+  },
+  {
+   "type": "use",
+   "id": "to_drains",
+   "x": 19,
+   "y": 41,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "drains_1",
+   "then_spawn": "from_galleries"
+  },
+  {
    "type": "acolyte",
    "id": "acolyte_1",
    "x": 34,
