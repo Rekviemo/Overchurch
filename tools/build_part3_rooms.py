@@ -104,7 +104,7 @@ save({
   {"type": "inspect", "id": "tree2", "x": 40, "y": F, "inspect": "garden_tree"},
   {"type": "inspect", "id": "tree3", "x": 56, "y": F, "inspect": "garden_tree"},
   {"type": "use", "id": "to_gallery", "x": 67, "y": F, "prompt": "prompt_enter", "prop": DOOR,
-   "then_room": "hourless_gallery", "then_spawn": "from_gardens"},
+   "then_room": "aqueduct_1", "then_spawn": "from_gardens"},
  ]})
 
 save({

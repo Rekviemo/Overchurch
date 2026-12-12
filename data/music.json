@@ -48,7 +48,9 @@
   "bindery_2": "mystery",
   "bindery_3": "mystery",
   "stacks_1": "lyria_reading_rooms",
-  "stacks_2": "lyria_reading_rooms"
+  "stacks_2": "lyria_reading_rooms",
+  "aqueduct_1": "mystery",
+  "aqueduct_2": "mystery"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun",

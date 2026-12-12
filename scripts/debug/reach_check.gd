@@ -32,7 +32,8 @@ const T := WorldConst.TILE
 ## Способности к первому посещению (по ходу сюжета). Комнаты не из списка — без способностей.
 const PART2 := ["archive_stairs", "archive_halls", "archive_heart", "reading_rooms", "copyists_quarter",
 	"bindery_1", "bindery_2", "bindery_3"]
-const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2"]
+const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2",
+	"aqueduct_1", "aqueduct_2"]
 const PART4 := ["the_exit", "wasteland_end", "final_trial"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
 const PART1_DASH := ["drains_1", "drains_2", "drains_3"]

@@ -416,11 +416,91 @@ def stacks_2():
          background="#141318", parallax=ARCHIVE_BG)
 
 
+# ================================================================ 5. Висячий акведук
+GARDEN_DOOR = "res://assets/sprites/props/church/door_closed.png"
+
+
+def aq_plate(id_, x, y, w, solid_after):
+    return {"type": "gate", "id": id_, "x": x, "y": y, "w": w, "h": 1, "style": "phase",
+            "open_if": "!aq_after" if solid_after else "aq_after"}
+
+
+def aq_clock(id_, x, y):
+    return {"type": "switch", "id": id_, "x": x, "y": y, "flag": "aq_after", "mark": "XII"}
+
+
+def aqueduct_1():
+    """Висячий акведук: длинный жёлоб с провалами в пустоту."""
+    r = Room(100, 23)
+    r.clear(98, 14, 99, 18)              # выход справа
+    r.clear(20, 19, 25, 22)              # провал 6: прыжок
+    r.clear(38, 19, 47, 22)              # провал 10: прыжок с рывком
+    r.clear(60, 19, 73, 22)              # провал 14: только Нитью
+    r.clear(84, 19, 88, 22)
+    r.box(28, 8, 31, 9)                  # обломок свода
+    # Ниша над последним пролётом: мост Отзвука (после печати Времени).
+    r.box(91, 9, 97, 10)
+    entities = [
+        {"type": "spawn", "id": "from_gardens", "x": 5, "y": 18},
+        {"type": "spawn", "id": "from_aq2", "x": 95, "y": 18},
+        {"type": "use", "id": "to_gardens", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": GARDEN_DOOR,
+         "then_room": "still_gardens", "then_spawn": "from_gallery"},
+        {"type": "rest_point", "id": "bench", "x": 10, "y": 18, "prop": PEW},
+        {"type": "anchor", "id": "aq_a1", "x": 66, "y": 9},
+        {"type": "echo_bridge", "id": "aq_echo", "x": 80, "y": 18, "dx": 2, "dy": -9, "w": 10},
+        {"type": "pickup", "id": "aq_vessel", "x": 94, "y": 8, "max_health": 1, "message": "toast_health_up"},
+        {"type": "scripture", "id": "aq_flow", "x": 14, "y": 18, "scripture": "scr_aqueduct_flow", "prop": LECTERN},
+        walker("acolyte_1", 33, 18, hp=4),
+        walker("acolyte_2", 54, 18, hp=4),
+        walker("acolyte_3", 78, 18, hp=4),
+        floater("dust_1", 42, 12, hp=3), floater("dust_2", 66, 14, hp=3),
+        wisp("wisp_1", 24, 12), wisp("wisp_2", 86, 12),
+    ]
+    save("aqueduct_1", r, "aqueduct", [-9, 0],
+         {"right": {"room": "aqueduct_2", "spawn": "from_aq1"}}, entities,
+         "Висячий акведук: провалы 6 (прыжок), 10 (рывок), 14 (только Нитью — закладка над провалом), 5. "
+         "Ниша над последним пролётом — мост Отзвука (после печати Времени), сосуд.",
+         background="#18171d", parallax=ARCHIVE_BG)
+
+
+def aqueduct_2():
+    """Водоподъём: часы переключают плиты «до/после», подъём к Галерее без часов."""
+    r = Room(60, 46)
+    r.clear(0, 37, 1, 41)                # вход слева внизу
+    r.box(30, 30, 40, 31)                # средний уступ
+    r.box(48, 12, 57, 13)                # верхний уступ: дверь в галерею
+    r.plat(4, 10, 30)
+    r.box(44, 41, 52, 41, "^")
+    entities = [
+        {"type": "spawn", "id": "from_aq1", "x": 3, "y": 41},
+        {"type": "spawn", "id": "from_gallery", "x": 54, "y": 11},
+        {"type": "use", "id": "to_gallery", "x": 56, "y": 11, "prompt": "prompt_enter", "prop": GARDEN_DOOR,
+         "then_room": "hourless_gallery", "then_spawn": "from_gardens"},
+        {"type": "rest_point", "id": "bench", "x": 8, "y": 41, "prop": PEW},
+        aq_clock("aq_floor", 16, 41),
+        aq_plate("ap1", 20, 36, 6, solid_after=False),
+        aq_clock("aq_ledge", 38, 29),
+        aq_plate("ap2", 42, 24, 6, solid_after=True),
+        aq_plate("ap3", 34, 18, 6, solid_after=False),
+        {"type": "anchor", "id": "aq_a2", "x": 44, "y": 10},
+        {"type": "plate", "id": "aq_hint", "x": 13, "y": 41, "text": "после · до · после", "oy": -64},
+        walker("acolyte_1", 34, 29, hp=4),
+        floater("dust_1", 26, 20, hp=3),
+        wisp("wisp_1", 12, 26),
+    ]
+    save("aqueduct_2", r, "aqueduct", [-8, -2],
+         {"left": {"room": "aqueduct_1", "spawn": "from_aq2"}}, entities,
+         "Водоподъём: часы (switch aq_after) переключают плиты. Внизу часы → плита ap1 (есть «после») → уступ, "
+         "часы на уступе → ap2 («до») → ap3 («после», ударить часы ещё раз) → Нитью к верхнему уступу.",
+         background="#18171d", parallax=ARCHIVE_BG)
+
+
 AREAS = {
     "drains": [drains_1, drains_2, drains_3],
     "counterweights": [counterweights_1, counterweights_2],
     "bindery": [bindery_1, bindery_2, bindery_3],
     "stacks": [stacks_1, stacks_2],
+    "aqueduct": [aqueduct_1, aqueduct_2],
 }
 
 if __name__ == "__main__":

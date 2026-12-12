@@ -32,7 +32,7 @@ def hourless_gallery():
     entities = [
         {"type": "spawn", "id": "from_gardens", "x": 5, "y": 41},
         {"type": "spawn", "id": "from_nave", "x": 56, "y": 11},
-        {"type": "door", "id": "to_gardens", "x": 2, "y": 41, "target_room": "still_gardens", "target_spawn": "from_gallery"},
+        {"type": "door", "id": "to_gardens", "x": 2, "y": 41, "target_room": "aqueduct_2", "target_spawn": "from_gallery"},
         {"type": "door", "id": "to_nave", "x": 55, "y": 11, "target_room": "eternal_nave", "target_spawn": "from_gallery"},
         {"type": "rest_point", "id": "bench", "x": 10, "y": 41, "prop": PEW},
         {"type": "scripture", "id": "paradox_clock", "x": 25, "y": 41, "scripture": "scr_paradox_clock", "prop": LECTERN},

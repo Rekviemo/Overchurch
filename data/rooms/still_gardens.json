@@ -235,7 +235,7 @@
    "y": 18,
    "prompt": "prompt_enter",
    "prop": "res://assets/sprites/props/church/door_closed.png",
-   "then_room": "hourless_gallery",
+   "then_room": "aqueduct_1",
    "then_spawn": "from_gardens"
   }
  ]
