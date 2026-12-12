@@ -399,7 +399,7 @@ func _show_scripture(r: Dictionary) -> void:
 	Paper.apply(_scr_title, "title", 13, st["title"])
 	_scr_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if st["center"] else HORIZONTAL_ALIGNMENT_LEFT
 	_scr_title.text = String(r["title"])
-	Paper.apply(_scr_text, "quote" if cat == "revelation" or cat == "prophecy" else "book", 10, st["text"])
+	Paper.apply(_scr_text, "book", 11, st["text"])
 	_scr_text.text = _esc(String(r["text"]))
 
 

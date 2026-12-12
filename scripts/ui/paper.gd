@@ -18,7 +18,7 @@ const ACCENT := Color("7a2f2b")
 
 ## margin — поля текста [слева, сверху, справа, снизу]; center — заголовок по центру.
 const STYLES := {
-	"chronicle": {"title": Color("3a2a1c"), "text": Color("2a1f16"), "margin": [38, 9, 14, 10], "center": false},
+	"chronicle": {"title": Color("3a2a1c"), "text": Color("2a1f16"), "margin": [38, 9, 40, 10], "center": false},
 	"prophecy": {"title": Color("5a3a1c"), "text": Color("2a1f16"), "margin": [26, 26, 26, 18], "center": true},
 	"cipher": {"title": Color("172233"), "text": Color("172233"), "margin": [10, 8, 16, 22], "center": false},
 	"paradox": {"title": Color("2a1f16"), "text": Color("3a2a1c"), "margin": [22, 14, 44, 30], "center": false},

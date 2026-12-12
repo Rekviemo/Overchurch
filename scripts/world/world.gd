@@ -153,7 +153,7 @@ func show_scripture(s: Dictionary) -> void:
 	var st: Dictionary = Paper.style(cat)
 	_reader.add_theme_stylebox_override("panel", Paper.stylebox(cat))
 	Paper.apply(_reader_title, "title", 14, st["title"])
-	Paper.apply(_reader_text, "quote" if cat == "revelation" or cat == "prophecy" else "book", 11, st["text"])
+	Paper.apply(_reader_text, "book", 12, st["text"])
 	_reader_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if st["center"] else HORIZONTAL_ALIGNMENT_LEFT
 	_reader_title.text = String(s.get("title", ""))
 	_reader_text.text = String(s.get("text", ""))
