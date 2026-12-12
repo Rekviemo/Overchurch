@@ -100,6 +100,23 @@
  },
  "entities": [
   {
+   "type": "spawn",
+   "id": "from_drains",
+   "x": 64,
+   "y": 41
+  },
+  {
+   "type": "use",
+   "id": "to_drains",
+   "x": 62,
+   "y": 41,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "drains_3",
+   "then_spawn": "from_deep",
+   "if": "hookman_defeated"
+  },
+  {
    "type": "chime",
    "id": "chime_deep",
    "x": 30,

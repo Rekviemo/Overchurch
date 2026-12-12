@@ -38,17 +38,22 @@
   "hourless_gallery": "sacred_space",
   "eternal_nave": "eternal_nave",
   "singer_loft": "eternal_nave",
-  "the_exit": "the_exit"
+  "the_exit": "the_exit",
+  "drains_1": "lower_galleries",
+  "drains_2": "lower_galleries",
+  "drains_3": "lower_galleries"
  },
  "bosses": {
   "boss_bell_warden_start": "noricum_sun",
   "boss_archivist_start": "archivist_boss",
-  "boss_singer_start": "chorister_boss"
+  "boss_singer_start": "chorister_boss",
+  "boss_hookman_start": "dual_of_fates"
  },
  "ends": [
   "bell_warden_fades",
   "archive_break",
-  "time_break"
+  "time_break",
+  "hookman_fades"
  ],
  "fallbacks": {
   "_note": "Если файла трека нет (ещё не добавлен), играет этот.",

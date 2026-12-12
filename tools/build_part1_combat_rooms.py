@@ -156,6 +156,10 @@ def lower_galleries():
         {"type": "use", "id": "to_village", "x": 3, "y": 23, "prompt": "prompt_enter", "prop": GATE,
          "then_room": "lantern_village", "then_spawn": "from_galleries"},
         {"type": "rest_point", "id": "bench", "x": 13, "y": 23, "prop": PEW},
+        # Расширение: решётка стока вниз, в Сточные ходы (tools/build_expansion_rooms.py).
+        {"type": "spawn", "id": "from_drains", "x": 21, "y": 41},
+        {"type": "use", "id": "to_drains", "x": 19, "y": 41, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "drains_1", "then_spawn": "from_galleries"},
         walker("acolyte_1", 34, 41),
         walker("acolyte_2", 58, 41),
         walker("bearer_1", 84, 41, kind="bell_bearer"),
@@ -201,6 +205,10 @@ def galleries_deep():
     r.clear(14, 6, 14, 9)
     r.plat(16, 22, 14)
     entities = [
+        # Расширение: лестница из Шлюза (после Багорщика).
+        {"type": "spawn", "id": "from_drains", "x": 64, "y": 41},
+        {"type": "use", "id": "to_drains", "x": 62, "y": 41, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "drains_3", "then_spawn": "from_deep", "if": "hookman_defeated"},
         {"type": "chime", "id": "chime_deep", "x": 30, "y": 17, "flag": "chime_deep", "hang": 2},
         {"type": "gate", "id": "vault_gate", "x": 14, "y": 6, "w": 1, "h": 4, "open_if": "chime_deep"},
         {"type": "pickup", "id": "vault_vessel", "x": 8, "y": 9, "max_health": 1, "message": "toast_health_up"},
