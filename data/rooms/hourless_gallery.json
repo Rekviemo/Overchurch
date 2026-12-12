@@ -110,7 +110,7 @@
    "id": "to_gardens",
    "x": 2,
    "y": 41,
-   "target_room": "still_gardens",
+   "target_room": "aqueduct_2",
    "target_spawn": "from_gallery"
   },
   {

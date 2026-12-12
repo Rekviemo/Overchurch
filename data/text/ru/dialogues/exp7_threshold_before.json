@@ -1,0 +1,42 @@
+{
+  "id": "exp7_threshold_before",
+  "status": "draft",
+  "note": "Расширение, область 7. Порог перед Выходом, перед боем со Стражем порога (двойник путника; повторяет его реплики из пролога).",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "У двери кто-то стоит. Капюшон, посох. Стоит, как я стою, когда устал."
+    },
+    {
+      "speaker": "threshold",
+      "text": "Где ближайший колодец, город?"
+    },
+    {
+      "speaker": "traveler",
+      "text": "Это мои слова."
+    },
+    {
+      "speaker": "threshold",
+      "text": "Почему?"
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Голос мой. Только пустой, как кувшин."
+    },
+    {
+      "speaker": "threshold",
+      "text": "...Это всё находится внутри?"
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_threshold_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

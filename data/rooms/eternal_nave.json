@@ -227,7 +227,7 @@
    "y": 18,
    "prompt": "prompt_enter",
    "prop": "res://assets/sprites/props/church/door_open.png",
-   "then_room": "the_exit",
+   "then_room": "exit_steps_1",
    "then_spawn": "from_nave",
    "if": "exit_revealed"
   },
@@ -244,7 +244,7 @@
    "y": 18,
    "prompt": "prompt_enter",
    "prop": "res://assets/sprites/props/church/door_closed.png",
-   "then_room": "singer_loft",
+   "then_room": "chapel_1",
    "then_spawn": "from_nave"
   }
  ]
