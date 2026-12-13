@@ -50,7 +50,7 @@ func setup() -> void:
 	if not KINDS.has(kind):
 		kind = "acolyte"
 	cfg = KINDS[kind].duplicate()
-	hp = int(data.get("hp", cfg["hp"]))
+	hp = Game.enemy_hp(int(data.get("hp", cfg["hp"])))
 	if data.has("speed"):
 		cfg["speed"] = float(data["speed"])
 	if data.has("sight"):

@@ -135,7 +135,7 @@ var _rig: Node2D          # тело: спрайт и зоны; двигаетс
 
 
 func setup() -> void:
-	max_hp = int(data.get("hp", 30))
+	max_hp = Game.boss_hp(int(data.get("hp", 30)))
 	hp = max_hp
 	var arena: Array = data.get("arena", [2, 38])
 	# Границы арены в координатах комнаты (пиксели).

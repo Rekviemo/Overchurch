@@ -562,7 +562,7 @@ func _update_swing(delta: float) -> void:
 			# Воск — только за настоящее попадание по живому (не стена, не неуязвимый).
 			var hp_after: Variant = target.get("hp")
 			if hp_before is int and hp_after is int and int(hp_after) < int(hp_before) and not col.has_meta("breakable"):
-				Game.add_wax(1)
+				Game.gain_wax(1)
 			pogo = true
 			_hit_feedback(target, col)
 		elif col.has_meta("pogo"):
@@ -629,7 +629,8 @@ func take_damage(amount: int, from_pos: Vector2) -> void:
 	_jumping = false
 	damaged.emit()
 	Audio.play_sfx_id("player_hurt", -2.0)
-	Game.damage(amount)
+	# Сложность: урон врагов и боссов масштабируется (шипы и пропасти — нет).
+	Game.damage(Game.scale_damage(amount))
 	if Game.health <= 0:
 		died.emit()
 

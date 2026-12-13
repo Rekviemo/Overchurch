@@ -21,7 +21,7 @@ const SIZE := Vector2(20, 20)
 
 
 func setup() -> void:
-	hp = int(data.get("hp", 2))
+	hp = Game.enemy_hp(int(data.get("hp", 2)))
 	speed = float(data.get("speed", 1.6)) * U
 	sight = float(data.get("sight", 6.0)) * U
 	leash = float(data.get("leash", 10.0)) * U
