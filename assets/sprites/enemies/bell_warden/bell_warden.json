@@ -1,9 +1,9 @@
 {
   "frame_w": 176,
-  "frame_h": 136,
+  "frame_h": 160,
   "pivot": [
-    80,
-    132
+    72,
+    154
   ],
   "animations": {
     "idle": {
@@ -14,7 +14,7 @@
     },
     "strike": {
       "row": 1,
-      "frames": 6,
+      "frames": 7,
       "fps": 10,
       "loop": false
     },
