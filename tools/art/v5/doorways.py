@@ -6,7 +6,7 @@ village: a whole little house (stone walls, timber frame, window, lantern, roof)
         40x64 door, in the palette of the village's house.png.
 usage: py doorways.py <assets/sprites>
 """
-import os, sys, random
+import os, sys, random, math
 from PIL import Image, ImageDraw
 
 D = 40, 64          # door sprite size (props/church/door_closed.png)
@@ -136,7 +136,7 @@ V = {k: hexc(v) for k, v in dict(mortar='2b2329', s0='3b3034', s1='4b3e40', s2='
                                  arch0='2e2c38', arch1='474452').items()}
 
 
-def village():
+def village(door_mask=None):
     W, H = 104, 150
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     dr = ImageDraw.Draw(im)
@@ -174,20 +174,41 @@ def village():
     dr.rectangle((wx0, by, wx1 - 1, by + 4), fill=V['w1'])
     dr.line((wx0, by, wx1 - 1, by), fill=V['w3'])
     dr.line((wx0, by + 4, wx1 - 1, by + 4), fill=V['w0'])
-    for (x0, x1) in ((wx0 + 6, wx0 + 22), (wx1 - 7, wx1 - 23)):
-        dr.line((x0, by + 5, x1, by + 21), fill=V['w1'], width=3)
-        dr.line((x0, by + 5, x1, by + 21), fill=V['w2'], width=1)
+    for (x0, x1) in ((wx0 + 6, wx0 + 16), (wx1 - 7, wx1 - 17)):
+        dr.line((x0, by + 5, x1, by + 15), fill=V['w1'], width=3)
+        dr.line((x0, by + 5, x1, by + 15), fill=V['w2'], width=1)
     # door opening: round stone arch + dark recess, exactly the door size
     cx = W // 2
     dx0, dx1 = cx - D[0] // 2, cx + D[0] // 2
     top = H - D[1]
-    for band, col in ((5, 'arch0'), (3, 'arch1')):
-        r = D[0] // 2 + band
-        dr.ellipse((cx - r, top - r + 8, cx + r - 1, top + r + 8), fill=V[col])
-        dr.rectangle((dx0 - band, top + 8, dx1 + band - 1, H - 1), fill=V[col])
-    r = D[0] // 2
-    dr.ellipse((cx - r, top - r + 8, cx + r - 1, top + r + 8), fill=V['rec'])
-    dr.rectangle((dx0, top + 8, dx1 - 1, H - 1), fill=V['rec'])
+    if door_mask is None:
+        for band, col in ((5, 'arch0'), (3, 'arch1')):
+            r = D[0] // 2 + band
+            dr.ellipse((cx - r, top - r + 8, cx + r - 1, top + r + 8), fill=V[col])
+            dr.rectangle((dx0 - band, top + 8, dx1 + band - 1, H - 1), fill=V[col])
+        r = D[0] // 2
+        dr.ellipse((cx - r, top - r + 8, cx + r - 1, top + r + 8), fill=V['rec'])
+        dr.rectangle((dx0, top + 8, dx1 - 1, H - 1), fill=V['rec'])
+    else:   # opening = the door's own silhouette, with a ring of voussoirs of the same shape
+        import numpy as np
+        from scipy import ndimage
+        dh, dw = door_mask.shape
+        ox, oy = cx - dw // 2, H - dh
+        dx0, dx1 = ox, ox + dw
+        op = np.zeros((H, W), bool); op[oy:oy + dh, ox:ox + dw] = door_mask
+        ring = ndimage.binary_dilation(op, iterations=4) & ~op
+        cyc = oy + dw // 2
+        px_ = im.load()
+        for y_, x_ in zip(*np.nonzero(ring)):
+            if y_ < cyc:
+                ang = math.degrees(math.atan2(y_ - cyc, x_ - cx)) + 180
+                joint = (ang % 16) < 2
+            else:
+                joint = (y_ - cyc) % 8 == 0
+            px_[int(x_), int(y_)] = V['arch0'] if joint else V['arch1']
+        outer = ring & ~ndimage.binary_erosion(ring | op, iterations=1)
+        for y_, x_ in zip(*np.nonzero(outer | op)):
+            px_[int(x_), int(y_)] = V['rec']
     dr.rectangle((dx0 - 4, H - 3, dx1 + 3, H - 1), fill=V['w3'])       # step
     dr.line((dx0 - 4, H - 3, dx1 + 3, H - 3), fill=V['s4'])
     # window with warm light and shutters, above the beam
@@ -235,6 +256,7 @@ def village():
 
 if __name__ == '__main__':
     out = sys.argv[1]
+    print("superseded by doorways2.py"); sys.exit(0)
     im, strip = temple()
     im.save(os.path.join(out, 'props', 'common', 'doorway_temple.png'))
     strip.save(os.path.join(out, 'props', 'common', 'doorway_temple_wall.png'))

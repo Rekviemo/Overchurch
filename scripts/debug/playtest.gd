@@ -1422,3 +1422,32 @@ func sc_area_look() -> void:
 			await _shot("area_%s_walk%d" % [rid, i])
 		_release_all()
 	_check(true, "локации сняты")
+
+
+## Сцена входа в храм: кадры по ходу (герой на полу, дверь, вспышка, отъезд камеры).
+func sc_reveal_look() -> void:
+	var inst: Node = load("res://scenes/cutscenes/sacred_space_reveal.tscn").instantiate()
+	inst.set("_done", true)            # не уходить в Flow.next по окончании диалога
+	world.visible = false
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		if n.layer >= 5 and not inst.is_ancestor_of(n):
+			n.visible = false
+	add_child(inst)
+	inst.set("_done", true)
+	if not Dialogue.is_active():
+		inst.call("_reveal_pan")
+	for i in 14:
+		await get_tree().create_timer(1.5).timeout
+		if Dialogue.is_active():
+			Dialogue.advance()
+		await _shot("reveal_%02d" % i)
+	var hero: AnimatedSprite2D = inst.get("hero")
+	_check(hero != null and is_equal_approx(hero.position.y, 150.0), "герой стоит на полу")
+	inst.queue_free()
+	world.visible = true
+	Game.unlock_input(&"cutscene")
+	await _frames(5)
+	world.player.get_node_or_null("Camera2D")
+	for c in get_tree().root.find_children("*", "Camera2D", true, false):
+		if world.is_ancestor_of(c):
+			c.make_current()

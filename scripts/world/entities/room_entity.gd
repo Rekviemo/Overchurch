@@ -74,21 +74,25 @@ func try_prop() -> Sprite2D:
 
 
 const DOOR_PROPS := ["door_closed.png", "door_open.png", "gate.png"]
-const DOORWAY_TEMPLE := "res://assets/sprites/props/common/doorway_temple.png"
-const DOORWAY_VILLAGE := "res://assets/sprites/props/lantern_village/doorway_village.png"
+const DOORWAYS := "res://assets/sprites/props/doorways/"
 
 
-## Дверь посреди зала стоит в проёме стены, а не сама по себе («двери в воздухе»).
-## Отключить: "doorway": false у сущности.
+## Дверь посреди зала стоит в каменном портале, утопленном в заднюю стену: форма проёма
+## повторяет саму дверь (арка у двери, прямой проём у решётки), цвета — камень этой локации
+## (tools/art/v5/doorways2.py). В посёлке и Затворённом городе — домик того же вида, что и
+## декоративные дома. Отключить: "doorway": false у сущности.
 func _add_doorway(path: String, door: Sprite2D) -> void:
 	if not bool(data.get("doorway", true)) or not path.get_file() in DOOR_PROPS:
 		return
 	var loc := String(room.data.get("location", "")) if room else ""
 	if loc in ["little_church", "wasteland"]:
 		return   # в церкви пролога дверь и так в стене
-	var wall_path := DOORWAY_VILLAGE if loc == "lantern_village" else DOORWAY_TEMPLE
+	var kind := "gate" if path.get_file() == "gate.png" else "door"
+	var wall_path := DOORWAYS + "%s_%s.png" % [_doorway_style(loc), kind]
 	if not ResourceLoader.exists(wall_path):
-		return
+		wall_path = DOORWAYS + "temple_hall_%s.png" % kind
+		if not ResourceLoader.exists(wall_path):
+			return
 	var w := Sprite2D.new()
 	w.texture = load(wall_path)
 	w.centered = false
@@ -97,42 +101,18 @@ func _add_doorway(path: String, door: Sprite2D) -> void:
 	w.show_behind_parent = true
 	add_child(w)
 	move_child(w, 0)
-	if wall_path == DOORWAY_TEMPLE:
-		_add_doorway_wall(w)
 
 
-const DOORWAY_TEMPLE_WALL := "res://assets/sprites/props/common/doorway_temple_wall.png"
-
-
-## Над порталом — кусок стены до потолка комнаты (тайловая полоса), чтобы проём
-## был в стене, а не «каменным квадратиком в воздухе».
-func _add_doorway_wall(portal: Sprite2D) -> void:
-	if room == null or not ResourceLoader.exists(DOORWAY_TEMPLE_WALL):
-		return
-	var tex: Texture2D = load(DOORWAY_TEMPLE_WALL)
-	var top_local := portal.offset.y   # верх портала относительно ног двери
-	var top_y := position.y + top_local
-	var tx := int(floor(position.x / WorldConst.TILE))
-	var ty := int(floor((top_y - 1.0) / WorldConst.TILE))
-	var ceil_y := 0.0
-	while ty >= 0:
-		if room.cell(tx, ty) == "#":
-			ceil_y = (ty + 1) * WorldConst.TILE
-			break
-		ty -= 1
-	var h := top_y - ceil_y
-	if h <= 1.0:
-		return
-	var s := Sprite2D.new()
-	s.texture = tex
-	s.centered = false
-	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.region_enabled = true
-	s.region_rect = Rect2(0, -h, tex.get_width(), h)   # низ полосы стыкуется с карнизом портала
-	s.offset = Vector2(-tex.get_width() * 0.5, top_local - h)
-	s.show_behind_parent = true
-	add_child(s)
-	move_child(s, 0)
+## Чей камень у портала: посёлок — домик; иначе папка фона комнаты (parallax).
+func _doorway_style(loc: String) -> String:
+	if loc in ["lantern_village", "sealed_city"]:
+		return "village"
+	if room:
+		for l in room.data.get("parallax", []):
+			var tex := String(l.get("texture", "")) if l is Dictionary else ""
+			if tex.contains("/backgrounds/"):
+				return tex.get_base_dir().get_file()
+	return "temple_hall"
 
 
 ## Подключает лист спрайтов, если в data есть "sprite" и файл существует.
