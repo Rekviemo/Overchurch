@@ -423,6 +423,29 @@ func _build_parallax(layers: Array) -> void:
 		px.add_child(spr)
 		add_child(px)
 		_has_parallax = true
+		_add_glass(path, px.scroll_scale, spr.modulate.a)
+
+
+## Витраж («<слой>_glass.png» рядом со слоем) рисуется отдельным слоем поверх ближних планов
+## (флаги, люстры), но под передним планом и миром: он всегда виден целиком.
+func _add_glass(path: String, scroll: Vector2, alpha: float) -> void:
+	var gpath := path.get_basename() + "_glass.png"
+	if not ResourceLoader.exists(gpath):
+		return
+	var tex: Texture2D = load(gpath)
+	var px := Parallax2D.new()
+	px.scroll_scale = scroll
+	px.repeat_size = Vector2(tex.get_width(), 0)
+	px.repeat_times = 3
+	px.z_index = -60
+	var spr := Sprite2D.new()
+	spr.texture = tex
+	spr.centered = false
+	# слой под ним мог быть полупрозрачным: тот же тон, но непрозрачно, чтобы флаги не просвечивали
+	var k := alpha + (1.0 - alpha) * 0.3
+	spr.modulate = Color(k, k, k, 1.0)
+	px.add_child(spr)
+	add_child(px)
 
 
 func _tile(name_key: String, fallback: String = "") -> int:

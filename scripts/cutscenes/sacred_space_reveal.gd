@@ -72,6 +72,7 @@ func _sprite(path: String, z: int, pos := Vector2.ZERO) -> Sprite2D:
 func _build() -> void:
 	for n in [["far", -40], ["mid", -30], ["near", -20]]:
 		layers[n[0]] = _sprite(BG + n[0] + ".png", n[1])
+	layers["glass"] = _sprite(BG + "mid_glass.png", -18)   # витраж поверх флагов ближнего плана
 	var shafts := _sprite(BG + "light_shafts.png", -15)
 	shafts.modulate.a = 0.0
 	var add := CanvasItemMaterial.new()
@@ -256,6 +257,8 @@ func _process(_delta: float) -> void:
 		layers["far"].position = d * 0.25
 	if layers.has("mid"):
 		layers["mid"].position = d * 0.12
+	if layers.has("glass") and layers["glass"]:
+		layers["glass"].position = d * 0.12
 	if layers.has("fg"):
 		layers["fg"].position = -d * 0.15
 
