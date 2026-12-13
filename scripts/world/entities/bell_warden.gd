@@ -61,10 +61,10 @@ enum S { WAIT, INTRO, IDLE, WALK, SLAM_WINDUP, SLAM, TOLL_WINDUP, TOLL,
 
 const SIZE := Vector2(44, 88)
 ## Цепи в листе bell_warden.json уходят за верх кадра: x относительно опоры.
-const CHAIN_X := [-14.0, 6.0, 22.0]
+const CHAIN_X := [-1.0, 16.0]
 const WAVE_SPEED := [5.0, 5.8, 6.5]   # U/с по фазам
 const ROMAN := ["I", "II", "III", "IV"]
-## Кадры листа strike: 0-1 молот за спиной, 2 взмах, 3 удар об пол, 4-5 возврат.
+## Кадры листа strike: 0 замах назад, 1 молот над головой, 2 взмах, 3 удар об пол, 4 молот в полу, 5-6 возврат.
 const F_RAISED := 1
 const F_IMPACT := 3
 
@@ -135,7 +135,7 @@ var _rig: Node2D          # тело: спрайт и зоны; двигаетс
 
 
 func setup() -> void:
-	max_hp = int(data.get("hp", 30))
+	max_hp = Game.boss_hp(int(data.get("hp", 30)))
 	hp = max_hp
 	var arena: Array = data.get("arena", [2, 38])
 	# Границы арены в координатах комнаты (пиксели).

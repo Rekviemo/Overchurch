@@ -34,13 +34,9 @@ func _ready() -> void:
 	_menu.font = Fonts.quote_bold()
 	_menu.font_size = 16
 	col.add_child(_menu)
-	_menu.set_items([
-		{"id": "resume", "text": Dialogue.ui("pause_resume")},
-		{"id": "settings", "text": Dialogue.ui("menu_settings")},
-		{"id": "title", "text": Dialogue.ui("pause_to_menu")},
-		{"id": "quit", "text": Dialogue.ui("menu_quit")},
-	])
+	_menu.set_items(_items())
 	_menu.chosen.connect(_on_chosen)
+	_menu.adjusted.connect(_on_adjusted)
 	_menu.back.connect(close)
 	_settings = SettingsPanel.new()
 	_settings.visible = false
@@ -50,13 +46,32 @@ func _ready() -> void:
 		_menu.visible = true)
 
 
+func _items() -> Array:
+	return [
+		{"id": "resume", "text": Dialogue.ui("pause_resume")},
+		{"id": "difficulty", "text": Dialogue.ui("pause_difficulty", {"name": Game.difficulty_name()})},
+		{"id": "settings", "text": Dialogue.ui("menu_settings")},
+		{"id": "title", "text": Dialogue.ui("pause_to_menu")},
+		{"id": "quit", "text": Dialogue.ui("menu_quit")},
+	]
+
+
+## Сложность меняется прямо в игре (←/→ или Enter по кругу); в ячейку попадёт при следующем отдыхе.
+## Здоровье уже встреченных врагов не меняется — только тех, кто появится после.
+func _on_adjusted(id: String, dir: int) -> void:
+	if id != "difficulty":
+		return
+	Game.set_difficulty(wrapi(Game.difficulty + dir, 0, Game.DIFFICULTIES.size()))
+	_menu.set_items(_items(), true)
+
+
 func is_open() -> bool:
 	return _root.visible
 
 
 func open() -> void:
 	_menu.selected = 0
-	_menu.set_items(_menu.items)
+	_menu.set_items(_items())
 	_menu.visible = true
 	_settings.visible = false
 	_root.visible = true
@@ -83,6 +98,8 @@ func _on_chosen(id: String) -> void:
 	match id:
 		"resume":
 			close()
+		"difficulty":
+			_on_adjusted("difficulty", 1)
 		"settings":
 			_menu.visible = false
 			_settings.visible = true

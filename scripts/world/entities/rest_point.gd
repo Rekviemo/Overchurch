@@ -1,6 +1,7 @@
 extends InteractableEntity
 ## Безопасная точка отдыха: восстанавливает здоровье, становится точкой
-## возрождения и сохраняет игру. {"type":"rest_point","x":..,"y":..}
+## возрождения (после смерти путник встаёт здесь) и предлагает ячейку сохранения
+## (три иконки, SaveSlotsDialog). {"type":"rest_point","x":..,"y":..}
 
 func setup() -> void:
 	prompt_key = "prompt_rest"
@@ -16,14 +17,26 @@ func _spawn_id() -> String:
 	return "rest_" + entity_id()
 
 
+var _open := false
+
+
 func interact(_player: Player) -> void:
+	if _open:
+		return
 	Game.set_health(Game.max_health)
 	Game.respawn_room = room.room_id
 	Game.respawn_spawn = StringName(_spawn_id())
-	Game.save_game()
+	_open = true
+	var d := SaveSlotsDialog.open_in(self, "save", Game.current_slot)
+	var slot: int = await d.done
+	_open = false
 	var w := world()
-	if w:
-		w.toast(Dialogue.ui("toast_rested"))
+	if slot > 0:
+		Game.save_game(slot)
+		if w:
+			w.toast(Dialogue.ui("toast_rested_slot", {"slot": SaveSlots.ROMAN[slot]}))
+	elif w:
+		w.toast(Dialogue.ui("toast_rested_nosave"))
 
 
 func _draw() -> void:

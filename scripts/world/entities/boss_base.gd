@@ -45,7 +45,7 @@ var _bark_t := 0.0
 
 func setup() -> void:
 	_flag = String(data.get("flag", entity_id()))
-	max_hp = int(data.get("hp", 20))
+	max_hp = Game.boss_hp(int(data.get("hp", 20)))
 	hp = max_hp
 	var arena: Array = data.get("arena", [2, 37])
 	arena_x0 = float(arena[0]) * T

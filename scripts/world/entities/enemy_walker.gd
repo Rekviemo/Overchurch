@@ -19,7 +19,7 @@ var _dead := false
 
 
 func setup() -> void:
-	hp = int(data.get("hp", 3))
+	hp = Game.enemy_hp(int(data.get("hp", 3)))
 	speed = float(data.get("speed", 2.0)) * U
 	dir = -1 if int(data.get("dir", -1)) < 0 else 1
 
