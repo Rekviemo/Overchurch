@@ -17,7 +17,26 @@ signal scene_changed(path: String)
 ## World шлёт при загрузке комнаты: id комнаты и id области из locations.json ("" если нет).
 signal room_entered(room_id: String, location_id: String)
 
+## Старый единственный файл сохранения: при первом запуске переносится в ячейку 1.
 const SAVE_PATH := "user://save.json"
+## Три ячейки сохранения: user://save_1.json … save_3.json.
+const SLOT_COUNT := 3
+
+## Уровни сложности. dmg — множитель урона по путнику от врагов и боссов,
+## boss_hp — здоровье боссов и подбоссов, enemy_hp — обычных врагов,
+## wax — сколько воска дают попадания. Дробные части копятся (0.5 урона = 1 урон
+## каждый второй удар), поэтому целые сердца и счётчики не ломаются.
+const DIFFICULTIES: Array[Dictionary] = [
+	{"id": "easy", "name": "difficulty_easy", "desc": "difficulty_easy_desc",
+		"dmg": 0.5, "boss_hp": 0.7, "enemy_hp": 0.75, "wax": 1.5},
+	{"id": "normal", "name": "difficulty_normal", "desc": "difficulty_normal_desc",
+		"dmg": 1.0, "boss_hp": 1.0, "enemy_hp": 1.0, "wax": 1.0},
+	{"id": "hard", "name": "difficulty_hard", "desc": "difficulty_hard_desc",
+		"dmg": 1.5, "boss_hp": 1.4, "enemy_hp": 1.25, "wax": 0.6},
+	{"id": "nightmare", "name": "difficulty_nightmare", "desc": "difficulty_nightmare_desc",
+		"dmg": 2.0, "boss_hp": 1.8, "enemy_hp": 1.5, "wax": 0.4},
+]
+const DIFFICULTY_NORMAL := 1
 
 ## Три печати Храма (GDD §4.3). Порядок разрушения не зашит в код.
 const SEALS: Array[StringName] = [&"order", &"memory", &"time"]
@@ -111,6 +130,16 @@ var respawn_room: String = ""
 ## Свои метки на карте: [{"x": экраны, "y": экраны, "kind": 0..3}], сохраняются в save.json.
 var map_markers: Array = []
 var respawn_spawn: StringName = &""
+## Сложность текущей игры (индекс DIFFICULTIES); хранится в ячейке сохранения.
+var difficulty: int = DIFFICULTY_NORMAL
+## Ячейка, из которой загружена / в которую последний раз сохранена игра (1..SLOT_COUNT).
+var current_slot: int = 1
+## Время в игре, секунды (идёт, только пока открыт мир и нет паузы).
+var play_time: float = 0.0
+## Область, где путник сейчас (для подписи ячейки сохранения).
+var current_location: String = ""
+var _dmg_carry: float = 0.5
+var _wax_carry: float = 0.0
 
 ## Блокировка управления по причинам ("dialogue", "cutscene", ...).
 ## Игрок не двигается, пока is_input_locked() == true.
@@ -124,6 +153,15 @@ var input_locked: bool:
 func _enter_tree() -> void:
 	Settings.ensure_loaded()
 	_register_input()
+	_migrate_old_save()
+	room_entered.connect(func(_room: String, loc: String) -> void:
+		if loc != "":
+			current_location = loc)
+
+
+func _process(delta: float) -> void:
+	if get_tree().get_first_node_in_group("world") != null:
+		play_time += delta
 
 
 ## Действия текущей раскладки: имя → [клавиши].
@@ -328,6 +366,52 @@ func add_wax(amount: int) -> void:
 	set_wax(wax + amount)
 
 
+# --- Сложность -------------------------------------------------------------
+
+func difficulty_info() -> Dictionary:
+	return DIFFICULTIES[clampi(difficulty, 0, DIFFICULTIES.size() - 1)]
+
+
+func difficulty_name(index: int = -1) -> String:
+	var i := difficulty if index < 0 else index
+	return Dialogue.ui(String(DIFFICULTIES[clampi(i, 0, DIFFICULTIES.size() - 1)]["name"]))
+
+
+func set_difficulty(index: int) -> void:
+	difficulty = clampi(index, 0, DIFFICULTIES.size() - 1)
+	_dmg_carry = 0.5
+	_wax_carry = 0.0
+
+
+## Урон по путнику от врага/босса с учётом сложности (дробная часть копится).
+func scale_damage(amount: int) -> int:
+	if amount <= 0:
+		return amount
+	var f: float = float(amount) * float(difficulty_info()["dmg"]) + _dmg_carry
+	var out := int(floor(f + 0.0001))
+	_dmg_carry = maxf(0.0, f - float(out))
+	return out
+
+
+## Воск за попадание с учётом сложности.
+func gain_wax(amount: int) -> void:
+	var f: float = float(amount) * float(difficulty_info()["wax"]) + _wax_carry
+	var out := int(floor(f + 0.0001))
+	_wax_carry = maxf(0.0, f - float(out))
+	if out > 0:
+		add_wax(out)
+
+
+## Здоровье босса/подбосса из данных комнаты с учётом сложности.
+func boss_hp(base: int) -> int:
+	return maxi(1, roundi(float(base) * float(difficulty_info()["boss_hp"])))
+
+
+## Здоровье обычного врага с учётом сложности.
+func enemy_hp(base: int) -> int:
+	return maxi(1, roundi(float(base) * float(difficulty_info()["enemy_hp"])))
+
+
 func set_max_health(value: int, refill: bool = true) -> void:
 	max_health = maxi(1, value)
 	set_health(max_health if refill else health)
@@ -353,10 +437,23 @@ func is_input_locked() -> bool:
 
 
 # --- Сохранение ------------------------------------------------------------
+## Три ячейки: user://save_N.json. «Продолжить» в меню берёт последнюю сохранённую.
 
-func save_game() -> void:
+func slot_path(slot: int) -> String:
+	return "user://save_%d.json" % clampi(slot, 1, SLOT_COUNT)
+
+
+func _migrate_old_save() -> void:
+	if FileAccess.file_exists(SAVE_PATH) and not FileAccess.file_exists(slot_path(1)):
+		DirAccess.rename_absolute(SAVE_PATH, slot_path(1))
+
+
+## Сохранить в ячейку (по умолчанию — текущую). Ячейка становится текущей.
+func save_game(slot: int = -1) -> void:
+	if slot > 0:
+		current_slot = clampi(slot, 1, SLOT_COUNT)
 	var data := {
-		"version": 1,
+		"version": 2,
 		"flags": flags,
 		"broken_seals": broken_seals.map(func(x): return str(x)),
 		"abilities": abilities.map(func(x): return str(x)),
@@ -369,24 +466,92 @@ func save_game() -> void:
 		"respawn_spawn": str(respawn_spawn),
 		"flow_step": Flow.current_step(),
 		"map_markers": map_markers,
+		"difficulty": DIFFICULTIES[difficulty]["id"],
+		"play_time": play_time,
+		"location": current_location,
+		"saved_at": int(Time.get_unix_time_from_system()),
+		"seals": broken_seals.size(),
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(slot_path(current_slot), FileAccess.WRITE)
 	if f == null:
 		push_error("Не удалось сохранить: %s" % FileAccess.get_open_error())
 		return
 	f.store_string(JSON.stringify(data, "\t"))
 
 
-func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+## Есть ли сохранение: в ячейке slot или (slot <= 0) хоть в какой-нибудь.
+func has_save(slot: int = 0) -> bool:
+	if slot > 0:
+		return FileAccess.file_exists(slot_path(slot))
+	for i in range(1, SLOT_COUNT + 1):
+		if FileAccess.file_exists(slot_path(i)):
+			return true
+	return false
 
 
-func load_game() -> bool:
-	if not has_save():
+func _read_slot(slot: int) -> Dictionary:
+	if not has_save(slot):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
+	return data if data is Dictionary else {}
+
+
+## Подпись ячейки для меню: {"empty": bool, "location", "difficulty", "play_time",
+## "saved_at", "health", "max_health", "seals"}.
+func slot_info(slot: int) -> Dictionary:
+	var d := _read_slot(slot)
+	if d.is_empty():
+		return {"empty": true}
+	var loc := String(d.get("location", ""))
+	if loc == "":
+		loc = String(d.get("respawn_room", ""))
+	return {
+		"empty": false,
+		"location": loc,
+		"difficulty": _difficulty_index(String(d.get("difficulty", "normal"))),
+		"play_time": float(d.get("play_time", 0.0)),
+		"saved_at": int(d.get("saved_at", 0)),
+		"health": int(d.get("health", 5)),
+		"max_health": int(d.get("max_health", 5)),
+		"seals": int(d.get("seals", (d.get("broken_seals", []) as Array).size())),
+	}
+
+
+## Ячейка с самым свежим сохранением (0 — сохранений нет).
+func latest_slot() -> int:
+	var best := 0
+	var best_t := -1
+	for i in range(1, SLOT_COUNT + 1):
+		if not has_save(i):
+			continue
+		var t := int(_read_slot(i).get("saved_at", 0))
+		if t > best_t:
+			best_t = t
+			best = i
+	return best
+
+
+func delete_slot(slot: int) -> void:
+	if has_save(slot):
+		DirAccess.remove_absolute(slot_path(slot))
+
+
+func _difficulty_index(id: String) -> int:
+	for i in DIFFICULTIES.size():
+		if DIFFICULTIES[i]["id"] == id:
+			return i
+	return DIFFICULTY_NORMAL
+
+
+## Загрузить ячейку (по умолчанию — последнюю сохранённую).
+func load_game(slot: int = -1) -> bool:
+	var s := slot if slot > 0 else latest_slot()
+	if s <= 0:
 		return false
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if not data is Dictionary:
+	var data := _read_slot(s)
+	if data.is_empty():
 		return false
+	current_slot = s
 	flags = data.get("flags", {})
 	broken_seals.clear()
 	for x in data.get("broken_seals", []):
@@ -406,6 +571,9 @@ func load_game() -> bool:
 	respawn_spawn = StringName(data.get("respawn_spawn", ""))
 	saved_flow_step = int(data.get("flow_step", 0))
 	map_markers = data.get("map_markers", [])
+	set_difficulty(_difficulty_index(String(data.get("difficulty", "normal"))))
+	play_time = float(data.get("play_time", 0.0))
+	current_location = String(data.get("location", ""))
 	flags_changed.emit()
 	health_changed.emit(health, max_health)
 	wax_changed.emit(wax, wax_max)
@@ -425,6 +593,9 @@ func new_game() -> void:
 	respawn_room = ""
 	respawn_spawn = &""
 	map_markers = []
+	play_time = 0.0
+	current_location = ""
+	set_difficulty(difficulty)
 	flags_changed.emit()
 
 

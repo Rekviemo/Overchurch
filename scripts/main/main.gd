@@ -1,11 +1,17 @@
 extends Node
-## Главное меню: Новая игра / Продолжить (если есть сохранение) / Настройки / Выход.
+## Главное меню: Продолжить (последняя ячейка) / Загрузить (три ячейки) / Новая игра
+## (сложность → ячейка) / Настройки / Выход.
 ## Фон — зал Храма (временно, пока нет отдельного арта титульного экрана).
 
 const MENU_MUSIC := "res://assets/audio/music/Main Menu.mp3"
 
 var _main: MenuList
 var _settings: SettingsPanel
+var _slots: SaveSlots
+var _slots_title: Label
+var _diff: MenuList
+var _diff_desc: Label
+var _new_difficulty := Game.DIFFICULTY_NORMAL
 
 
 func _ready() -> void:
@@ -47,6 +53,29 @@ func _ready() -> void:
 	_settings.visible = false
 	col.add_child(_settings)
 	_settings.back.connect(_show_main)
+
+	_slots_title = Label.new()
+	_slots_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Fonts.apply(_slots_title, Fonts.quote_bold(), 17, Fonts.GOLD)
+	col.add_child(_slots_title)
+	_slots = SaveSlots.new()
+	col.add_child(_slots)
+	_slots.chosen.connect(_on_slot)
+	_slots.back.connect(_slots_back)
+
+	_diff = MenuList.new()
+	_diff.font = Fonts.quote_bold()
+	_diff.font_size = 17
+	col.add_child(_diff)
+	_diff.chosen.connect(_on_difficulty)
+	_diff.back.connect(_show_main)
+	_diff_desc = Label.new()
+	_diff_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_diff_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_diff_desc.custom_minimum_size = Vector2(420, 34)
+	_diff_desc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	Fonts.apply(_diff_desc, Fonts.ui(), Fonts.SIZE_UI, Fonts.ASH)
+	col.add_child(_diff_desc)
 	_show_main()
 	# Не через data/music.json: иначе тема меню стала бы «музыкой области» для комнат без записи.
 	Audio.MUSIC["main_menu"] = MENU_MUSIC
@@ -63,12 +92,23 @@ func _ready() -> void:
 	col.add_child(hint)
 
 
+func _show_only(c: Control) -> void:
+	for x in [_main, _settings, _slots, _slots_title, _diff, _diff_desc]:
+		x.visible = x == c
+	if c == _slots:
+		_slots_title.visible = true
+	elif c == _diff:
+		_diff_desc.visible = true
+		_slots_title.visible = true
+		_slots_title.text = Dialogue.ui("difficulty_title")
+
+
 func _show_main() -> void:
-	_settings.visible = false
-	_main.visible = true
+	_show_only(_main)
 	var items: Array = []
 	if Game.has_save():
 		items.append({"id": "continue", "text": Dialogue.ui("menu_continue")})
+		items.append({"id": "load", "text": Dialogue.ui("menu_load")})
 	items.append({"id": "new", "text": Dialogue.ui("menu_new_game")})
 	items.append({"id": "settings", "text": Dialogue.ui("menu_settings")})
 	items.append({"id": "quit", "text": Dialogue.ui("menu_quit")})
@@ -78,15 +118,68 @@ func _show_main() -> void:
 func _on_chosen(id: String) -> void:
 	match id:
 		"continue":
-			if Game.load_game():
-				Audio.stop_music(1.0)
-				Flow.resume(Game.saved_flow_step)
+			_load(Game.latest_slot())
+		"load":
+			_slots.mode = "load"
+			_slots_title.text = Dialogue.ui("slots_title_load")
+			_show_only(_slots)
+			_slots.refresh()
+			_slots.select(Game.latest_slot())
 		"new":
-			Audio.stop_music(1.0)
-			Flow.start_intro()
+			var items: Array = []
+			for i in Game.DIFFICULTIES.size():
+				items.append({"id": str(i), "text": Game.difficulty_name(i)})
+			_show_only(_diff)
+			_diff.set_items(items)
+			_diff.selected = Game.DIFFICULTY_NORMAL
+			_diff.set_items(items, true)
 		"settings":
-			_main.visible = false
-			_settings.visible = true
+			_show_only(_settings)
 			_settings.refresh()
 		"quit":
 			get_tree().quit()
+
+
+func _process(_delta: float) -> void:
+	if _diff and _diff.visible and not _diff.items.is_empty():
+		var key := String(Game.DIFFICULTIES[_diff.selected]["desc"])
+		var t := Dialogue.ui(key)
+		if _diff_desc.text != t:
+			_diff_desc.text = t
+
+
+func _on_difficulty(id: String) -> void:
+	_new_difficulty = int(id)
+	_slots.mode = "new"
+	_slots_title.text = Dialogue.ui("slots_title_new")
+	_show_only(_slots)
+	_slots.refresh()
+	# Первая пустая ячейка, а если все заняты — I.
+	var pick := 1
+	for i in range(Game.SLOT_COUNT, 0, -1):
+		if not Game.has_save(i):
+			pick = i
+	_slots.select(pick)
+
+
+func _on_slot(slot: int) -> void:
+	if _slots.mode == "load":
+		_load(slot)
+		return
+	Audio.stop_music(1.0)
+	Game.set_difficulty(_new_difficulty)
+	Game.current_slot = slot
+	Flow.start_intro()
+
+
+func _slots_back() -> void:
+	if _slots.mode == "new":
+		_on_chosen("new")
+	else:
+		_show_main()
+
+
+func _load(slot: int) -> void:
+	if Game.load_game(slot):
+		Audio.stop_music(1.0)
+		Flow.resume(Game.saved_flow_step)
