@@ -5,8 +5,6 @@
     44,
     93
   ],
-  "facing": "right",
-  "note": "pivot = ground point under the hip",
   "animations": {
     "idle": {
       "row": 0,
@@ -16,8 +14,8 @@
     },
     "walk": {
       "row": 1,
-      "frames": 8,
-      "fps": 10,
+      "frames": 6,
+      "fps": 8,
       "loop": true
     },
     "run": {
@@ -68,5 +66,7 @@
       "fps": 10,
       "loop": false
     }
-  }
+  },
+  "facing": "right",
+  "note": "pivot = ground point under the hip"
 }

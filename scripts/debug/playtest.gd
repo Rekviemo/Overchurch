@@ -1405,3 +1405,20 @@ func sc_prologue_look() -> void:
 	await _frames(30)
 	await _shot("prologue_church_evening")
 	_check(true, "пролог снят")
+
+
+## Снимки ближних планов локаций и героя в движении (ходьба, бег).
+func sc_area_look() -> void:
+	for rid in ["archive_halls", "church_court", "cistern_halls", "copyists_quarter", "lantern_village", "wasteland"]:
+		await _go(rid, "default")
+		await _frames(30)
+		for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if n.layer >= 5:
+				n.visible = false
+		await _shot("area_%s" % rid)
+		Input.action_press("move_right")
+		for i in 4:
+			await _frames(3)
+			await _shot("area_%s_walk%d" % [rid, i])
+		_release_all()
+	_check(true, "локации сняты")
