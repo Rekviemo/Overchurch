@@ -1,0 +1,12 @@
+{
+  "id": "scr_quarry_tally",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Счёт",
+  "text": "Углём на камне: палочки по пять, ряд за рядом. Камни считали или дни — не сказано.\nПоследний ряд не дописан. Четыре палочки, и уголёк тут же, на полу.",
+  "location": "lower_galleries",
+  "tags": [
+    "expansion",
+    "secret"
+  ]
+}

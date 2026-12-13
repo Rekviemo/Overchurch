@@ -118,7 +118,7 @@ def archive_halls():
     ]
     save("archive_halls", r, "archive_halls", [7, 2],
          {"left": {"room": "archive_stairs", "spawn": "from_halls"},
-          "right": {"room": "archive_heart", "spawn": "from_halls"}}, entities,
+          "right": {"room": "bindery_1", "spawn": "from_halls"}}, entities,
          "Архив: верхняя галерея с дверями в Квартал и Читальни, средний ярус со стеллажами и Ведраном, "
          "подъёмник, внизу головоломка каталога (книги II и III выдвинуть, I нет) и ниша с книгой героя.",
          background="#16151b", parallax=ARCHIVE_BG)
@@ -140,8 +140,8 @@ def archive_heart():
          "start_event": "boss_archivist_start",
          "dialogue_before": "part2_06_archivist_before", "dialogue_after": "part2_07_archivist_after"},
     ]
-    save("archive_heart", r, "archive_heart", [10, 3],
-         {"left": {"room": "archive_halls", "spawn": "from_heart"}}, entities,
+    save("archive_heart", r, "archive_heart", [15, 3],
+         {"left": {"room": "bindery_3", "spawn": "from_heart"}}, entities,
          "Сердце Архива: Безликий архивариус. Решётка закрывает арену на время боя.",
          background="#141319", parallax=ARCHIVE_BG)
 

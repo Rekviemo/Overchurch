@@ -120,7 +120,7 @@
    "spawn": "from_halls"
   },
   "right": {
-   "room": "archive_heart",
+   "room": "bindery_1",
    "spawn": "from_halls"
   }
  },

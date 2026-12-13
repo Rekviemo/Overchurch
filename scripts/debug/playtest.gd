@@ -606,6 +606,18 @@ func sc_ringers_watch() -> void:
 	await _boss_watch("counterweights_2", "from_shaft", "ringers", ["WALK", "WINDUP", "STUN", "CHARGE_WIND", "CHARGE"])
 
 
+func sc_binder_watch() -> void:
+	await _boss_watch("bindery_3", "from_loft", "binder", ["WALK", "WINDUP", "THROW", "SEAM", "CROUCH", "AIR", "LAND", "STUCK", "CLOSE", "TRANSITION"])
+
+
+func sc_pendulum_watch() -> void:
+	await _boss_watch("chapel_2", "from_chapel", "pendulum", ["SWING", "FREEZE", "TRANSITION"])
+
+
+func sc_threshold_watch() -> void:
+	await _boss_watch("exit_steps_2", "from_steps", "threshold", ["IDLE", "DASH_WIND", "DASH", "LEAP", "CALL_WIND", "THREAD", "DROP", "REST", "TRANSITION"])
+
+
 func sc_singer_watch() -> void:
 	await _boss_watch("singer_loft", "from_nave", "singer", ["NOTES", "BAND", "CANON", "CHORALE", "TRANSITION"])
 
@@ -1128,3 +1140,234 @@ func sc_bell_charge_resound() -> void:
 	await _frames(15)
 	_release_all()
 	_check(float(boss.get("_hum")) == 0.0, "с уступа до Колокола дотянуться можно")
+
+
+func sc_nameless_watch() -> void:
+	await _boss_watch("city_3", "from_square", "nameless", ["WALK", "WINDUP", "SWING", "VANISH", "DOOR", "APPEAR", "CALL", "RECOVER", "TRANSITION"])
+
+
+## Засада на площади Затворённого города: решётки закрываются, три волны,
+## после последней — флаг town_square_defeated и решётки открыты.
+func sc_ambush_square() -> void:
+	await _go("city_2", "from_city3")
+	var amb: Node2D = world.room.get_node_or_null("town_square")
+	_check(amb != null, "засада на месте")
+	if amb == null:
+		return
+	world.player.position = Vector2(50 * WorldConst.TILE, world.player.position.y)
+	var waves_seen := {}
+	for i in 60 * 60:
+		await _frames(1)
+		Game.set_health(Game.max_health)
+		if Game.has_flag(&"town_square_defeated"):
+			break
+		if Game.has_flag(&"town_square_fight") and not waves_seen.has("closed"):
+			waves_seen["closed"] = true
+			await _shot("ambush_closed")
+		var w: int = amb._wave
+		if w >= 0 and not waves_seen.has(w):
+			waves_seen[w] = true
+			print("  волна %d: врагов %d" % [w, amb._alive.size()])
+			await _frames(40)
+			await _shot("ambush_wave%d" % w)
+		if i % 20 == 0:
+			for e in amb._alive:
+				if is_instance_valid(e) and e.has_method("take_hit") and int(e.get("hp")) > 0:
+					e.take_hit(1, e.global_position + Vector2(-20, 0))
+	_check(waves_seen.has("closed"), "решётки закрывались")
+	_check(waves_seen.has(0) and waves_seen.has(1) and waves_seen.has(2), "три волны")
+	_check(Game.has_flag(&"town_square_defeated"), "засада пройдена")
+	_check(not Game.has_flag(&"town_square_fight"), "решётки снова открыты")
+	await _frames(30)
+	await _shot("ambush_done")
+
+
+## Неподвижные зоны урона (полоса, столб, чернила, стена страниц) должны
+## задевать путника, который стоит на месте и не двигается.
+func sc_static_hazards() -> void:
+	const SGc := preload("res://scripts/world/entities/boss_singer.gd")
+	const ARc := preload("res://scripts/world/entities/boss_archivist.gd")
+	await _go("the_exit", "trial")
+	var p := world.player
+	var T := WorldConst.TILE
+	await _frames(30)
+	var feet := p.global_position
+	var parent: Node = world.room
+	for kind in ["band", "column", "ink"]:
+		Game.set_health(Game.max_health)
+		p.reset_state(feet)
+		p.set("_invuln", 0.0)
+		await _frames(20)
+		var local: Vector2 = feet - (parent as Node2D).global_position
+		var n: Node2D
+		match kind:
+			"band":
+				var b := SGc.Band.new()
+				b.x0 = local.x - 200.0
+				b.x1 = local.x + 200.0
+				b.y_top = local.y - 3.0 * T
+				b.y_bot = local.y
+				n = b
+			"column":
+				var c := SGc.Column.new()
+				c.position = Vector2(local.x, local.y - 200.0)
+				c.h = 200.0
+				n = c
+			"ink":
+				var e := ARc.Ink.new()
+				e.position = local
+				n = e
+		parent.add_child(n)
+		for i in 180:
+			_release_all()
+			await _frames(1)
+			if Game.health < Game.max_health:
+				break
+		_check(Game.health < Game.max_health, "стоящего задевает: " + kind)
+		if is_instance_valid(n):
+			n.queue_free()
+		await _frames(60)
+
+
+## «Выход»: смерть во время испытания не должна оставлять пустую комнату.
+func sc_exit_trial_death() -> void:
+	await _go("the_exit", "from_nave")
+	Dialogue.event_fired.emit({"type": "scene", "id": "final_trial_start"})
+	Game.set_flag(&"ending_exit_chosen")
+	await _frames(30)
+	_check(Game.has_flag(&"final_trial_active"), "испытание идёт")
+	Game.respawn_room = "the_exit"
+	Game.respawn_spawn = &"from_nave"
+	Game.set_health(1)
+	world.player.set("_invuln", 0.0)
+	var old_room: Node = world.room
+	world.player.take_damage(1, world.player.global_position + Vector2(20, 0))
+	var reloaded := false
+	for i in 600:
+		await _frames(1)
+		if not reloaded and world.room != old_room and not Game.is_input_locked():
+			reloaded = true
+		if reloaded and Game.has_flag(&"final_trial_active"):
+			break
+	_check(reloaded, "после смерти комната загружена заново")
+	_check(not Game.has_flag(&"final_trial_done"), "испытание не засчитано смертью")
+	_check(Game.has_flag(&"final_trial_active"), "после смерти испытание началось заново")
+	var trial: Node = world.room.get_node_or_null("trial")
+	_check(trial != null and int(trial.get("st")) == 1, "испытание в ходу")
+
+
+## Кольцо голоса: в разрыве цел, вне разрыва задет.
+func sc_singer_ring() -> void:
+	const SGc := preload("res://scripts/world/entities/boss_singer.gd")
+	await _go("singer_loft", "from_nave")
+	var boss: Node2D = world.room.get_node_or_null("singer")
+	var p := world.player
+	var T := WorldConst.TILE
+	Game.set_flag(&"singer_met")
+	p.reset_state(Vector2(15 * T, 19 * T))
+	await _frames(30)
+	boss.stage = BossBase.Stage.FIGHT
+	boss.set("_t", 999.0)
+	var mouth: Vector2 = boss.global_position + Vector2(0, -48)
+	for case in [[true, "кольцо: в разрыве цел"], [false, "кольцо: вне разрыва задет"]]:
+		Game.set_health(Game.max_health)
+		p.reset_state(Vector2(15 * T, 19 * T))
+		p.set("_invuln", 0.0)
+		await _frames(10)
+		var r := SGc.Ring.new()
+		r.position = mouth - world.room.global_position
+		var ang := (p.global_position + Vector2(0, -28) - mouth).angle()
+		r.gap = ang if case[0] else ang + PI
+		r.gap_half = 0.3
+		r.warn = 0.6
+		r.speed = 200.0
+		r.max_r = 480.0
+		world.room.add_child(r)
+		for i in 240:
+			_release_all()
+			await _frames(1)
+			if i == 70:
+				await _shot("ring_%s" % ("gap" if case[0] else "hit"))
+			if not is_instance_valid(r):
+				break
+		_check((Game.health < Game.max_health) != case[0], case[1])
+		await _frames(30)
+
+
+## «Допой»: песня-испытание, потом печать Времени.
+func sc_singer_vigil() -> void:
+	Game.set_flag(&"singer_met")
+	Game.set_flag(&"singer_let_finish")
+	await _go("singer_loft", "from_nave")
+	var boss: Node2D = world.room.get_node_or_null("singer")
+	boss.data["vigil_seconds"] = 9.0
+	boss.set("_vigil_total", 9.0)
+	var p := world.player
+	p.reset_state(Vector2((float(boss.data["start_x"]) + 3.0) * WorldConst.TILE, p.position.y))
+	var started := false
+	var hurt := false
+	var shot := 0
+	for i in 60 * 14:
+		await _frames(1)
+		if boss.get("_vigil"):
+			started = true
+			if Game.health < Game.max_health:
+				hurt = true
+			var hp0: int = boss.hp
+			boss.take_hit(1, boss.global_position)
+			if i % 120 == 0:
+				_check(boss.hp == hp0, "песня: удары его не трогают")
+			Game.set_health(Game.max_health)
+			if i % 150 == 0 and shot < 4:
+				shot += 1
+				await _shot("vigil_%d" % shot)
+		if Dialogue.is_active():
+			break
+	_check(started, "песня началась")
+	_check(boss.get("_vigil") == false, "песня кончилась")
+	_check(not Game.has_flag(&"singer_fight"), "решётка открыта после песни")
+	for i in 60 * 10:
+		if not Dialogue.is_active():
+			break
+		Dialogue.advance()
+		await _frames(10)
+	await _frames(60)
+	_check(Game.is_seal_broken(&"time"), "печать Времени сломана после песни")
+	print("  задет песней: ", hurt)
+
+
+## «Допой»: погиб во время песни — при возвращении песня начинается заново.
+func sc_singer_vigil_death() -> void:
+	Game.set_flag(&"singer_met")
+	Game.set_flag(&"singer_let_finish")
+	await _go("singer_loft", "from_nave")
+	var boss: Node2D = world.room.get_node_or_null("singer")
+	var p := world.player
+	var sx := (float(boss.data["start_x"]) + 3.0) * WorldConst.TILE
+	p.reset_state(Vector2(sx, p.position.y))
+	for i in 120:
+		await _frames(1)
+		if boss.get("_vigil"):
+			break
+	_check(bool(boss.get("_vigil")), "песня началась")
+	Game.respawn_room = "singer_loft"
+	Game.respawn_spawn = &"from_nave"
+	var old_room: Node = world.room
+	Game.set_health(1)
+	p.set("_invuln", 0.0)
+	p.take_damage(1, p.global_position + Vector2(20, 0))
+	for i in 600:
+		await _frames(1)
+		if world.room != old_room and not Game.is_input_locked():
+			break
+	await _frames(10)
+	var boss2: Node2D = world.room.get_node_or_null("singer")
+	_check(boss2 != null and boss2 != boss, "комната загружена заново")
+	_check(not Game.has_flag(&"singer_fight"), "после смерти решётка открыта")
+	world.player.reset_state(Vector2(sx, world.player.position.y))
+	for i in 180:
+		await _frames(1)
+		if boss2.get("_vigil"):
+			break
+	_check(bool(boss2.get("_vigil")), "песня началась заново")
+	_check(not Game.is_seal_broken(&"time"), "печать ещё цела")

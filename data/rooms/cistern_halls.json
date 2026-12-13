@@ -101,6 +101,32 @@
    "if": "seal_order_broken"
   },
   {
+   "type": "spawn",
+   "id": "from_city",
+   "x": 11,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_city",
+   "x": 10,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "city_1",
+   "then_spawn": "from_cisterns",
+   "if": "seal:order seal:memory seal:time"
+  },
+  {
+   "type": "inspect",
+   "id": "sealed_door",
+   "x": 10,
+   "y": 18,
+   "inspect": "insp_cistern_sealed",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "if": "!seal:time"
+  },
+  {
    "type": "prop",
    "x": 12,
    "y": 18,

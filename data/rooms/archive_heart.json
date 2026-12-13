@@ -4,7 +4,7 @@
  "note": "Сердце Архива: Безликий архивариус. Решётка закрывает арену на время боя.",
  "location": "archive_heart",
  "map_pos": [
-  10,
+  15,
   3
  ],
  "background": "#141319",
@@ -70,7 +70,7 @@
  ],
  "exits": {
   "left": {
-   "room": "archive_halls",
+   "room": "bindery_3",
    "spawn": "from_heart"
   }
  },

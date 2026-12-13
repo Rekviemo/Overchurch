@@ -82,13 +82,18 @@ def timed(x, base, after, **kw):
     return [{"type": "prop", "x": x, "y": F, "prop": base, "if": "!" + TIME, **kw},
             {"type": "prop", "x": x, "y": F, "prop": after, "if": TIME, **kw}]
 
+# Расширение, тайник с возвратом: ветка над садом, к ней — мост Отзвука (после печати Времени).
+sg_map = flat(70)
+sg_map[8] = sg_map[8][:50] + "=" * 8 + sg_map[8][58:]
 save({
  "id": "still_gardens", "location": "still_gardens", "map_pos": [-6, 0], "status": "draft",
  "note": "Часть III, сцены 1 и 6: сады, листья которых не падают; после печати Времени — первая осень.",
- **area("still_gardens"), "map": flat(70),
+ **area("still_gardens"), "map": sg_map,
  "entities": [
   {"type": "spawn", "id": "from_reading", "x": 6, "y": F},
   {"type": "spawn", "id": "from_gallery", "x": 66, "y": F},
+  {"type": "echo_bridge", "id": "garden_echo", "x": 41, "y": F, "dx": -3, "dy": -6, "w": 8},
+  {"type": "pickup", "id": "garden_vessel", "x": 55, "y": 7, "max_health": 1, "message": "toast_health_up"},
   {"type": "use", "id": "to_reading", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,
    "then_room": "reading_rooms", "then_spawn": "from_gardens"},
   {"type": "inspect", "id": "tree1", "x": 14, "y": F, "inspect": "garden_tree"},
@@ -104,7 +109,7 @@ save({
   {"type": "inspect", "id": "tree2", "x": 40, "y": F, "inspect": "garden_tree"},
   {"type": "inspect", "id": "tree3", "x": 56, "y": F, "inspect": "garden_tree"},
   {"type": "use", "id": "to_gallery", "x": 67, "y": F, "prompt": "prompt_enter", "prop": DOOR,
-   "then_room": "hourless_gallery", "then_spawn": "from_gardens"},
+   "then_room": "aqueduct_1", "then_spawn": "from_gardens"},
  ]})
 
 save({
@@ -129,10 +134,10 @@ save({
   {"type": "npc", "id": "vedran_edge", "x": 54, "y": F, "dialogue": "part3_09_vedran_edge", "if": TIME,
    "sprite": S + "npc/vedran/vedran.json"},
   {"type": "use", "id": "to_exit", "x": 60, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_open.png",
-   "then_room": "the_exit", "then_spawn": "from_nave", "if": "exit_revealed"},
+   "then_room": "exit_steps_1", "then_spawn": "from_nave", "if": "exit_revealed"},
   {"type": "prop", "x": 66, "y": F, "prop": T + "candle_stand.png"},
   {"type": "use", "id": "to_loft", "x": 77, "y": F, "prompt": "prompt_enter", "prop": DOOR,
-   "then_room": "singer_loft", "then_spawn": "from_nave"},
+   "then_room": "chapel_1", "then_spawn": "from_nave"},
  ]})
 
 save({

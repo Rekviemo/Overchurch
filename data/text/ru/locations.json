@@ -78,5 +78,29 @@
   "counterweights": {
     "name": "Противовесы",
     "subtitle": ""
+  },
+  "bindery": {
+    "name": "Переплётная",
+    "subtitle": ""
+  },
+  "stacks": {
+    "name": "Стеллажи",
+    "subtitle": ""
+  },
+  "aqueduct": {
+    "name": "Висячий акведук",
+    "subtitle": ""
+  },
+  "chapel": {
+    "name": "Часовня маятников",
+    "subtitle": ""
+  },
+  "exit_steps": {
+    "name": "Ступени Выхода",
+    "subtitle": ""
+  },
+  "sealed_city": {
+    "name": "Затворённый город",
+    "subtitle": ""
   }
 }

@@ -1,0 +1,38 @@
+{
+  "id": "exp3_binder_before",
+  "status": "draft",
+  "note": "Расширение, область 3. Пресс в Переплётной, перед боем с Переплётчиком.",
+  "lines": [
+    {
+      "speaker": "binder",
+      "text": "Ага. Ещё лист выпал."
+    },
+    {
+      "speaker": "traveler",
+      "text": "Я не лист."
+    },
+    {
+      "speaker": "binder",
+      "text": "Все так говорят. Пока не прошьёшь."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Он облизывает нитку и вдевает её в иглу длиной с моё предплечье."
+    },
+    {
+      "speaker": "binder",
+      "text": "Стой ровно. Криво сошью — потом сам и распарывай."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_binder_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

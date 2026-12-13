@@ -64,6 +64,10 @@ func try_prop() -> Sprite2D:
 	# На PROP_SINK пикселей в пол: у героя и NPC ступни тоже заходят на 2 px ниже опоры,
 	# без этого двери и аналои рядом с ними кажутся висящими над полом.
 	s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height() + (PROP_SINK if float(data.get("oy", 0)) == 0.0 else 0.0))
+	# "modulate": [r, g, b] — затемнить реквизит (дома Затворённого города).
+	var m: Array = data.get("modulate", [])
+	if m.size() >= 3:
+		s.modulate = Color(float(m[0]), float(m[1]), float(m[2]))
 	add_child(s)
 	_add_doorway(path, s)
 	return s

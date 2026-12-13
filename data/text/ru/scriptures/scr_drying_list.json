@@ -1,0 +1,12 @@
+{
+  "id": "scr_drying_list",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Сушильня",
+  "text": "Сохнут: триста двенадцать листов. Сняты: ни одного.\nСнизу приписка: «Сухие давно. Снимать не велено».",
+  "location": "bindery",
+  "tags": [
+    "expansion",
+    "part2"
+  ]
+}

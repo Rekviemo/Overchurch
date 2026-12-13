@@ -259,10 +259,229 @@ def ringer_sheet(robe):
             'toll': (toll, 10, True), 'charge': (charge, 12, True), 'hurt': (hurt, 10, False), 'death': (death, 6, False)}
 
 
+# ---------------------------------------------------------------- BINDER (Переплётчик)
+BW, BH, BPX, BGY = 96, 112, 46, 109
+
+
+def binder(lean=0, step=0, arm=0.0, crouch=0, needle=True, pull=0, mouth=0, apron_page=0, fall=0.0):
+    """Переплётчик: сутулый, в кожаном фартуке, очки, на поясе катушки ниток;
+    в руке огромная игла (как копьё). arm: -1 занесена за плечо, 0 у бедра, 1 вперёд.
+    crouch: присел перед прыжком (px). pull: тянет нить на себя (px отклонения)."""
+    im = canvas(BW, BH); d = ImageDraw.Draw(im)
+    cx = BPX - pull
+    gy = BGY
+    top = 30 + crouch + int(fall * 40)
+    bx = cx + lean
+    # ноги
+    for s, k in ((-1, step), (1, -step)):
+        fx = cx + s * 6 + k * 3
+        d.polygon([(cx + s * 3, gy - 26 + crouch // 2), (cx + s * 9, gy - 26 + crouch // 2), (fx + s * 4, gy - 3), (fx - s * 3, gy - 3)], fill=P['M1'])
+        d.rectangle([fx - 5, gy - 4, fx + 5, gy], fill=P['K'])
+    # туловище в серой рубахе, сутулое
+    d.polygon([(bx - 12, top + 10), (bx + 8, top + 6), (bx + 16, top + 18), (cx + 14, gy - 24 + crouch // 2), (cx - 14, gy - 24 + crouch // 2), (cx - 15, top + 24)], fill=P['g'])
+    d.polygon([(bx - 12, top + 10), (bx - 4, top + 8), (cx - 6, gy - 24), (cx - 14, gy - 24), (cx - 15, top + 24)], fill=P['l'])
+    # кожаный фартук с заплатами-страницами
+    d.polygon([(bx - 6, top + 16), (bx + 12, top + 16), (cx + 16, gy - 10), (cx - 12, gy - 10)], fill=P['S1'])
+    d.polygon([(bx - 6, top + 16), (bx - 1, top + 16), (cx - 6, gy - 10), (cx - 12, gy - 10)], fill=P['S2'])
+    d.line([bx - 6, top + 16, bx + 12, top + 16], fill=P['M0'])
+    for i, (px, py) in enumerate(((cx - 2, gy - 34), (cx + 6, gy - 22), (cx - 6, gy - 18))):
+        if i <= apron_page + 1:
+            d.rectangle([px, py, px + 5, py + 6], fill=P['W']); d.line([px + 1, py + 2, px + 4, py + 2], fill=P['l']); d.line([px + 1, py + 4, px + 3, py + 4], fill=P['l'])
+    # пояс с катушками
+    d.line([cx - 14, gy - 34, cx + 14, gy - 33], fill=P['M0'], width=3)
+    for i, col in enumerate(('R2', 'Y2', 'B4')):
+        x = cx - 11 + i * 7
+        d.rectangle([x, gy - 37, x + 4, gy - 30], fill=P[col]); d.line([x - 1, gy - 37, x + 5, gy - 37], fill=P['M2']); d.line([x - 1, gy - 30, x + 5, gy - 30], fill=P['M2'])
+    # голова: лысеющая, седой венчик, круглые очки, нос вниз
+    hx_, hy = bx + 10, top - 4
+    d.ellipse([hx_ - 8, hy, hx_ + 7, hy + 15], fill=P['S2'])
+    d.arc([hx_ - 9, hy + 1, hx_ + 6, hy + 14], 120, 250, fill=P['W'], width=2)
+    d.ellipse([hx_ + 1, hy + 5, hx_ + 5, hy + 9], outline=P['Y2'])
+    d.point((hx_ + 3, hy + 7), fill=P['O3'])
+    d.line([hx_ + 6, hy + 8, hx_ + 8, hy + 11], fill=P['S1'])
+    if mouth:
+        d.line([hx_ + 2, hy + 12, hx_ + 5, hy + 12], fill=P['K'])
+    # дальняя рука держит пучок нитей
+    d.line([bx - 8, top + 14, cx - 16, gy - 42], fill=P['g'], width=4)
+    d.ellipse([cx - 19, gy - 45, cx - 13, gy - 39], fill=P['S2'])
+    # ближняя рука с иглой
+    sx, sy = bx + 10, top + 16
+    ang = math.radians(70 - 70 * arm) if arm >= 0 else math.radians(70 - 160 * arm)
+    ex, ey = sx + math.cos(ang) * 13, sy + math.sin(ang) * 13
+    d.line([sx, sy, ex, ey], fill=P['g'], width=5)
+    d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill=P['S2'])
+    out = finish(im)
+    d = ImageDraw.Draw(out)
+    if needle:
+        na = math.radians(-60 if arm < 0 else (90 - 90 * arm))
+        if arm < 0:
+            na = math.radians(200)
+        L = 30
+        tx, ty = ex + math.cos(na) * L, ey + math.sin(na) * L
+        bx2, by2 = ex - math.cos(na) * 8, ey - math.sin(na) * 8
+        d.line([bx2, by2, tx, ty], fill=P['L'], width=2)
+        d.point((tx, ty), fill=P['W'])
+        d.ellipse([bx2 - 2, by2 - 2, bx2 + 2, by2 + 2], outline=P['L'])
+        d.line([bx2, by2, bx2 - 4, by2 + 10], fill=P['R3'])   # нитка из ушка
+    return out
+
+
+def binder_sheet():
+    idle = [binder(apron_page=k % 2, lean=(0, 0, 1, 0)[k]) for k in range(4)]
+    walk = [binder(step=(-2, -1, 1, 2, 1, -1)[k], lean=1) for k in range(6)]
+    windup = [binder(arm=-0.3, lean=-2), binder(arm=-0.7, lean=-3, mouth=1), binder(arm=-1.0, lean=-4, mouth=1)]
+    throw = [binder(arm=0.6, lean=4, needle=False), binder(arm=1.0, lean=6, needle=False, mouth=1), binder(arm=0.8, lean=5, needle=False)]
+    pull = [binder(arm=0.6, pull=p, lean=-2, needle=False, mouth=k % 2) for k, p in enumerate((2, 4, 5, 4))]
+    jump = [binder(crouch=6, lean=3), binder(crouch=10, lean=4, mouth=1), binder(crouch=-4, lean=2, arm=-1.0)]
+    land = [binder(crouch=10, arm=1.0, lean=6), binder(crouch=8, arm=1.0, lean=6, mouth=1), binder(crouch=6, arm=0.9, lean=5)]
+    hurt = [white(binder(lean=-3, mouth=1)), binder(lean=-3, mouth=1)]
+    death = [binder(lean=-3, mouth=1), binder(lean=0, crouch=6, needle=False), binder(lean=3, crouch=14, needle=False),
+             binder(lean=5, fall=0.3, needle=False), fade(binder(lean=6, fall=0.5, needle=False), 0.7), fade(binder(lean=6, fall=0.6, needle=False), 0.35)]
+    return {'idle': (idle, 4, True), 'walk': (walk, 8, True), 'windup': (windup, 8, False), 'throw': (throw, 12, False),
+            'pull': (pull, 8, True), 'jump': (jump, 10, False), 'land': (land, 10, False), 'hurt': (hurt, 10, False),
+            'death': (death, 6, False)}
+
+
+# ---------------------------------------------------------------- PENDULUM (Маятник)
+PW_, PH_, PPX, PGY = 96, 96, 48, 48     # опора — центр диска
+
+
+def pendulum(glow_k=0.0, crack=0, eyes=True, hand=0, tilt=0):
+    """Диск маятника: бронзовый, с циферблатом без стрелок; к нему прирос служитель —
+    торс и руки обхватывают обод, лицо в центре циферблата."""
+    im = canvas(PW_, PH_); d = ImageDraw.Draw(im)
+    cx, cy = PPX, PGY
+    R = 30
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], fill=P['Y1'])
+    d.ellipse([cx - R + 3, cy - R + 3, cx + R - 3, cy + R - 3], fill=P['Y0'])
+    d.arc([cx - R, cy - R, cx + R, cy + R], 200, 320, fill=P['Y3'], width=2)
+    d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=P['W'])
+    d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=P['L'])
+    for i in range(12):
+        a = i * math.tau / 12
+        x0, y0 = cx + math.cos(a) * 17, cy + math.sin(a) * 17
+        x1, y1 = cx + math.cos(a) * 20, cy + math.sin(a) * 20
+        d.line([x0, y0, x1, y1], fill=P['G'], width=2 if i % 3 == 0 else 1)
+    # лицо служителя в центре: серое, глаза закрыты или открыты
+    d.ellipse([cx - 9, cy - 11, cx + 9, cy + 9], fill=P['S2'])
+    d.polygon([(cx - 10, cy - 8), (cx, cy - 15), (cx + 10, cy - 8), (cx + 9, cy - 3), (cx - 9, cy - 3)], fill=P['G'])   # капюшон
+    if eyes:
+        d.line([cx - 5, cy - 2, cx - 2, cy - 2], fill=P['K']); d.line([cx + 2, cy - 2, cx + 5, cy - 2], fill=P['K'])
+    else:
+        d.point((cx - 4, cy - 2), fill=P['O3']); d.point((cx + 4, cy - 2), fill=P['O3'])
+    d.line([cx - 2, cy + 4, cx + 2, cy + 4], fill=P['S1'])
+    # руки, вросшие в обод
+    for s in (-1, 1):
+        ax = cx + s * (12 + hand)
+        d.line([cx + s * 8, cy + 6, ax + s * 8, cy + 18, cx + s * 18, cy + 26], fill=P['G'], width=4)
+        d.ellipse([cx + s * 18 - 3, cy + 23, cx + s * 18 + 3, cy + 29], fill=P['S2'])
+    # трещины
+    rng = np.random.default_rng(11)
+    for k in range(crack):
+        a = rng.uniform(0, math.tau); x, y = cx + math.cos(a) * 26, cy + math.sin(a) * 26
+        for _ in range(4):
+            nx, ny = x + rng.integers(-5, 6), y + rng.integers(-5, 6)
+            d.line([x, y, nx, ny], fill=P['K']); x, y = nx, ny
+    out = finish(im)
+    if tilt:
+        out = out.rotate(tilt, resample=Image.NEAREST)
+    if glow_k > 0:
+        out = glow(out, cx, cy, 40, (255, 235, 180), 0.5 * glow_k)
+    return out
+
+
+def pendulum_sheet():
+    idle = [pendulum(hand=(0, 1, 2, 1)[k]) for k in range(4)]
+    freeze = [pendulum(glow_k=k / 3, eyes=False) for k in range(4)]
+    hurt = [white(pendulum(eyes=False)), pendulum(eyes=False)]
+    death = [pendulum(crack=2, eyes=False), pendulum(crack=4), pendulum(crack=6, tilt=8), pendulum(crack=8, tilt=16),
+             fade(pendulum(crack=10, tilt=24), 0.6), fade(pendulum(crack=12, tilt=30), 0.3)]
+    return {'idle': (idle, 6, True), 'freeze': (freeze, 8, False), 'hurt': (hurt, 10, False), 'death': (death, 6, False)}
+
+
+# ---------------------------------------------------------------- NAMELESS (Безымянный)
+NW, NH, NPX, NGY = 96, 120, 46, 117
+
+
+def nameless(lean=0, step=0, arm=0.0, lamp=True, lamp_k=0.6, raise_=0.0, crouch=0, fall=0.0):
+    """Безымянный: высокий, худой, в длинном пальто и широкополой шляпе; лица нет —
+    гладкий бледный овал. В руке фонарь на цепи. arm: -1 фонарь занесён назад, 0 у бедра,
+    1 выброшен вперёд. raise_: обе руки вверх (зовёт имена)."""
+    im = canvas(NW, NH); d = ImageDraw.Draw(im)
+    cx, gy = NPX, NGY
+    top = 22 + crouch + int(fall * 50)
+    bx = cx + lean
+    for s, k in ((-1, step), (1, -step)):
+        fx = cx + s * 5 + k * 3
+        d.polygon([(cx + s * 2, gy - 34), (cx + s * 8, gy - 34), (fx + s * 3, gy - 3), (fx - s * 3, gy - 3)], fill=P['D'])
+        d.rectangle([fx - 4, gy - 4, fx + 5, gy], fill=P['K'])
+    # пальто до щиколоток, полы расходятся
+    d.polygon([(bx - 11, top + 18), (bx + 11, top + 18), (cx + 17, gy - 10), (cx + 6, gy - 6), (cx - 6, gy - 6), (cx - 17, gy - 10)], fill=P['M1'])
+    d.polygon([(bx - 11, top + 18), (bx - 4, top + 18), (cx - 7, gy - 7), (cx - 17, gy - 10)], fill=P['M0'])
+    d.line([bx + 1, top + 20, cx + 1, gy - 8], fill=P['M0'])
+    for i in range(4):
+        d.point((bx + 3, top + 26 + i * 9), fill=P['Y1'])
+    # шея, голова-овал без лица
+    hx, hy = bx + 2, top
+    d.rectangle([hx - 2, hy + 12, hx + 3, hy + 19], fill=P['S2'])
+    d.ellipse([hx - 7, hy - 2, hx + 7, hy + 15], fill=P['L'])
+    d.arc([hx - 7, hy - 2, hx + 7, hy + 15], 300, 60, fill=P['W'])
+    # шляпа
+    d.rectangle([hx - 14, hy + 1, hx + 15, hy + 3], fill=P['K'])
+    d.polygon([(hx - 8, hy + 1), (hx - 7, hy - 9), (hx + 8, hy - 9), (hx + 9, hy + 1)], fill=P['D'])
+    d.line([hx - 8, hy - 1, hx + 9, hy - 1], fill=P['R1'])
+    # дальняя рука
+    if raise_ > 0:
+        d.line([bx - 8, top + 22, bx - 12, top + 22 - int(26 * raise_)], fill=P['M1'], width=4)
+        d.ellipse([bx - 15, top + 18 - int(26 * raise_), bx - 9, top + 24 - int(26 * raise_)], fill=P['L'])
+    else:
+        d.line([bx - 8, top + 22, cx - 13, gy - 46], fill=P['M0'], width=4)
+        d.ellipse([cx - 16, gy - 49, cx - 10, gy - 43], fill=P['L'])
+    # ближняя рука с фонарём
+    sx, sy = bx + 8, top + 22
+    if raise_ > 0:
+        ex, ey = bx + 12, top + 22 - int(26 * raise_)
+    else:
+        ang = math.radians(80 - 75 * arm) if arm >= 0 else math.radians(80 - 150 * arm)
+        ex, ey = sx + math.cos(ang) * 18, sy + math.sin(ang) * 18
+    d.line([sx, sy, ex, ey], fill=P['M1'], width=4)
+    d.ellipse([ex - 3, ey - 3, ex + 3, ey + 3], fill=P['L'])
+    out = finish(im)
+    if lamp:
+        d = ImageDraw.Draw(out)
+        lx, ly = ex + (4 if arm >= 0 else -4), ey + 12
+        d.line([ex, ey, lx, ly - 6], fill=P['G'])
+        d.rectangle([lx - 4, ly - 6, lx + 4, ly + 5], fill=P['K'])
+        d.rectangle([lx - 3, ly - 4, lx + 3, ly + 3], fill=P['Y2'] if lamp_k > 0.3 else P['O1'])
+        d.point((lx, ly - 1), fill=P['W'])
+        if lamp_k > 0:
+            out = glow(out, int(lx), int(ly), 18, (255, 220, 140), lamp_k)
+    return out
+
+
+def nameless_sheet():
+    idle = [nameless(lamp_k=(0.5, 0.6, 0.7, 0.6)[k], lean=(0, 0, 1, 0)[k]) for k in range(4)]
+    walk = [nameless(step=(-2, -1, 1, 2, 1, -1)[k], lean=1) for k in range(6)]
+    windup = [nameless(arm=-0.4, lean=-2), nameless(arm=-0.8, lean=-3, lamp_k=0.8), nameless(arm=-1.0, lean=-4, lamp_k=1.0)]
+    swing = [nameless(arm=0.4, lean=4, lamp_k=1.0), nameless(arm=1.0, lean=6, lamp_k=1.0), nameless(arm=0.8, lean=5, lamp_k=0.7)]
+    vanish = [fade(nameless(lamp_k=0.2), a) for a in (0.8, 0.55, 0.3, 0.1)]
+    appear = [fade(nameless(lamp_k=0.4, arm=-0.6), a) for a in (0.15, 0.4, 0.7, 1.0)]
+    call = [nameless(raise_=r, lamp_k=0.9) for r in (0.4, 0.8, 1.0, 1.0)]
+    hurt = [white(nameless(lean=-3)), nameless(lean=-3)]
+    death = [nameless(lean=-3, lamp_k=0.3), nameless(crouch=6, lamp_k=0.2), nameless(crouch=14, lamp=False),
+             nameless(fall=0.3, lamp=False), fade(nameless(fall=0.5, lamp=False), 0.6), fade(nameless(fall=0.6, lamp=False), 0.3)]
+    return {'idle': (idle, 4, True), 'walk': (walk, 8, True), 'windup': (windup, 8, False), 'swing': (swing, 12, False),
+            'vanish': (vanish, 10, False), 'appear': (appear, 10, False), 'call': (call, 8, False), 'hurt': (hurt, 10, False),
+            'death': (death, 6, False)}
+
+
 SHEETS = {
     'hookman': (hookman_sheet, HW, HH, [HPX, HGY + 1]),
     'ringer_elder': (lambda: ringer_sheet(('R0', 'R1', 'R2')), RW, RH, [RPX, RGY + 1]),
+    'pendulum': (pendulum_sheet, PW_, PH_, [PPX, PGY]),
+    'binder': (binder_sheet, BW, BH, [BPX, BGY + 1]),
     'ringer_younger': (lambda: ringer_sheet(('D', 'G', 'g')), RW, RH, [RPX, RGY + 1]),
+    'nameless': (nameless_sheet, NW, NH, [NPX, NGY + 1]),
 }
 
 if __name__ == '__main__':

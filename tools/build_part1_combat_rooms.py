@@ -143,6 +143,10 @@ def lower_galleries():
     r.clear(48, 10, 61, 13)
     r.box(51, 14, 56, 14, "^")
     r.box(40, 41, 44, 41, "^")
+    # Расширение, тайник с возвратом: в толще камера за полой кладкой (Колокольный зов, часть II).
+    r.plat(36, 47, 32)
+    r.clear(50, 27, 60, 31)
+    r.box(48, 27, 49, 31, "B")
     # Правый колодец: подъём к проходу, который откроется после Колокола.
     r.plat(76, 82, 36)
     r.plat(86, 92, 30)
@@ -166,6 +170,8 @@ def lower_galleries():
         {"type": "pickup", "id": "vessel", "x": 5, "y": 41, "max_health": 1, "message": "toast_health_up"},
         {"type": "pickup", "id": "light_step", "x": 6, "y": 13, "ability": "dash", "message": "toast_dash"},
         {"type": "pickup", "id": "wax_candle", "x": 59, "y": 13, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "pickup", "id": "hollow_vessel", "x": 57, "y": 31, "max_health": 1, "message": "toast_health_up"},
+        {"type": "scripture", "id": "quarry_tally", "x": 53, "y": 31, "scripture": "scr_quarry_tally", "prop": LECTERN},
         wisp("wisp_1", 34, 5),
         fungus("fungus_6", 10, 13), fungus("fungus_7", 42, 13),
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
@@ -183,7 +189,8 @@ def lower_galleries():
          "Нижние галереи, вход из посёлка. Спуск, коридор со Служителями, тайник за стеной 'B' под уступом, "
          "подъём к «Лёгкому шагу» (рывок) и низкий лаз с шипами (только рывком) к оплывшей свече, "
          "наверху справа проход, который открывается после разрушения Колокола (печать Порядка).",
-         tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken")
+         tileset=GAL_TILES, parallax=GAL_BG, ledge_tile="ledge_broken",
+         hollow=[[x, y] for x in (48, 49) for y in range(27, 32)])
 
 
 # ---------------------------------------------------------------- galleries_deep
