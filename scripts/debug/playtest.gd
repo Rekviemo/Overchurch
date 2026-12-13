@@ -1410,7 +1410,9 @@ func sc_prologue_look() -> void:
 ## Снимки ближних планов локаций и героя в движении (ходьба, бег).
 func sc_area_look() -> void:
 	var ids: Array = ["archive_halls", "church_court", "cistern_halls", "copyists_quarter", "lantern_village", "wasteland"]
-	if OS.get_cmdline_user_args().has("area2"):
+	if OS.get_cmdline_user_args().has("area3"):
+		ids = ["bell_tower", "the_exit"]
+	elif OS.get_cmdline_user_args().has("area2"):
 		ids = ["still_gardens", "eternal_nave", "the_exit", "reading_rooms", "drains_1", "galleries_deep"]
 	for rid in ids:
 		await _go(rid, "default")
