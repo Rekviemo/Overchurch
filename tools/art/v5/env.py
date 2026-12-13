@@ -139,3 +139,27 @@ def build_sheet(sheet, dst_dir, colors=24):
         out = Image.new('RGBA', orig.size, (0, 0, 0, 0))
         out.alpha_composite(px, (ob[0], ob[1]))
         out.save(dst)
+
+
+def build_front(area, out, colors=64):
+    """near and fg redrawn together as one stacked sheet (src/gen_<area>_front.png: near on top, 16 px gap, fg)."""
+    B = os.path.join(out, 'backgrounds', area)
+    ls = [l for l in ('near', 'fg') if os.path.exists(os.path.join(B, l + '.png'))]
+    sizes = [Image.open(os.path.join(B, l + '.png')).size for l in ls]
+    W = sizes[0][0]
+    H = sum(s[1] for s in sizes) + 16 * (len(ls) - 1)
+    src = Image.open(os.path.join(ENV, f'gen_{area}_front.png')).convert('RGBA')
+    nw = np.array(src)[..., :3].min(-1) < 236
+    ys, xs = np.nonzero(nw)
+    src = src.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    a = key_magenta(src)
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    sc = W / img.width
+    pal = palette_from([img], sc, colors, contrast=1.0)
+    px = pixelize2(img, sc, pal, ss=4, contrast=1.0, tw=0.3).resize((W, H), Image.NEAREST)
+    y = 0
+    for l, s in zip(ls, sizes):
+        px.crop((0, y, W, y + s[1])).save(os.path.join(B, l + '.png'))
+        print(area, l, s)
+        y += s[1] + 16

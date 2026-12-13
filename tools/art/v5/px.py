@@ -148,7 +148,7 @@ def place(frame_w, frame_h, sprite, foot_x, foot_y, anchor):
     return f
 
 
-def pixelize2(img, scale, pal=None, ss=3, mode_k=3, contrast=1.15, sat=1.0):
+def pixelize2(img, scale, pal=None, ss=3, mode_k=3, contrast=1.15, sat=1.0, tw=0.8):
     """Cleaner pixelization: smooth downscale to ss x target, map to the palette, clean speckles with a
     mode filter, then majority-vote each ss x ss block down to one pixel. Gives flat clusters instead of noise."""
     W, H = max(1, round(img.width * scale)), max(1, round(img.height * scale))
@@ -176,7 +176,7 @@ def pixelize2(img, scale, pal=None, ss=3, mode_k=3, contrast=1.15, sat=1.0):
     for k in range(ss * ss):
         np.add.at(counts, (np.arange(H)[:, None], np.arange(W)[None, :], blk[..., k]), 1)
     # transparency must win clearly to cut a pixel (keeps thin lines like ropes and chains)
-    counts[..., 0] = (counts[..., 0] * 0.8).astype(np.int32)
+    counts[..., 0] = (counts[..., 0] * tw).astype(np.int32)
     out_i = counts.argmax(2) - 1
     out = np.zeros((H, W, 4), np.uint8)
     m = out_i >= 0
