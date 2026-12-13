@@ -97,6 +97,42 @@ func _add_doorway(path: String, door: Sprite2D) -> void:
 	w.show_behind_parent = true
 	add_child(w)
 	move_child(w, 0)
+	if wall_path == DOORWAY_TEMPLE:
+		_add_doorway_wall(w)
+
+
+const DOORWAY_TEMPLE_WALL := "res://assets/sprites/props/common/doorway_temple_wall.png"
+
+
+## Над порталом — кусок стены до потолка комнаты (тайловая полоса), чтобы проём
+## был в стене, а не «каменным квадратиком в воздухе».
+func _add_doorway_wall(portal: Sprite2D) -> void:
+	if room == null or not ResourceLoader.exists(DOORWAY_TEMPLE_WALL):
+		return
+	var tex: Texture2D = load(DOORWAY_TEMPLE_WALL)
+	var top_local := portal.offset.y   # верх портала относительно ног двери
+	var top_y := position.y + top_local
+	var tx := int(floor(position.x / WorldConst.TILE))
+	var ty := int(floor((top_y - 1.0) / WorldConst.TILE))
+	var ceil_y := 0.0
+	while ty >= 0:
+		if room.cell(tx, ty) == "#":
+			ceil_y = (ty + 1) * WorldConst.TILE
+			break
+		ty -= 1
+	var h := top_y - ceil_y
+	if h <= 1.0:
+		return
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.region_enabled = true
+	s.region_rect = Rect2(0, -h, tex.get_width(), h)   # низ полосы стыкуется с карнизом портала
+	s.offset = Vector2(-tex.get_width() * 0.5, top_local - h)
+	s.show_behind_parent = true
+	add_child(s)
+	move_child(s, 0)
 
 
 ## Подключает лист спрайтов, если в data есть "sprite" и файл существует.

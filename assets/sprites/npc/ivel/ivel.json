@@ -5,6 +5,7 @@
     30,
     70
   ],
+  "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
@@ -30,6 +31,5 @@
       "fps": 9,
       "loop": true
     }
-  },
-  "facing": "right"
+  }
 }

@@ -229,6 +229,7 @@
   {
    "type": "use",
    "id": "to_village",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
    "x": 76,
    "y": 18,
    "prompt": "prompt_enter",

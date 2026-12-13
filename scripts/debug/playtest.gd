@@ -1371,3 +1371,37 @@ func sc_singer_vigil_death() -> void:
 			break
 	_check(bool(boss2.get("_vigil")), "песня началась заново")
 	_check(not Game.is_seal_broken(&"time"), "печать ещё цела")
+
+
+## Двери посреди комнат стоят в стене до потолка (храм) или в домике (посёлок).
+func sc_door_tour() -> void:
+	for rid in ["church_court", "copyists_quarter", "lantern_village", "reading_rooms", "cistern_halls", "chapel_1", "eternal_nave", "the_exit", "church_evening"]:
+		await _go(rid, "default")
+		var n := 0
+		for e in world.room.get_children():
+			if not ("data" in e) or typeof(e.data) != TYPE_DICTIONARY:
+				continue
+			var prop := String(e.data.get("prop", ""))
+			if not (prop.ends_with("door_closed.png") or prop.ends_with("door_open.png") or prop.ends_with("gate.png")):
+				continue
+			world.player.position = e.position + Vector2(-40, 0)
+			await _frames(25)
+			await _shot("door_%s_%d" % [rid, n])
+			n += 1
+		_check(true, "%s: дверей %d" % [rid, n])
+
+
+## Снимки пролога: пустошь по дороге и церковь снаружи, комната внутри.
+func sc_prologue_look() -> void:
+	await _go("wasteland", "default")
+	for x in [6, 30, 60, 92, 100]:
+		world.player.position = Vector2(x * WorldConst.TILE, 20 * WorldConst.TILE)
+		await _frames(40)
+		for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if n.layer >= 5:
+				n.visible = false
+		await _shot("prologue_wasteland_%d" % x)
+	await _go("church_evening", "default")
+	await _frames(30)
+	await _shot("prologue_church_evening")
+	_check(true, "пролог снят")

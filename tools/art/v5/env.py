@@ -54,6 +54,9 @@ def match_tone(a, area, layer, k=0.6):
 
 def build(area, layer, size, colors=40):
     src = Image.open(os.path.join(ENV, f'gen_{area}_{layer}.png')).convert('RGBA')
+    nw = np.array(src)[..., :3].min(-1) < 236           # drop the white page around a captured image
+    ys, xs = np.nonzero(nw)
+    src = src.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     a = key_magenta(src)
     if (a[..., 3] > 0).mean() > 0.97:
         a = match_tone(a, area, layer)
@@ -80,3 +83,59 @@ if __name__ == '__main__':
         size = Image.open(dst).size if os.path.exists(dst) else (640, 360)
         build(area, ly, size, colors=48 if ly == 'far' else 40).save(dst)
         print(area, ly, size)
+
+
+def build_prop(name, dst, colors=32):
+    """A prop sprite redrawn by Gemini on magenta (art_src/env/gen_prop_<name>.png, from src_prop_<name>.png):
+    keyed, fitted onto the original's opaque box (so anchors such as the door stay put) and pixelized."""
+    orig = Image.open(dst).convert('RGBA')
+    ob = orig.getchannel('A').getbbox()
+    a = key_magenta(Image.open(os.path.join(ENV, f'gen_prop_{name}.png')).convert('RGBA'))
+    a[(a[..., :3] > 235).all(-1), 3] = 0        # the page around the captured image
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    gb = img.getchannel('A').getbbox()
+    img = img.crop(gb)
+    sc = (ob[2] - ob[0]) / img.width
+    pal = palette_from([img], sc, colors, contrast=1.0)
+    px = pixelize2(img, sc, pal, ss=4, contrast=1.0)
+    px = despeckle(px, 1).resize((ob[2] - ob[0], ob[3] - ob[1]), Image.NEAREST)
+    out = Image.new('RGBA', orig.size, (0, 0, 0, 0))
+    out.alpha_composite(px, (ob[0], ob[1]))
+    out.save(dst)
+    return out
+
+
+def build_sheet(sheet, dst_dir, colors=24):
+    """A sheet of small props redrawn on magenta (gen_<sheet>.png, layout in sheet_<sheet>.json): objects are
+    split left to right by empty columns and each one is fitted onto its original's opaque box."""
+    import json
+    lay = json.load(open(os.path.join(ENV, f'{sheet}.json')))['items']
+    a = key_magenta(Image.open(os.path.join(ENV, f'gen_{sheet}.png')).convert('RGBA'))
+    a[(a[..., :3] > 235).all(-1), 3] = 0
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    cols = (a[..., 3] > 0).sum(0) > 0
+    runs, x = [], 0
+    while x < len(cols):
+        if cols[x]:
+            s = x
+            while x < len(cols) and cols[x]:
+                x += 1
+            if x - s > 3:
+                runs.append((s, x))
+        x += 1
+    names = sorted(lay, key=lambda n: lay[n][0])
+    assert len(runs) == len(names), (runs, names)
+    img = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    for (x0, x1), n in zip(runs, names):
+        piece = img.crop((x0, 0, x1, img.height))
+        piece = piece.crop(piece.getchannel('A').getbbox())
+        dst = os.path.join(dst_dir, n + '.png')
+        orig = Image.open(dst).convert('RGBA')
+        ob = orig.getchannel('A').getbbox()
+        sc = (ob[2] - ob[0]) / piece.width
+        pal = palette_from([piece], sc, colors, contrast=1.0)
+        px = pixelize2(piece, sc, pal, ss=4, contrast=1.0).resize((ob[2] - ob[0], ob[3] - ob[1]), Image.NEAREST)
+        out = Image.new('RGBA', orig.size, (0, 0, 0, 0))
+        out.alpha_composite(px, (ob[0], ob[1]))
+        out.save(dst)
