@@ -41,9 +41,22 @@ def key_magenta(img):
     return a
 
 
+def match_tone(a, area, layer, k=0.6):
+    """Pull the large-scale colour of an opaque layer back to the original one (Gemini drifts the mood)."""
+    from scipy import ndimage
+    ref = Image.open(os.path.join(ENV, f'src_{area}_{layer}.png')).convert('RGB').resize((a.shape[1], a.shape[0]))
+    r = np.array(ref).astype(float)
+    sg = a.shape[1] / 30
+    for c in range(3):
+        a[..., c] += k * (ndimage.gaussian_filter(r[..., c], sg) - ndimage.gaussian_filter(a[..., c], sg))
+    return a
+
+
 def build(area, layer, size, colors=40):
     src = Image.open(os.path.join(ENV, f'gen_{area}_{layer}.png')).convert('RGBA')
     a = key_magenta(src)
+    if (a[..., 3] > 0).mean() > 0.97:
+        a = match_tone(a, area, layer)
     band = int(a.shape[1] * 0.04)
     alpha = a[..., 3:4] > 0
     rgb = np.where(alpha, a, 0)
