@@ -82,6 +82,30 @@ def unthread(im):
     return Image.fromarray(a)
 
 
+def swap_item(im, name):
+    """Noema: remove the glowing light from her hand. Ivel: the tool in his hand becomes an orange shard."""
+    from scipy import ndimage
+    a = np.array(im).astype(int); al = a[..., 3] > 0
+    r, g, bl = a[..., 0], a[..., 1], a[..., 2]
+    if name == 'noema':
+        m = al & (r > 190) & (g > 170)
+    else:
+        m = al & (abs(r - g) < 14) & (abs(g - bl) < 18) & (r > 95)
+        m[:, :im.width // 2] = False
+    m = ndimage.binary_dilation(m, iterations=1) & al
+    if not m.any(): return im
+    ys, xs = np.nonzero(m)
+    idx = ndimage.distance_transform_edt(m, return_distances=False, return_indices=True)
+    a[m] = a[idx[0][m], idx[1][m]]
+    if name == 'ivel':   # erase what stuck out past the hand, then draw the shard
+        out = Image.fromarray(a.astype(np.uint8))
+        d = ImageDraw.Draw(out)
+        cx, cy = int(xs.mean()), int(ys.mean())
+        d.polygon([(cx - 2, cy + 3), (cx + 3, cy + 3), (cx, cy - 3)], fill=(226, 150, 52, 255), outline=(70, 36, 20, 255))
+        return out
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def drop_lines(im):
     """Remove capture artefacts: thin lines (page edges) and the mouse cursor."""
     from scipy import ndimage
@@ -96,7 +120,8 @@ def drop_lines(im):
 
 # ============================================================ NPCs
 # name: (height of the standing pose incl. head and held items, colours)
-NPC = {'keeper': 54, 'tessa': 54, 'abbot': 58, 'vedran': 56, 'gash': 54, 'court_guard': 66, 'villager_woman': 54}
+NPC = {'keeper': 54, 'tessa': 54, 'abbot': 58, 'vedran': 56, 'gash': 54, 'court_guard': 66, 'villager_woman': 54,
+       'villager_child': 42, 'villager_old': 52, 'noema': 55, 'ivel': 56}
 
 
 def npc(name, ui=None):
@@ -120,6 +145,43 @@ def npc(name, ui=None):
     anims = {'idle': ([b(stand), b(stand), b(stand, br=1), b(stand, br=1)], 3, True),
              'talk': ([b(stand), b(stand, br=1)], 4, True),
              'walk': ([b(wa), b(wa, dy=-1), b(stand), b(wb), b(wb, dy=-1), b(stand), b(wa), b(wb)], 9, True)}
+    if name in ('noema', 'ivel'):   # story variants: Noema's light leaves her hand; Ivel's tool becomes the bell shard
+        a0 = np.array(parts[0][1]).astype(int); r, g, bl, al0 = a0[..., 0], a0[..., 1], a0[..., 2], a0[..., 3] > 0
+        if name == 'noema':
+            m = al0 & (r > 225) & (g > 210)
+        else:
+            m = al0 & (abs(r - g) < 16) & (abs(g - bl) < 20) & (r > 90) & (r < 200)
+            m[:, :a0.shape[1] * 6 // 10] = False; m[:a0.shape[0] // 3] = False
+        ys, xs = np.nonzero(m)
+        ix, iy = int(xs.mean() * sc), int(ys.mean() * sc)
+
+        def lit(p):
+            im = p[0].copy(); d = ImageDraw.Draw(im)
+            d.ellipse([ix - 2, iy - 2, ix + 2, iy + 2], fill=(255, 232, 160, 255), outline=(150, 110, 60, 255))
+            d.point([(ix, iy), (ix - 1, iy), (ix, iy - 1)], fill=(255, 252, 230, 255))
+            return (im, p[1])
+
+        def shard(p):
+            im = p[0].copy(); d = ImageDraw.Draw(im)
+            d.polygon([(ix - 2, iy + 3), (ix + 3, iy + 3), (ix, iy - 3)], fill=(226, 150, 52, 255), outline=(70, 36, 20, 255))
+            return (im, p[1])
+        if name == 'noema':
+            st2 = lit(stand)
+            anims['idle'] = ([b(st2), b(st2), b(st2, br=1), b(st2, br=1)], 3, True)
+            anims['talk'] = ([b(st2), b(st2, br=1)], 4, True)
+            anims = {'idle': anims['idle'], 'talk': anims['talk'],
+                     'idle_pages': ([b(stand), b(stand), b(stand, br=1), b(stand, br=1)], 4, True), 'walk': anims['walk']}
+        else:
+            def tool(p):
+                im = p[0].copy(); d = ImageDraw.Draw(im)
+                d.line([(ix - 1, iy), (ix + 3, iy - 2)], fill=(168, 168, 176, 255)); d.line([(ix - 1, iy + 1), (ix + 3, iy + 2)], fill=(120, 120, 130, 255))
+                return (im, p[1])
+            st1 = tool(stand)
+            anims['idle'] = ([b(st1), b(st1), b(st1, br=1), b(st1, br=1)], 3, True)
+            anims['talk'] = ([b(st1), b(st1, br=1)], 4, True)
+            st2 = shard(stand)
+            anims = {'idle': anims['idle'], 'talk': anims['talk'],
+                     'idle_after': ([b(st2), b(st2), b(st2, br=1), b(st2, br=1)], 3, True), 'walk': anims['walk']}
     if ui:   # dialogue portrait: head and shoulders of the standing pose, same pixel style
         p0 = parts[0][1]
         bb = p0.getbbox(); w = int(min(bb[2] - bb[0], (bb[3] - bb[1]) * 0.42) * 1.25)
