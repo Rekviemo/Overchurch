@@ -1456,3 +1456,26 @@ func sc_reveal_look() -> void:
 	for c in get_tree().root.find_children("*", "Camera2D", true, false):
 		if world.is_ancestor_of(c):
 			c.make_current()
+
+
+## Снимки жителей (NPC) в их комнатах: герой встаёт рядом с каждым.
+func sc_npc_look() -> void:
+	var k := 0
+	for rid in ["lantern_village", "church_court", "copyists_quarter", "still_gardens", "cistern_halls", "galleries_deep", "the_exit"]:
+		await _go(rid, "default")
+		await _frames(20)
+		for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if n.layer >= 5:
+				n.visible = false
+		var npcs: Array = []
+		for n in get_tree().root.find_children("*", "", true, false):
+			var sc = n.get_script()
+			if sc and String(sc.resource_path).ends_with("entities/npc.gd"):
+				npcs.append(n)
+		for n in npcs:
+			if is_instance_valid(n):
+				world.player.position = n.global_position + Vector2(-56, -8)
+				await _frames(40)
+				await _shot("npc_%s_%d" % [rid, k])
+				k += 1
+	_check(k > 0, "жители сняты: %d" % k)

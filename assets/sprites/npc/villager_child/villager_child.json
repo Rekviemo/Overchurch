@@ -5,18 +5,17 @@
     30,
     70
   ],
-  "facing": "right",
   "animations": {
     "idle": {
       "row": 0,
-      "frames": 4,
-      "fps": 3,
+      "frames": 6,
+      "fps": 4,
       "loop": true
     },
     "talk": {
       "row": 1,
-      "frames": 2,
-      "fps": 4,
+      "frames": 4,
+      "fps": 6,
       "loop": true
     },
     "walk": {
