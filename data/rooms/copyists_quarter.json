@@ -1,0 +1,168 @@
+{
+ "id": "copyists_quarter",
+ "location": "copyists_quarter",
+ "map_pos": [
+  5,
+  3
+ ],
+ "status": "draft",
+ "note": "Часть II, сцена 2: поселение переписчиков внутри Архива, Ноэма, место отдыха.",
+ "background": "#16151c",
+ "tileset": "res://assets/sprites/tiles/copyists_quarter/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/copyists_quarter/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "############################################################",
+  "############################################################",
+  "############################################################",
+  "############################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_halls",
+   "x": 55,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_halls",
+   "x": 57,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "archive_halls",
+   "then_spawn": "from_quarter"
+  },
+  {
+   "type": "inspect",
+   "id": "desk",
+   "x": 12,
+   "y": 18,
+   "inspect": "copyists_desk",
+   "prop": "res://assets/sprites/props/copyists_quarter/copy_desk.png"
+  },
+  {
+   "type": "prop",
+   "x": 15,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/stool.png"
+  },
+  {
+   "type": "rest_point",
+   "id": "bench",
+   "x": 19,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/scroll_basket.png"
+  },
+  {
+   "type": "prop",
+   "x": 22,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/rolling_ladder.png",
+   "z": -2
+  },
+  {
+   "type": "npc",
+   "id": "noema",
+   "x": 26,
+   "y": 18,
+   "dialogue": "part2_02_noema",
+   "if": "!seal:time",
+   "sprite": "res://assets/sprites/npc/noema/noema.json"
+  },
+  {
+   "type": "npc",
+   "id": "noema_after",
+   "x": 26,
+   "y": 18,
+   "dialogue": "part3_07_noema_after",
+   "if": "seal:time",
+   "sprite": "res://assets/sprites/npc/noema/noema.json"
+  },
+  {
+   "type": "inspect",
+   "id": "empty_shelf",
+   "x": 33,
+   "y": 18,
+   "inspect": "archive_empty_shelf",
+   "prop": "res://assets/sprites/props/copyists_quarter/ink_shelf.png"
+  },
+  {
+   "type": "scripture",
+   "id": "vedran_record",
+   "x": 39,
+   "y": 18,
+   "scripture": "scr_chronicle_vedran_record",
+   "prop": "res://assets/sprites/props/copyists_quarter/copy_desk.png"
+  },
+  {
+   "type": "scripture",
+   "id": "forgetting",
+   "x": 45,
+   "y": 18,
+   "scripture": "scr_revelation_forgetting",
+   "prop": "res://assets/sprites/props/copyists_quarter/book_pile.png"
+  },
+  {
+   "type": "prop",
+   "x": 8,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/book_pile.png"
+  },
+  {
+   "type": "prop",
+   "x": 50,
+   "y": 18,
+   "prop": "res://assets/sprites/props/copyists_quarter/scroll_basket.png"
+  }
+ ]
+}

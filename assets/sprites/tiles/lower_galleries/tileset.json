@@ -1,0 +1,25 @@
+{
+  "tile_size": 16,
+  "columns": 8,
+  "tiles": {
+    "floor_fill_0": 0,
+    "floor_top_0": 1,
+    "floor_fill_1": 2,
+    "floor_top_1": 3,
+    "floor_fill_2": 4,
+    "floor_top_2": 5,
+    "ledge_broken": 6
+  },
+  "collision": {
+    "floor_fill_0": true,
+    "floor_top_0": true,
+    "floor_fill_1": true,
+    "floor_top_1": true,
+    "floor_fill_2": true,
+    "floor_top_2": true,
+    "ledge_broken": true
+  },
+  "one_way": [
+    "ledge_broken"
+  ]
+}

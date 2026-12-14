@@ -1,0 +1,22 @@
+{
+  "id": "epilogue_exit",
+  "status": "draft",
+  "note": "Концовка I «Выход» (основная, GDD §10.3). Оазис на месте пустоши.",
+  "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "fade", "to": "white", "seconds": 3}]},
+    {"speaker": "traveler_thought", "text": "Свет. Настоящий. Он падает сверху."},
+    {"speaker": "traveler_thought", "text": "Вместо пустоши — трава. Пальмы. Вода, которая течёт сама и никому не принадлежит."},
+    {"speaker": "traveler_thought", "text": "Оазис. Всё это время он был здесь. Храм просто занимал его место."},
+    {"speaker": "traveler_thought", "text": "Позади нет ни церкви, ни стен. Только камни, похожие на основание очень маленького здания."},
+    {"speaker": "traveler_thought", "text": "И люди. Сотни. Тысячи. Они выходят из травы и щурятся."},
+    {"speaker": "tessa", "text": "Небо... И над ним ничего. Прадед не сочинял."},
+    {"speaker": "traveler_thought", "text": "Тесса смеётся и плачет одновременно. Я не ухожу молча. Я обещал.", "if_flag": "tessa_remembered"},
+    {"speaker": "la", "text": "Где-то здесь мой дом. Мне нужно идти. Мне нужно спросить у кого-нибудь, сколько прошло лет.", "if_flag": "comforted_la"},
+    {"speaker": "abbot", "text": "Ведран, у нас нет ни книг, ни Подворья, ни воды в цистернах.", "if_flag": "abbot_vedran_reconciled"},
+    {"speaker": "vedran", "text": "Зато у нас есть небо. Начнём с него.", "if_flag": "abbot_vedran_reconciled"},
+    {"speaker": "traveler_thought", "text": "Им будет трудно. Кому-то будет страшно. Кто-то не привыкнет никогда. А кто-то завтра впервые увидит дождь."},
+    {"speaker": "traveler_thought", "text": "Это больше не мой Дом. И никогда им не был."},
+    {"speaker": "traveler_thought", "text": "Дорога ждёт."},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "credits"}], "set_flag": "ending_exit"}
+  ]
+}

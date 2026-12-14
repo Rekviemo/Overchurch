@@ -1,0 +1,12 @@
+{
+  "id": "part1_bark_child",
+  "status": "draft",
+  "note": "Ребёнок на площади.",
+  "lines": [
+    {"speaker": "villager_child", "text": "Поменялось всё! Теперь из нашего дома можно попасть прямо на крышу Подворья! Это лучший день!", "if_flag": "seal_order_broken", "end": true},
+    {"speaker": "villager_child", "text": "А правда, что сверху потолок такой высокий, что его не видно?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Правда.", "goto": "yes"}, {"text": "Неправда.", "goto": "no"}]},
+    {"speaker": "villager_child", "text": "Врёшь. Так не бывает.", "label": "yes", "end": true},
+    {"speaker": "villager_child", "text": "Я так и знал. Взрослые всегда сочиняют.", "label": "no"}
+  ]
+}

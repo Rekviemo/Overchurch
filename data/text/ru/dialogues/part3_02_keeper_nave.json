@@ -1,0 +1,18 @@
+{
+  "id": "part3_02_keeper_nave",
+  "status": "draft",
+  "note": "Вечный неф. Старый служитель в последнем ряду. Исчезает после реплики.",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "В последнем ряду кто-то сидит. Ряса. Седина."},
+    {"speaker": "traveler_thought", "text": "...Это он."},
+    {"speaker": "keeper", "text": "Здравствуй, путник. Хлеба хватило?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Кто ты?", "goto": "who"}, {"text": "Ты знал, что я не выйду.", "goto": "knew"}, {"text": "Спасибо за хлеб.", "goto": "thanks"}]},
+    {"speaker": "keeper", "text": "Тот, кто открывает. Ты ведь читал.", "label": "who", "goto": "end"},
+    {"speaker": "keeper", "text": "Я знал, что ты войдёшь. Это не одно и то же.", "label": "knew", "goto": "end"},
+    {"speaker": "keeper", "text": "На здоровье. Ты оставил мне надпись. Я её храню.", "label": "thanks", "if_flag": "left_thanks", "goto": "end"},
+    {"speaker": "keeper", "text": "На здоровье.", "label": "thanks_plain"},
+    {"speaker": "keeper", "text": "Скоро, путник. Скоро дверь.", "label": "end"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "keeper_vanish"}], "set_flag": "saw_keeper_nave"},
+    {"speaker": "traveler_thought", "text": "Ряд пуст. На скамье — ни пылинки. Здесь пыль не ложится."}
+  ]
+}

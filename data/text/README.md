@@ -49,7 +49,8 @@ tools/export_script.py    JSON → читаемый сценарий в Markdown
 | `camera` | `id` (`reveal_pan`) | движение камеры, задаёт сцена |
 | `wait` | `seconds` или `until` (имя сигнала сцены) | пауза |
 | `fade` | `to` (`black` / `scene`), `seconds` | затемнение |
-| `scene` | `id` | событие для сцены (`church_door_open_slow`, `door_leads_elsewhere`) |
+| `scene` | `id` | событие для сцены (`church_door_open_slow`, `door_leads_elsewhere`, `boss_bell_warden_start`, `bell_warden_fades`, `bell_break`) |
+| `break_seal` | `id`: `order` / `memory` / `time` | разрушить печать (`Game.break_seal`); флаг `seal_<id>_broken` диалог ставит сам |
 
 ## Сцены вступления → диалоги
 

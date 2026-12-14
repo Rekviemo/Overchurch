@@ -1,0 +1,12 @@
+{
+  "id": "scr_well_names",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Сруб",
+  "text": "Вокруг сруба на каждом бревне по имени. Бревно сгнило — имя упало в колодец.\nВоды там нет. Внизу темно и сухо, и пахнет бумагой.",
+  "location": "sealed_city",
+  "tags": [
+    "expansion",
+    "secret"
+  ]
+}

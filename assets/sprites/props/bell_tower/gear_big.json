@@ -1,0 +1,17 @@
+{
+  "frame_w": 68,
+  "frame_h": 68,
+  "pivot": [
+    34,
+    34
+  ],
+  "facing": "right",
+  "animations": {
+    "spin": {
+      "row": 0,
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    }
+  }
+}

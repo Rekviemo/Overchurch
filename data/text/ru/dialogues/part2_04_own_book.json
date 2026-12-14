@@ -1,0 +1,15 @@
+{
+  "id": "part2_04_own_book",
+  "status": "draft",
+  "note": "Герой находит книгу со своим именем. Выбор влияет на секретную концовку «Последняя страница».",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "На корешке — слово «Путник». И ниже, мелко: день, когда я постучал в дверь."},
+    {"speaker": "traveler_thought", "text": "Ноэма говорила: не читай."},
+    {"speaker": "", "text": "", "choices": [{"text": "Открыть книгу.", "goto": "read", "set_flag": "read_own_book"}, {"text": "Поставить на место.", "goto": "leave", "set_flag": "left_own_book"}]},
+    {"speaker": "traveler_thought", "text": "Первые страницы — пустошь, церковь, хлеб. Всё верно, до мелочей.", "label": "read"},
+    {"speaker": "traveler_thought", "text": "Дальше колокольня. Тишина. Архив. Эта самая полка."},
+    {"speaker": "traveler_thought", "text": "Дальше страницы пустые."},
+    {"speaker": "traveler_thought", "text": "...Нет. Не совсем. На последней — одно слово, ещё влажное: «Выбери».", "end": true},
+    {"speaker": "traveler_thought", "text": "Нет. Пусть лежит. Я ещё не дописал её сам.", "label": "leave"}
+  ]
+}

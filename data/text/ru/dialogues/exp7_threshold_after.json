@@ -1,0 +1,29 @@
+{
+  "id": "exp7_threshold_after",
+  "status": "draft",
+  "note": "После боя со Стражем порога. Открыта дверь к Выходу.",
+  "lines": [
+    {
+      "speaker": "threshold",
+      "text": "А потом?"
+    },
+    {
+      "speaker": "traveler",
+      "text": "Потом — дальше."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "threshold_fades"
+        }
+      ]
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Он светлеет, пока сквозь него не становится видна дверь. На полу остаются следы. Мои. Все в одну сторону."
+    }
+  ]
+}

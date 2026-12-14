@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 from pix import PAL, canvas, glow, outline
 from scene import lancet_mask, arcade, paint, vgrad
 from hero48 import frame as hero_frame
+from masonry import rich_stone
 
 T = 16
 rng = np.random.default_rng(11)
@@ -162,6 +163,8 @@ def backgrounds(W, H):
     yy, xx = np.mgrid[0:H, 0:W]
     u = W / 320
     far = np.zeros((H, W, 4), np.uint8)
+    from pix import hx as hx_
+    yy_ = np.mgrid[0:H, 0:W][0]
     vgrad(far, 0, H, [PAL['B0'], PAL['B1'], PAL['B2'], PAL['B3'], PAL['B2']])
     img = Image.fromarray(far); d = ImageDraw.Draw(img)
     # distant settlements built into the architecture: towers, bridges, warm windows
@@ -178,7 +181,13 @@ def backgrounds(W, H):
         d.line([bx, by, bx + int(60 * u), by], fill=PAL['B3'], width=2)
         for k in range(0, int(60 * u), 6): d.point((bx + k, by + 2), fill=PAL['B3'])
     far = np.array(img)
-    arcade(far, H, W, int(H * 0.80), int(H * 0.52), int(70 * u), PAL['B3'], None, u, offset=int(20 * u))
+    m = arcade(far, H, W, int(H * 0.80), int(H * 0.52), int(70 * u), PAL['B3'], None, u, offset=int(20 * u))
+    tex = rich_stone(W, H, [PAL['B2'], PAL['B3'], PAL['B3'], PAL['B3'], hx_('3d5873'), PAL['B4']], seed=81, course=(9, 14), block=(18, 40), streaks=False)
+    far[m] = tex[m]
+    # carved archivolts: a lit rim and a shadow rim around every great arch
+    inner = (~m) & (yy_ >= int(H * 0.80) - int(H * 0.52) - 6) & (yy_ < int(H * 0.80))
+    rim = np.zeros_like(m); rim[1:, :] |= inner[:-1, :] & m[1:, :]; rim[:, 1:] |= inner[:, :-1] & m[:, 1:]; rim[:, :-1] |= inner[:, 1:] & m[:, :-1]
+    far[rim] = PAL['B4']
     # fog band
     fog = canvas(W, H); fd = ImageDraw.Draw(fog)
     for i, al in enumerate((18, 26, 34)):
@@ -187,9 +196,23 @@ def backgrounds(W, H):
     # mid layer (transparent where far shows through)
     mid = np.zeros((H, W, 4), np.uint8)
     mid[int(H * 0.2):int(H * 0.2) + int(2 * u), :] = PAL['B4']
-    arcade(mid, H, W, int(H * 0.2), int(H * 0.12), int(14 * u), PAL['B2'], None, u, colw=0.3)
+    m2 = arcade(mid, H, W, int(H * 0.2), int(H * 0.12), int(14 * u), PAL['B2'], None, u, colw=0.3)
+    tex2 = rich_stone(W, H, [PAL['B0'], PAL['B1'], PAL['B2'], PAL['B2'], PAL['B3'], PAL['B4']], seed=82, course=(6, 9), block=(8, 18))
+    mid[m2] = tex2[m2]
+    # small colonnettes between triforium arches catch the light
+    yy2 = np.mgrid[0:H, 0:W][0]
+    mid[m2 & (yy2 > int(H * 0.2) - 4) & (yy2 < int(H * 0.2))] = PAL['B3']
     mid[int(H * 0.06):int(H * 0.06) + int(u), :] = PAL['B3']
-    mid[0:int(H * 0.06), :] = PAL['B1']
+    vault = rich_stone(W, int(H * 0.06), [PAL['B0'], PAL['B0'], PAL['B1'], PAL['B1'], PAL['B2'], PAL['B2']], seed=83, course=(5, 7), block=(10, 20), streaks=False)
+    mid[0:int(H * 0.06), :] = vault
+    # carved frieze band under the triforium: repeating three-ring relief
+    fb = int(H * 0.2) + int(2 * u)
+    mid[fb:fb + 7, :] = PAL['B2']; mid[fb + 7, :] = PAL['B0']
+    for x in range(0, W - 18, 18):
+        for k in range(3):
+            cx = x + 3 + k * 4
+            mid[fb + 2:fb + 5, cx] = PAL['B4']; mid[fb + 2:fb + 5, cx + 2] = PAL['B1']; mid[fb + 1, cx + 1] = PAL['B4']; mid[fb + 5, cx + 1] = PAL['B1']
+        mid[fb + 3, x + 15:x + 18] = PAL['B3']
     # rose window
     wx0, wx1 = int(W * 0.52), int(W * 0.74); wtop, wbase = int(H * 0.08), int(H * 0.62)
     spring = wtop + int((wx1 - wx0) * 0.9)
@@ -217,8 +240,13 @@ def backgrounds(W, H):
     # columns with masonry + capitals
     for cxp in (0.12, 0.92):
         cx = int(W * cxp); cw = int(22 * u)
-        col = stone(cw, H, 'B1', 'B2', 'B0', 'B0', (cw // 2, 12), seed=int(cxp * 100))
-        col[:, 0:2] = PAL['B3']; col[:, -2:] = PAL['B0']
+        col = rich_stone(cw, H, [PAL['B0'], PAL['B0'], PAL['B1'], PAL['B1'], PAL['B2'], PAL['B3']], seed=int(cxp * 100), course=(10, 14), block=(cw // 2, cw + 1))
+        col[:, 0:2] = PAL['B3']; col[:, 2] = PAL['B2']; col[:, -2:] = PAL['B0']
+        for fx in range(6, cw - 4, 7):                               # flutes
+            col[:, fx] = PAL['B0']; col[:, fx + 1] = PAL['B2']
+        for cy, ch in ((int(H * 0.2) - 10, 10), (int(H * 0.06), 8)):  # capitals / bands
+            col[cy:cy + ch] = PAL['B3']; col[cy] = PAL['B4']; col[cy + ch - 1] = PAL['B0']
+            for lx in range(1, cw, 4): col[cy + 2:cy + ch - 2, lx] = PAL['B2']
         x0 = cx - cw // 2
         mid[:, max(0, x0):x0 + cw] = col[:, max(0, -x0):max(0, -x0) + min(cw, W - max(0, x0))]
     mid = Image.fromarray(mid)

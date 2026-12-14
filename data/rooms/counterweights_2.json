@@ -1,0 +1,169 @@
+{
+ "id": "counterweights_2",
+ "status": "draft",
+ "note": "Зал звонарей: подбосс «Двое звонарей». Решётка к колокольне открывается после победы.",
+ "location": "counterweights",
+ "map_pos": [
+  3,
+  -3
+ ],
+ "background": "#14121a",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/far.png",
+   "scroll": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/mid.png",
+   "scroll": [
+    0.3,
+    0.45
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/near.png",
+   "scroll": [
+    0.85,
+    0.6
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/bell_tower/fg.png",
+   "scroll": [
+    1.25,
+    0.7
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "############################################################",
+  "############################################################",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##........................................................##",
+  "##............======....................======............##",
+  "##........................................................##",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "############################################################",
+  "############################################################",
+  "############################################################",
+  "############################################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "counterweights_1",
+   "spawn": "from_hall"
+  },
+  "right": {
+   "room": "bell_tower",
+   "spawn": "from_galleries"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_shaft",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_tower",
+   "x": 56,
+   "y": 18
+  },
+  {
+   "type": "gate",
+   "id": "arena_gate",
+   "x": 7,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!ringers_fight"
+  },
+  {
+   "type": "gate",
+   "id": "tower_gate",
+   "x": 52,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "ringers_defeated"
+  },
+  {
+   "type": "boss_ringers",
+   "id": "ringers",
+   "x": 34,
+   "y": 18,
+   "x2": 24,
+   "flag": "ringers",
+   "hp": 28,
+   "speaker": "ringers",
+   "arena": [
+    8,
+    51
+   ],
+   "start_x": 12,
+   "start_event": "boss_ringers_start",
+   "sprites": [
+    "res://assets/sprites/enemies/ringer_elder/ringer_elder.json",
+    "res://assets/sprites/enemies/ringer_younger/ringer_younger.json"
+   ],
+   "dialogue_before": "exp2_ringers_before",
+   "dialogue_after": "exp2_ringers_after",
+   "fade_event": "ringers_fade"
+  },
+  {
+   "type": "scripture",
+   "id": "ringers_pair",
+   "x": 55,
+   "y": 18,
+   "scripture": "scr_ringers_pair",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png",
+   "if": "ringers_defeated"
+  },
+  {
+   "type": "prop",
+   "id": "gear_1",
+   "x": 10,
+   "y": 8,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "gear_2",
+   "x": 48,
+   "y": 8,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_big.json",
+   "anim": "spin",
+   "z": -2
+  },
+  {
+   "type": "prop",
+   "id": "gear_3",
+   "x": 30,
+   "y": 6,
+   "sprite": "res://assets/sprites/props/bell_tower/gear_small.json",
+   "anim": "spin",
+   "z": -2
+  }
+ ]
+}

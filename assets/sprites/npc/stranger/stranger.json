@@ -1,0 +1,35 @@
+{
+  "frame_w": 40,
+  "frame_h": 48,
+  "pivot": [
+    20,
+    46
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 2,
+      "loop": true
+    },
+    "idle_after": {
+      "row": 1,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "talk": {
+      "row": 2,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    },
+    "talk_after": {
+      "row": 3,
+      "frames": 2,
+      "fps": 4,
+      "loop": true
+    }
+  }
+}

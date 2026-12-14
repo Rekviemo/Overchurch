@@ -1,0 +1,17 @@
+{
+  "id": "part1_08_bell_warden_before",
+  "status": "draft",
+  "note": "Вершина колокольни, перед боем с Хранителем. После последней реплики — событие начала боя.",
+  "lines": [
+    {"speaker": "bell_warden", "text": "Час... не пробил."},
+    {"speaker": "bell_warden", "text": "Ты не вовремя. Все приходят не вовремя. Я веду счёт. Я всегда веду счёт."},
+    {"speaker": "traveler", "text": "Я пришёл к Колоколу."},
+    {"speaker": "bell_warden", "text": "Колокол не принимает. Колокол отдаёт. Удар. Удар. Удар."},
+    {"speaker": "bell_warden", "text": "Уходи. Или стань частью счёта."},
+    {"speaker": "", "text": "", "choices": [{"text": "Я не уйду.", "goto": "fight"}, {"text": "Ты можешь остановиться?", "goto": "stop", "set_flag": "asked_warden_stop"}]},
+    {"speaker": "bell_warden", "text": "Остановиться...", "label": "stop"},
+    {"speaker": "bell_warden", "text": "Я пробовал. Однажды. Давно."},
+    {"speaker": "bell_warden", "text": "Теперь я и есть звон."},
+    {"speaker": "", "text": "", "label": "fight", "events": [{"type": "scene", "id": "boss_bell_warden_start"}]}
+  ]
+}

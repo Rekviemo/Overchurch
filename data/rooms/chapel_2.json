@@ -1,0 +1,131 @@
+{
+ "id": "chapel_2",
+ "status": "draft",
+ "note": "Часы: подбосс Маятник (ось над серединой, качается через всю арену). После победы дверь на хоры.",
+ "location": "chapel",
+ "map_pos": [
+  -9,
+  -5
+ ],
+ "background": "#18171d",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "alpha": 0.8
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "########################################",
+  "########################################",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##.=====.........................=====##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "......................................##",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "chapel_1",
+   "spawn": "from_arena"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_chapel",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_loft",
+   "x": 35,
+   "y": 18
+  },
+  {
+   "type": "gate",
+   "id": "arena_gate",
+   "x": 2,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!pendulum_fight"
+  },
+  {
+   "type": "boss_pendulum",
+   "id": "pendulum",
+   "x": 20,
+   "y": 18,
+   "flag": "pendulum",
+   "hp": 24,
+   "pivot_h": 15,
+   "speaker": "pendulum",
+   "sprite": "res://assets/sprites/enemies/pendulum/pendulum.json",
+   "arena": [
+    3,
+    37
+   ],
+   "start_x": 6,
+   "start_event": "boss_pendulum_start",
+   "dialogue_before": "exp6_pendulum_before",
+   "dialogue_after": "exp6_pendulum_after",
+   "fade_event": "pendulum_stops"
+  },
+  {
+   "type": "use",
+   "id": "to_loft",
+   "x": 36,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "singer_loft",
+   "then_spawn": "from_nave",
+   "if": "pendulum_defeated"
+  }
+ ]
+}

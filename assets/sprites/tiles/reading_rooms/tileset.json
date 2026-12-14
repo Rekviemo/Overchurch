@@ -1,0 +1,43 @@
+{
+  "tile_size": 16,
+  "columns": 8,
+  "tiles": {
+    "floor_fill_0": 0,
+    "floor_top_0": 1,
+    "floor_fill_1": 2,
+    "floor_top_1": 3,
+    "floor_fill_2": 4,
+    "floor_top_2": 5,
+    "floor_top_left": 6,
+    "floor_top_right": 7,
+    "wall_0": 8,
+    "wall_1": 9,
+    "wall_2": 10,
+    "pillar_shaft": 11,
+    "pillar_capital": 12,
+    "pillar_base": 13,
+    "ledge_wood": 14,
+    "balustrade": 15
+  },
+  "collision": {
+    "floor_fill_0": true,
+    "floor_top_0": true,
+    "floor_fill_1": true,
+    "floor_top_1": true,
+    "floor_fill_2": true,
+    "floor_top_2": true,
+    "floor_top_left": true,
+    "floor_top_right": true,
+    "wall_0": false,
+    "wall_1": false,
+    "wall_2": false,
+    "pillar_shaft": false,
+    "pillar_capital": false,
+    "pillar_base": false,
+    "ledge_wood": true,
+    "balustrade": false
+  },
+  "one_way": [
+    "ledge_wood"
+  ]
+}

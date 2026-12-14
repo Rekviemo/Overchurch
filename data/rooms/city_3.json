@@ -1,0 +1,126 @@
+{
+ "id": "city_3",
+ "status": "draft",
+ "note": "Ратуша: необязательный подбосс Безымянный. После победы — сосуд, писание и проход обратно в Цистерны.",
+ "location": "sealed_city",
+ "map_pos": [
+  -10,
+  3
+ ],
+ "background": "#0f1016",
+ "tileset": "res://assets/sprites/tiles/lantern_village/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.35
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.4
+  }
+ ],
+ "map": [
+  "############################################",
+  "############################################",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##........................................##",
+  "##.........======...........======........##",
+  "##........................................##",
+  "..........................................##",
+  "..........................................##",
+  "..........................................##",
+  "..........................................##",
+  "..........................................##",
+  "############################################",
+  "############################################",
+  "############################################",
+  "############################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "city_2",
+   "spawn": "from_city3"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_square",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "gate",
+   "id": "hall_gate",
+   "x": 6,
+   "y": 11,
+   "w": 1,
+   "h": 8,
+   "open_if": "!nameless_fight"
+  },
+  {
+   "type": "boss_nameless",
+   "id": "nameless",
+   "x": 33,
+   "y": 18,
+   "flag": "nameless",
+   "hp": 34,
+   "speaker": "nameless",
+   "sprite": "res://assets/sprites/enemies/nameless/nameless.json",
+   "arena": [
+    7,
+    42
+   ],
+   "start_x": 13,
+   "start_event": "boss_nameless_start",
+   "dialogue_before": "exp8_nameless_before",
+   "dialogue_after": "exp8_nameless_after",
+   "fade_event": "nameless_fades"
+  },
+  {
+   "type": "pickup",
+   "id": "hall_vessel",
+   "x": 30,
+   "y": 18,
+   "max_health": 1,
+   "message": "toast_health_up",
+   "if": "nameless_defeated"
+  },
+  {
+   "type": "scripture",
+   "id": "city_hall",
+   "x": 36,
+   "y": 18,
+   "scripture": "scr_city_hall",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png",
+   "if": "nameless_defeated"
+  },
+  {
+   "type": "use",
+   "id": "to_cisterns",
+   "x": 40,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "cistern_halls",
+   "then_spawn": "from_city",
+   "if": "nameless_defeated"
+  }
+ ]
+}

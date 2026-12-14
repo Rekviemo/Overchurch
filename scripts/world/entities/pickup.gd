@@ -5,6 +5,7 @@ extends RoomEntity
 ##   "flag":"name"?   — поставить флаг
 ##   "item":"id"?     — положить предмет в инвентарь (Game.give_item)
 ##   "max_health":1?  — увеличить запас здоровья
+##   "wax_max":3?     — увеличить запас воска
 ##   "message":"ui_key"? — строка интерфейса для всплывающей подписи}
 
 var _t := 0.0
@@ -30,9 +31,15 @@ func _on_body_entered(body: Node) -> void:
 		Game.give_item(StringName(data["item"]))
 	if data.has("max_health"):
 		Game.set_max_health(Game.max_health + int(data["max_health"]))
+	if data.has("wax_max"):
+		Game.wax_max += int(data["wax_max"])
+		Game.set_wax(Game.wax_max)
 	var w := world()
 	if w and data.has("message"):
-		w.toast(Dialogue.ui(String(data["message"])))
+		var keys := {}
+		for a in Game.ACTION_ORDER:
+			keys[String(a)] = Game.key_name(a)
+		w.toast(Dialogue.ui(String(data["message"]), keys), 4.0)
 	queue_free()
 
 

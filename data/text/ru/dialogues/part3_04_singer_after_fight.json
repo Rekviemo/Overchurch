@@ -1,0 +1,12 @@
+{
+  "id": "part3_04_singer_after_fight",
+  "status": "draft",
+  "note": "После боя с Последним певчим (если герой его прервал).",
+  "lines": [
+    {"speaker": "singer", "text": "Не допел..."},
+    {"speaker": "singer", "text": "Ничего. Песни никогда не кончаются, их просто перестают петь."},
+    {"speaker": "", "text": "", "events": [{"type": "break_seal", "id": "time"}, {"type": "scene", "id": "time_break"}], "set_flag": "seal_time_broken"},
+    {"speaker": "traveler_thought", "text": "На перилах впервые ложится пыль. Тонкая, едва заметная."},
+    {"speaker": "traveler_thought", "text": "Где-то внизу падает лист."}
+  ]
+}

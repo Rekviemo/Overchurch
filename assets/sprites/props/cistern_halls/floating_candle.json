@@ -1,0 +1,17 @@
+{
+  "frame_w": 10,
+  "frame_h": 30,
+  "pivot": [
+    5,
+    11
+  ],
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 4,
+      "loop": true
+    }
+  }
+}

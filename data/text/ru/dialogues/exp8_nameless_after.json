@@ -1,0 +1,41 @@
+{
+  "id": "exp8_nameless_after",
+  "status": "draft",
+  "note": "После боя с Безымянным. Он отдаёт фонарь и гаснет вместе с огарком.",
+  "lines": [
+    {
+      "speaker": "nameless",
+      "text": "Подержи. Рука затекла."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Фонарь тёплый. На донце нацарапано слово, наполовину стёрто."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Там написано? Прочти."
+    },
+    {
+      "speaker": "traveler",
+      "text": "Не разобрать."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Да. Я тоже не мог."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "nameless_fades"
+        }
+      ]
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Огарок догорел. Пальто лежит на полу, шляпа сверху. Фонарь я поставил рядом — пусть стоит."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+ "id": "reading_rooms",
+ "location": "reading_rooms",
+ "map_pos": [
+  5,
+  4
+ ],
+ "status": "draft",
+ "note": "Часть II, сцены 3 и 7-8: светлые читальни, Незнакомка до и после печати Памяти.",
+ "background": "#16151c",
+ "tileset": "res://assets/sprites/tiles/reading_rooms/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/reading_rooms/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/reading_rooms/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/reading_rooms/light_shafts.png",
+   "scroll": [
+    0.3,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/reading_rooms/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ]
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/reading_rooms/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##..............................................##",
+  "##################################################",
+  "##################################################",
+  "##################################################",
+  "##################################################"
+ ],
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_halls",
+   "x": 45,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_halls",
+   "x": 47,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "archive_halls",
+   "then_spawn": "from_reading"
+  },
+  {
+   "type": "inspect",
+   "id": "window",
+   "x": 10,
+   "y": 18,
+   "inspect": "reading_room_window"
+  },
+  {
+   "type": "spawn",
+   "id": "from_gardens",
+   "x": 5,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_gardens",
+   "x": 3,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "still_gardens",
+   "then_spawn": "from_reading",
+   "if": "seal:memory"
+  },
+  {
+   "type": "prop",
+   "x": 15,
+   "y": 18,
+   "prop": "res://assets/sprites/props/reading_rooms/window_seat.png"
+  },
+  {
+   "type": "npc",
+   "id": "stranger",
+   "x": 22,
+   "y": 18,
+   "dialogue": "part2_03_stranger",
+   "if": "!seal_memory_broken",
+   "sprite": "res://assets/sprites/npc/stranger/stranger.json"
+  },
+  {
+   "type": "npc",
+   "id": "stranger_after",
+   "x": 22,
+   "y": 18,
+   "dialogue": "part2_08_stranger_after",
+   "if": "seal_memory_broken",
+   "anim": "idle_after",
+   "sprite": "res://assets/sprites/npc/stranger/stranger.json"
+  },
+  {
+   "type": "prop",
+   "x": 28,
+   "y": 18,
+   "prop": "res://assets/sprites/props/reading_rooms/reading_table.png"
+  },
+  {
+   "type": "prop",
+   "x": 33,
+   "y": 18,
+   "prop": "res://assets/sprites/props/reading_rooms/lectern.png"
+  },
+  {
+   "type": "prop",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/reading_rooms/book_cart.png"
+  },
+  {
+   "type": "prop",
+   "x": 42,
+   "y": 18,
+   "prop": "res://assets/sprites/props/reading_rooms/armchair.png"
+  }
+ ]
+}

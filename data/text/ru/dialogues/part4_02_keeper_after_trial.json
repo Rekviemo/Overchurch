@@ -1,0 +1,11 @@
+{
+  "id": "part4_02_keeper_after_trial",
+  "status": "draft",
+  "note": "После финального испытания (концовка «Выход»).",
+  "lines": [
+    {"speaker": "keeper", "text": "Хорошо."},
+    {"speaker": "keeper", "text": "Я тоже когда-то стоял по ту сторону и стучал. Не помню, зачем. Наверное, тоже хотел хлеба."},
+    {"speaker": "keeper", "text": "Иди, путник. Дорога ждёт."},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "door_break"}]}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "epilogue_keeper",
+  "status": "draft",
+  "note": "Концовка II «Хранитель»: герой остаётся привратником. Кольцо с прологом.",
+  "lines": [
+    {"speaker": "traveler_thought", "text": "Старик ушёл, не оглядываясь. Я сел на скамью."},
+    {"speaker": "traveler_thought", "text": "Дни здесь теперь меняются. Свеча прогорает за ночь. Пыль ложится, и я её мету."},
+    {"speaker": "traveler_thought", "text": "Иногда заходит Тесса. Приносит новые свечи. Говорит, что научилась.", "if_flag": "met_tessa"},
+    {"speaker": "traveler_thought", "text": "Иногда я слышу, как где-то внизу поют. Не Певчий. Просто люди."},
+    {"speaker": "traveler_thought", "text": "Сколько прошло времени — не знаю. Теперь хотя бы есть что считать."},
+    {"speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_knock"}, {"type": "wait", "seconds": 2}]},
+    {"speaker": "traveler", "text": "Кто там, в такой час?"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "credits"}], "set_flag": "ending_keeper"}
+  ]
+}

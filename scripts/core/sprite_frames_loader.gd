@@ -42,3 +42,33 @@ static func load_sheet(json_path: String) -> Dictionary:
 		"offset": -Vector2(float(pivot[0]), float(pivot[1])),
 		"facing": str(data.get("facing", "right")),
 	}
+
+
+static var _rect_cache: Dictionary = {}
+
+
+## Непрозрачная часть кадра frame анимации anim относительно опоры (лист смотрит вправо).
+## По ней подгоняются зоны удара: бьёт ровно то, что нарисовано. Пустой Rect2 — нет данных.
+static func opaque_rect(json_path: String, anim: String, frame: int) -> Rect2:
+	var key := "%s|%s|%d" % [json_path, anim, frame]
+	if _rect_cache.has(key):
+		return _rect_cache[key]
+	var r := Rect2()
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if data is Dictionary and (data.get("animations", {}) as Dictionary).has(anim):
+		var png := str(data.get("image", json_path.get_basename().get_file() + ".png"))
+		var tex := load(json_path.get_base_dir().path_join(png)) as Texture2D
+		var img: Image = tex.get_image() if tex else null
+		if img:
+			if img.is_compressed():
+				img.decompress()
+			var fw: int = int(data.get("frame_w", 0))
+			var fh: int = int(data.get("frame_h", 0))
+			var a: Dictionary = data["animations"][anim]
+			var f := clampi(frame, 0, int(a.get("frames", 1)) - 1)
+			var used := img.get_region(Rect2i(f * fw, int(a.get("row", 0)) * fh, fw, fh)).get_used_rect()
+			var pivot: Array = data.get("pivot", [fw / 2, fh])
+			if used.size != Vector2i.ZERO:
+				r = Rect2(Vector2(used.position) - Vector2(float(pivot[0]), float(pivot[1])), Vector2(used.size))
+	_rect_cache[key] = r
+	return r

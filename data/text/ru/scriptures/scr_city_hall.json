@@ -1,0 +1,12 @@
+{
+  "id": "scr_city_hall",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Ведомость",
+  "text": "Ведомость обхода. Дом за домом, «спят», «спят», «спят».\nПоследняя строка без даты: «Обошёл. Никого. Завтра опять».",
+  "location": "sealed_city",
+  "tags": [
+    "expansion",
+    "secret"
+  ]
+}

@@ -20,6 +20,8 @@ PAL = {
     'Y0': hx('4a3b22'), 'Y1': hx('7a6236'), 'Y2': hx('a88a4e'), 'Y3': hx('d1b574'),
     'O1': hx('e39a45'), 'O2': hx('f4c56a'), 'O3': hx('fff0c2'),
     'S1': hx('6e4c3f'), 'S2': hx('a07560'), 'S3': hx('c29a7e'),
+    # hero cloak (darker, per author's request 2026-12-09)
+    'H0': hx('100e0f'), 'H1': hx('1a1718'), 'H2': hx('252122'), 'H3': hx('332d2c'), 'H4': hx('4a413c'),
     'M0': hx('2b241f'), 'M1': hx('3f352d'), 'M2': hx('564939'), 'M3': hx('6f5f4a'), 'M4': hx('8a7a60'),
 }
 

@@ -1,0 +1,16 @@
+{
+  "id": "part1_13_tessa_after",
+  "status": "draft",
+  "note": "Тесса после разрушения Колокола. Начало поиска новой воды.",
+  "lines": [
+    {"speaker": "tessa", "text": "Ты обещал. Я помню.", "if_flag": "promised_tessa_water", "goto": "well"},
+    {"speaker": "tessa", "text": "Ну что, любой ценой? Вот она, цена. Пустые вёдра.", "if_flag": "chose_any_cost", "goto": "well"},
+    {"speaker": "tessa", "text": "Значит, ты решил."},
+    {"speaker": "tessa", "text": "Колодец на площади... Из него тянет сыростью. Впервые на моей памяти.", "label": "well"},
+    {"speaker": "tessa", "text": "Если вода ушла не совсем, а просто сдвинулась, её можно найти."},
+    {"speaker": "tessa", "text": "Пойдёшь со мной?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Пойду.", "goto": "go", "set_flag": "water_quest_started"}, {"text": "Позже.", "goto": "later"}]},
+    {"speaker": "tessa", "text": "Тогда держись рядом. Проходы теперь не там, где были вчера. И, наверное, не там, где будут завтра.", "label": "go", "end": true},
+    {"speaker": "tessa", "text": "«Позже» может и не быть. Но я подожду. Недолго.", "label": "later"}
+  ]
+}
