@@ -22,7 +22,13 @@
   "singer_loft": "res://assets/audio/music/Singer Loft.mp3",
   "copyists_quarter": "res://assets/audio/music/Copyists Quarter.mp3",
   "swell": "res://assets/audio/music/Swell.mp3",
-  "voyageur": "res://assets/audio/music/Epopee du Voyageur.mp3"
+  "voyageur": "res://assets/audio/music/Epopee du Voyageur.mp3",
+  "lyria_hookman": "res://assets/audio/music/Lyria - Hookman.mp3",
+  "lyria_ringers": "res://assets/audio/music/Lyria - Ringers.mp3",
+  "lyria_binder": "res://assets/audio/music/Lyria - Binder.mp3",
+  "lyria_pendulum": "res://assets/audio/music/Lyria - Pendulum.mp3",
+  "lyria_nameless": "res://assets/audio/music/Lyria - Nameless.mp3",
+  "lyria_threshold": "res://assets/audio/music/Lyria - Threshold.mp3"
  },
  "rooms": {
   "wasteland": "none",
@@ -70,12 +76,12 @@
   "boss_bell_warden_start": "bell_keeper_boss",
   "boss_archivist_start": "archivist_boss",
   "boss_singer_start": "chorister_boss",
-  "boss_hookman_start": "dual_of_fates",
-  "boss_ringers_start": "dual_of_fates",
-  "boss_binder_start": "dual_of_fates",
-  "boss_pendulum_start": "dual_of_fates",
-  "boss_threshold_start": "dual_of_fates",
-  "boss_nameless_start": "dual_of_fates",
+  "boss_hookman_start": "lyria_hookman",
+  "boss_ringers_start": "lyria_ringers",
+  "boss_binder_start": "lyria_binder",
+  "boss_pendulum_start": "lyria_pendulum",
+  "boss_threshold_start": "lyria_threshold",
+  "boss_nameless_start": "lyria_nameless",
   "final_trial_start": "voyageur"
  },
  "ends": [
@@ -93,6 +99,12 @@
   "_note": "Если файла трека нет (ещё не добавлен), играет этот.",
   "lyria_reading_rooms": "mystery",
   "lyria_archive_stairs": "mystery",
-  "lyria_galleries_deep": "lower_galleries"
+  "lyria_galleries_deep": "lower_galleries",
+  "lyria_hookman": "dual_of_fates",
+  "lyria_ringers": "dual_of_fates",
+  "lyria_binder": "dual_of_fates",
+  "lyria_pendulum": "dual_of_fates",
+  "lyria_nameless": "dual_of_fates",
+  "lyria_threshold": "dual_of_fates"
  }
 }
