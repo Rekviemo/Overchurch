@@ -107,6 +107,24 @@ def f_traveler(b, px):
     put(px, [(x, 20) for x in range(35, 44) if px[x, 20][3] and sum(px[x, 20][:3]) > 330], sh(skin, 0.78))  # hood shadow
 
 
+def f_traveler_hidden(b, px):
+    """The author's rule: the Traveler's face stays fully in the shadow of the hood. Only a dim rim of the jaw
+    and chin catches light, below the shadow line."""
+    skin = [(x, y) for y in range(b.height) for x in range(b.width)
+            if px[x, y][3] and px[x, y][0] > 120 and px[x, y][0] > px[x, y][2] + 25 and y < 36]
+    if not skin: return
+    y0 = min(y for _, y in skin); y1 = max(y for _, y in skin)
+    xa = min(x for x, _ in skin) - 1; xb = max(x for x, _ in skin) + 1
+    for y in range(y0 - 7, min(b.height, y1 + 6)):          # hair under the hood and the neck go dark too
+        for x in range(xa, xb + 1):
+            c = px[x, y]
+            if c[3] and c[0] > c[1] + 8 and c[1] > c[0] * 0.5 and (x, y) not in skin: px[x, y] = (24, 19, 22, 255)
+    for x, y in skin:
+        t = (y - y0) / max(1, y1 - y0)
+        lit = t > 0.82 and (px[x + 1, y][3] == 0 or sum(px[x + 1, y][:3]) < 200 or sum(px[x, y + 1][:3]) < 200)
+        px[x, y] = (58, 44, 42, 255) if lit else ((30, 24, 27, 255) if t > 0.45 else (20, 16, 19, 255))
+
+
 def f_threshold(b, px):
     rim, white, lid = (92, 96, 108, 255), (248, 248, 252, 255), (176, 178, 186, 255)
     for ex in (37, 42):                                                         # empty white eyes in grey sockets
@@ -139,7 +157,7 @@ def f_nameless(b, px):
     stamp(px, rows, {'d': d, 'G': G, 'Y': Y, 'W': W}, x0, y0)
 
 
-FIX = {'traveler': f_traveler, 'threshold': f_threshold, 'bell_warden': f_bell_warden, 'nameless': f_nameless}
+FIX = {'traveler': f_traveler_hidden, 'threshold': f_threshold, 'bell_warden': f_bell_warden, 'nameless': f_nameless}
 
 
 def frame_for(name, ui):
