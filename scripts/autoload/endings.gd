@@ -11,6 +11,11 @@ const EPILOGUES := {
 	&"ending_last_page_chosen": "epilogue_last_page",
 }
 const CREDITS_SCENE := "res://scenes/cutscenes/credits.tscn"
+## Концовки с кат-сценой: эпилог идёт в своей сцене, она сама запускает диалог.
+const CUTSCENES := {
+	"epilogue_exit": "res://scenes/cutscenes/ending_exit.tscn",
+	"epilogue_keeper": "res://scenes/cutscenes/ending_keeper.tscn",
+}
 
 
 func _ready() -> void:
@@ -23,10 +28,20 @@ func _on_dialogue_finished(id: String) -> void:
 		"part4_01_keeper_exit":
 			for flag in EPILOGUES:
 				if Game.has_flag(flag):
-					Dialogue.start.call_deferred(EPILOGUES[flag])
+					_epilogue.call_deferred(EPILOGUES[flag])
 					return
 		"part4_02_keeper_after_trial":
-			Dialogue.start.call_deferred("epilogue_exit")
+			_epilogue.call_deferred("epilogue_exit")
+
+
+func _epilogue(id: String) -> void:
+	var scene: String = CUTSCENES.get(id, "")
+	if scene != "" and ResourceLoader.exists(scene):
+		Game.lock_input(&"cutscene")
+		await Screen.fade("black", 1.2 if id == "epilogue_keeper" else 0.0)
+		Game.change_scene(scene)
+	else:
+		Dialogue.start(id)
 
 
 func _on_event(ev: Dictionary) -> void:

@@ -1,15 +1,26 @@
 {
   "id": "epilogue_keeper",
   "status": "draft",
-  "note": "Концовка II «Хранитель»: герой остаётся привратником. Кольцо с прологом.",
+  "note": "Концовка II «Хранитель»: герой остаётся привратником и стареет; кольцо с прологом — в дверь стучит новый путник. Кат-сцена ending_keeper.tscn (scripts/cutscenes/ending_keeper.gd). События camera: keeper_leaves, days, years, open_door, come_in.",
   "lines": [
+    {"speaker": "", "text": "", "events": [{"type": "hide_ui"}, {"type": "camera", "id": "keeper_leaves"}, {"type": "wait", "until": "keeper_leaves_done"}]},
     {"speaker": "traveler_thought", "text": "Старик ушёл, не оглядываясь. Я сел на скамью."},
+    {"speaker": "", "text": "", "events": [{"type": "camera", "id": "days"}, {"type": "wait", "until": "days_done"}]},
     {"speaker": "traveler_thought", "text": "Дни здесь теперь меняются. Свеча прогорает за ночь. Пыль ложится, и я её мету."},
     {"speaker": "traveler_thought", "text": "Иногда заходит Тесса. Приносит новые свечи. Говорит, что научилась.", "if_flag": "met_tessa"},
     {"speaker": "traveler_thought", "text": "Иногда я слышу, как где-то внизу поют. Не Певчий. Просто люди."},
+    {"speaker": "", "text": "", "events": [{"type": "camera", "id": "years"}, {"type": "wait", "until": "years_done"}]},
     {"speaker": "traveler_thought", "text": "Сколько прошло времени — не знаю. Теперь хотя бы есть что считать."},
+    {"speaker": "traveler_thought", "text": "Шарф выцвел. Посох пришлось укоротить — так на него удобнее опираться."},
     {"speaker": "", "text": "", "events": [{"type": "sfx", "id": "door_knock"}, {"type": "wait", "seconds": 2}]},
-    {"speaker": "traveler", "text": "Кто там, в такой час?"},
+    {"speaker": "traveler_old", "text": "Кто там, в такой час?"},
+    {"speaker": "", "text": "", "events": [{"type": "camera", "id": "open_door"}, {"type": "wait", "until": "open_door_done"}]},
+    {"speaker": "newcomer", "text": "Простите. Третий день иду — ни колодца, ни жилья."},
+    {"speaker": "newcomer", "text": "Можно у вас переночевать?"},
+    {"speaker": "traveler_thought", "text": "Тёмный плащ. Капюшон. Шарф ещё красный."},
+    {"speaker": "traveler_old", "text": "Путник..."},
+    {"speaker": "traveler_old", "text": "Входи. Только ноги вытри."},
+    {"speaker": "", "text": "", "events": [{"type": "camera", "id": "come_in"}, {"type": "wait", "until": "come_in_done"}]},
     {"speaker": "", "text": "", "events": [{"type": "scene", "id": "credits"}], "set_flag": "ending_keeper"}
   ]
 }

@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const UI := "res://assets/sprites/ui/"
 ## Портреты: assets/sprites/ui/portrait_<speaker>.png; traveler_thought берёт портрет путника.
-const PORTRAIT_ALIAS := {"traveler_thought": "traveler", "la": "stranger"}
+const PORTRAIT_ALIAS := {"traveler_thought": "traveler", "la": "stranger", "newcomer": "traveler"}
 ## Портрет меняется после печати: portrait_<id>_after.png.
 const PORTRAIT_AFTER_SEAL := {"stranger": &"memory"}
 
@@ -25,6 +25,8 @@ const SFX := "res://assets/audio/sfx/"
 const VOICES := {
 	"traveler": ["square", 1.0, -6.0, 0.03],
 	"traveler_thought": ["square", 1.0, -13.0, 0.03],   # тот же голос героя, только тише
+	"traveler_old": ["low", 1.3, -5.0, 0.03],             # путник через много лет (концовка «Хранитель»)
+	"newcomer": ["square", 1.0, -6.0, 0.03],              # новый путник: голос героя в начале игры
 	"narration": ["soft", 0.7, -14.0, 0.0],
 	"keeper": ["low", 1.14, -4.0, 0.03],
 	"tessa": ["square", 1.35, -7.0, 0.04],
@@ -129,6 +131,21 @@ func _ready() -> void:
 	Dialogue.dialogue_finished.connect(func(_id):
 		_typing = false
 		_panel.hide())
+
+
+## Окно у верхнего края (кат-сцены концовок: внизу стоят герои).
+func set_top(top: bool) -> void:
+	_panel.anchor_top = 0.0 if top else 1.0
+	_panel.anchor_bottom = 0.0 if top else 1.0
+	_panel.offset_top = 16 if top else -120
+	_panel.offset_bottom = 120 if top else -16
+	_panel.grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
+
+
+## Спрятать окно до следующей реплики (пока кат-сцена что-то показывает).
+func hide_panel() -> void:
+	_typing = false
+	_panel.hide()
 
 
 func _on_line(line: Dictionary, choices: Array) -> void:
