@@ -252,7 +252,8 @@ func _do_event(ev: Dictionary) -> void:
 				while got != want:
 					got = await scene_notified
 		"fade":
-			await Screen.fade(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
+			# Под окном диалога: реплики после затемнения должны быть видны.
+			await Screen.backdrop(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
 		_:
 			event_fired.emit(ev)
 

@@ -104,6 +104,9 @@ func _start() -> void:
 	_next2 = 3.0
 	Game.set_flag(&"final_trial_active", true)
 	_bar.visible = true
+	# Тема концовки «Выход» (data/music.json): играет без перерыва через эпилог в титры.
+	# Повторный запуск после гибели идёт без события сцены — включаем сами.
+	RoomMusic.boss_started("final_trial_start")
 
 
 func _physics_process(delta: float) -> void:

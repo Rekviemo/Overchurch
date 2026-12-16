@@ -10,6 +10,8 @@ var _done := false
 
 func _ready() -> void:
 	Game.set_ui_hidden(true)
+	# Музыка титров. После испытания концовки «Выход» она уже играет — тогда не перезапускается.
+	Audio.play_track("voyageur", 2.0)
 	Screen.fade("scene", 1.5)
 	var layer := CanvasLayer.new()
 	add_child(layer)

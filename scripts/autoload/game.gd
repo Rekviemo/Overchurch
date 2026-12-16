@@ -449,7 +449,13 @@ func _migrate_old_save() -> void:
 
 
 ## Сохранить в ячейку (по умолчанию — текущую). Ячейка становится текущей.
+## Просмотр концовки отдельно (scenes/debug/ending_shots.tscn): сохранения игрока не трогаем.
+var saving_disabled := false
+
+
 func save_game(slot: int = -1) -> void:
+	if saving_disabled:
+		return
 	if slot > 0:
 		current_slot = clampi(slot, 1, SLOT_COUNT)
 	var data := {
