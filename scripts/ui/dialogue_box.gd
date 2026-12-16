@@ -56,7 +56,7 @@ var _blip_n := 0
 
 
 func _ready() -> void:
-	layer = 10
+	layer = 51	# над затемнением Screen (50): реплики видны и на чёрном/белом экране
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel = PanelContainer.new()
 	_panel.anchor_left = 0.0
@@ -129,6 +129,15 @@ func _ready() -> void:
 	Dialogue.dialogue_finished.connect(func(_id):
 		_typing = false
 		_panel.hide())
+
+
+## Окно сверху экрана (кат-сцены концовок: персонажи стоят внизу и не должны прятаться под окном).
+func set_top(top: bool) -> void:
+	_panel.anchor_top = 0.0 if top else 1.0
+	_panel.anchor_bottom = 0.0 if top else 1.0
+	_panel.offset_top = 16 if top else -120
+	_panel.offset_bottom = 120 if top else -16
+	_panel.grow_vertical = Control.GROW_DIRECTION_END if top else Control.GROW_DIRECTION_BEGIN
 
 
 func _on_line(line: Dictionary, choices: Array) -> void:

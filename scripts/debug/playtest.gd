@@ -1479,3 +1479,38 @@ func sc_npc_look() -> void:
 				await _shot("npc_%s_%d" % [rid, k])
 				k += 1
 	_check(k > 0, "жители сняты: %d" % k)
+
+
+## Кат-сцены концовок: «Выход» (Храм рушится → оазис) и «Хранитель» (годы у двери → стук → новый путник).
+## Реплики должны быть видны поверх картинки, экран не должен оставаться белым.
+func sc_ending_films() -> void:
+	await _go("the_exit", "from_nave")
+	Dialogue.event_fired.disconnect(Endings._on_event)     # без перехода в титры
+	for ep in [["epilogue_exit", &"ending_exit_chosen"], ["epilogue_keeper", &"ending_keeper_chosen"]]:
+		Game.set_flag(&"met_tessa")
+		Dialogue.start(ep[0])
+		var k := 0
+		var shown := 0
+		for f in 3600:
+			await _frames(1)
+			if f % 40 == 0:
+				await _shot("film_%s_%02d" % [ep[0].substr(9), k])
+				k += 1
+			if f % 70 == 69 and Dialogue.is_active() and not Dialogue.get("_busy"):
+				shown += 1
+				Dialogue.advance()
+			if not Dialogue.is_active():
+				break
+		var film: Node = EpilogueFilm.current
+		_check(DialogueBox.get("_panel").anchor_top == 0.0, "%s: окно реплик сверху, персонажи видны" % ep[0])
+		_check(film != null and is_instance_valid(film), "%s: кат-сцена показана" % ep[0])
+		_check(shown >= 4, "%s: реплики шли поверх кат-сцены (%d)" % [ep[0], shown])
+		if film != null and is_instance_valid(film):
+			_check(film.white.color.a < 0.05, "%s: экран не остался белым" % ep[0])
+			film.queue_free()
+		_check(DialogueBox.layer > Screen.layer, "окно диалога над затемнением")
+		await _frames(10)
+	Dialogue.event_fired.connect(Endings._on_event)
+	Game.set_ui_hidden(false)
+	await _frames(5)
+	_check(DialogueBox.get("_panel").anchor_top == 1.0, "после кат-сцены окно реплик снова внизу")

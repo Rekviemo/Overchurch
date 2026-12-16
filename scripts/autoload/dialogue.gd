@@ -6,7 +6,7 @@ extends Node
 ##   Dialogue.scripture("scr_blank_morning") — писание (text учитывает after_seal)
 ##   Dialogue.item("bread"), Dialogue.location("wasteland")
 ##
-## События реплик (events) sfx, play_music/stop_music, give_item/take_item, break_seal, hide_ui/show_ui, wait, fade
+## События реплик (events) sfx, play_music/stop_music, give_item/take_item, break_seal, hide_ui/show_ui, wait, fade, film (кат-сцены концовок)
 ## выполняются здесь. Остальные (camera, scene и неизвестные) уходят в сигнал event_fired —
 ## их обрабатывает текущая сцена. Сцена сообщает об окончании своего действия через notify("имя"),
 ## что продолжает событие wait {"until": "имя"}.
@@ -253,6 +253,8 @@ func _do_event(ev: Dictionary) -> void:
 					got = await scene_notified
 		"fade":
 			await Screen.fade(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
+		"film":
+			await EpilogueFilm.play(str(ev.get("id", "")), str(ev.get("shot", "")))
 		_:
 			event_fired.emit(ev)
 
