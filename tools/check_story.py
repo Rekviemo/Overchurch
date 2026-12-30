@@ -92,7 +92,7 @@ for rid, d in rooms.items():
         for k in ("if", "open_if", "lock_if"):
             if k in e:
                 cond(e[k], w)
-        for k in ("flag", "solve_flag", "set_flag"):
+        for k in ("flag", "solve_flag", "set_flag", "seen_flag"):
             if k in e and not t.startswith("boss_") and t != "ambush":
                 set_flags.add(str(e[k]))
         if t.startswith("boss_") or t == "ambush":

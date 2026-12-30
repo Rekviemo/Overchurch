@@ -1580,3 +1580,191 @@ func sc_puzzles() -> void:
 	var water: Node = world.room.get_node("pool")
 	_check(absf(water.level - 17 * 16) < 2.0, "вода поднялась (%.0f)" % water.level)
 	await _shot("pz_water")
+
+
+# ------------------------------------------------------------------ реликвии, часть I
+
+func _ft(x: int, y: int) -> Vector2:
+	return WorldConst.tile_feet(x, y)
+
+
+## Встать вплотную к ящику с нужной стороны и толкать, пока until() не станет true.
+func _push(crate: Node2D, dir: int, until: Callable, max_frames: int = 900, step_up: float = 0.0) -> void:
+	var p := world.player
+	var r: Rect2 = crate.rect()
+	var half: float = p.body_size.x * 0.5
+	var x := r.position.x - half - 1.0 if dir > 0 else r.end.x + half + 1.0
+	p.reset_state(Vector2(x, r.end.y - 1.0 - step_up))
+	await _frames(10)
+	_hold("move_right" if dir > 0 else "move_left")
+	for i in max_frames:
+		await _frames(1)
+		if until.call():
+			break
+	_release_all()
+	await _frames(20)
+
+
+## Прыжок с разбега: держать направление, прыжок держать hold кадров, ждать приземления.
+func _leap(dir: int, hold: int = 18, run: int = 0) -> void:
+	var p := world.player
+	var a := "move_right" if dir > 0 else ("move_left" if dir < 0 else "")
+	if a != "":
+		_hold(a)
+	await _frames(run)
+	Input.action_press("jump")
+	await _frames(hold)
+	Input.action_release("jump")
+	for i in 120:
+		await _frames(1)
+		if p.is_on_floor():
+			break
+	_release_all()
+	await _frames(5)
+
+
+func sc_relics1() -> void:
+	var p := world.player if world.player else null
+	# --- Дом фонарщиков, сени.
+	await _go("lamp_1", "from_village")
+	p = world.player
+	var crate: Node2D = world.room.get_node("crate")
+	await _push(crate, 1, func(): return crate.position.y > 19.5 * 16)
+	_check(crate.position.y > 19.5 * 16, "lamp_1: ящик упал в яму (y=%.0f)" % crate.position.y)
+	for m in ["m_top", "m_low"]:
+		world.room.get_node(m).turn()
+	await _frames(10)
+	_check(Game.has_flag(&"lamp1_lit") and Game.has_flag(&"lamp1_solved"), "lamp_1: луч дошёл до глаза, дверь открыта")
+	await _shot("relic_lamp1")
+	# Площадки к верхнему зеркалу берутся прыжками.
+	p.reset_state(_ft(14, 18))
+	await _frames(10)
+	await _leap(0, 20)
+	_check(_cell(p.position).y <= 13, "lamp_1: с пола на ступень (%s)" % _cell(p.position))
+	p.reset_state(_ft(16, 12))
+	await _frames(10)
+	await _leap(0, 20)
+	_check(_cell(p.position).y <= 9, "lamp_1: со ступени к верхнему зеркалу (%s)" % _cell(p.position))
+
+	# --- Стекольная.
+	await _go("lamp_2", "from_lamp1")
+	p = world.player
+	crate = world.room.get_node("crate")
+	await _push(crate, 1, func(): return Game.has_flag(&"lamp2_plate"))
+	_check(Game.has_flag(&"lamp2_plate"), "lamp_2: ящик на плите противовеса")
+	p.reset_state(_ft(32, 25))
+	await _frames(240)
+	_check(_cell(p.position).y <= 17, "lamp_2: подъёмник с противовесом поднял (%s)" % _cell(p.position))
+	await _leap(-1, 18, 4)
+	_check(_cell(p.position).y == 13, "lamp_2: с подъёмника на полку зеркала (%s)" % _cell(p.position))
+	var mm: Node = world.room.get_node("m_main")
+	mm.turn()
+	await _frames(10)
+	_check(Game.has_flag(&"lamp2_shutter"), "lamp_2: верхний глаз открыл заслонку")
+	mm.turn()
+	await _frames(10)
+	_check(not Game.has_flag(&"lamp2_lit"), "lamp_2: пока ящик в луче — дальний глаз тёмный")
+	world.room.get_node("m_floor").turn()
+	await _frames(5)
+	await _push(crate, -1, func(): return crate.position.x < 19.0 * 16)
+	await _frames(10)
+	_check(Game.has_flag(&"lamp2_lit") and Game.has_flag(&"lamp2_solved"), "lamp_2: ящик убран, луч прошёл заслонку")
+	await _shot("relic_lamp2")
+
+	# --- Башенка.
+	await _go("lamp_3", "from_lamp2")
+	p = world.player
+	var sol := {"m1": "\\", "m2": "\\", "m3": "\\", "m4": "/", "m5": "/", "m6": "/", "m7": "\\", "m8": "\\"}
+	for m in sol:
+		var n: Node = world.room.get_node(m)
+		if n.slant() != sol[m]:
+			n.turn()
+	await _frames(10)
+	_check(Game.has_flag(&"lamp3_a") and Game.has_flag(&"lamp3_b") and not Game.has_flag(&"lamp3_red"), "lamp_3: оба глаза горят, красный тёмен")
+	_check(Game.has_flag(&"lamp3_solved"), "lamp_3: дверь к языку открыта")
+	await _shot("relic_lamp3")
+	p.reset_state(_ft(12, 10))
+	await _frames(10)
+	await _leap(-1, 20, 2)
+	_hold("move_left")
+	await _frames(30)
+	_release_all()
+	_check(Game.has_flag(&"tongue_lamp"), "lamp_3: прыжок в нишу, язык взят (%s)" % _cell(p.position))
+
+	# --- Шлюз.
+	await _go("drains_sluice", "from_drains3")
+	p = world.player
+	var water: Node = world.room.get_node("pool")
+	world.room.get_node("valve_top").interact(p)
+	await _frames(60 * 6)
+	_check(absf(water.level - 26 * 16) < 2.0, "шлюз: верхний затвор — вода до середины (%.0f)" % (water.level / 16))
+	world.room.get_node("valve_top").interact(p)
+	await _frames(60 * 7)
+	world.room.get_node("valve_low").interact(p)
+	await _frames(60 * 3)
+	_check(absf(water.level - 34 * 16) < 2.0, "шлюз: сток заперт — вода низко (%.0f)" % (water.level / 16))
+	world.room.get_node("valve_top").interact(p)
+	await _frames(60 * 6)
+	_check(absf(water.level - 14 * 16) < 2.0, "шлюз: оба — вода полная (%.0f)" % (water.level / 16))
+	var plank: Node2D = world.room.get_node("plank")
+	p.reset_state(Vector2(plank.position.x + 5.0 * 16, water.level - 4.0))
+	await _frames(20)
+	_check(p.is_on_floor(), "шлюз: путник стоит на доске")
+	# Доска везёт путника, пока вода поднимается и опускается.
+	world.room.get_node("valve_low").interact(p)
+	await _frames(60 * 5)
+	_check(absf(p.position.y - plank.position.y) < 4.0 and Game.health == Game.max_health, "шлюз: вода опустилась, путник на доске (%.1f / %.1f)" % [p.position.y / 16, plank.position.y / 16])
+	world.room.get_node("valve_low").interact(p)
+	await _frames(60 * 5)
+	_check(absf(p.position.y - plank.position.y) < 4.0 and Game.health == Game.max_health, "шлюз: вода поднялась, путник на доске (%.1f / %.1f)" % [p.position.y / 16, plank.position.y / 16])
+	await _leap(1, 20, 0)
+	_check(Game.has_flag(&"tongue_drains"), "шлюз: с доски на карниз, язык взят (%s)" % _cell(p.position))
+	await _shot("relic_sluice")
+
+	# --- Весовая.
+	await _go("cw_scales", "from_cw2")
+	p = world.player
+	var cf: Node2D = world.room.get_node("crate_floor")
+	await _push(cf, 1, func(): return cf.position.x > 56.5 * 16)
+	_check(cf.position.x > 56.0 * 16, "весовая: ящик под краем галереи (x=%.1f)" % (cf.position.x / 16))
+	p.reset_state(_ft(55, 25))
+	await _frames(10)
+	await _leap(1, 18, 0)
+	_check(_cell(p.position).y <= 24, "весовая: на ящике (%s)" % _cell(p.position))
+	await _leap(-1, 20, 0)
+	_check(_cell(p.position).y == 17, "весовая: с ящика на галерею (%s)" % _cell(p.position))
+	var cw: Node2D = world.room.get_node("crate_w")
+	await _push(cw, -1, func(): return Game.has_flag(&"cw_w_a"))
+	_check(Game.has_flag(&"cw_w_a"), "весовая: первый ящик в люк на плиту")
+	var ce: Node2D = world.room.get_node("crate_e")
+	await _push(ce, -1, func(): return Game.has_flag(&"cw_w_b"))
+	_check(Game.has_flag(&"cw_w_b"), "весовая: второй ящик в люк на плиту")
+	await _push(cf, -1, func(): return Game.has_flag(&"cw_w_c"), 900, 16.0)
+	print("  cf=", cf.position / 16, " p=", p.position / 16)
+	_check(Game.has_flag(&"cw_w_c"), "весовая: ступенька-ящик на третьей плите")
+	p.reset_state(_ft(7, 25))
+	await _frames(60 * 6)
+	_check(_cell(p.position).y <= 6, "весовая: подъёмник довёз наверх (%s)" % _cell(p.position))
+	await _leap(-1, 10, 0)
+	_check(Game.has_flag(&"tongue_weights"), "весовая: язык взят")
+	await _shot("relic_scales")
+
+	# --- Люк.
+	await _go("bell_tower", "from_top")
+	p = world.player
+	var hatch: Node = world.room.get_node("hatch")
+	_check(hatch.have() == 3, "колокольня: все три языка (%d)" % hatch.have())
+	await _frames(120)
+	_check(hatch._opened, "колокольня: люк открылся")
+	await _shot("relic_hatch")
+
+
+func sc_hatch_shot() -> void:
+	Game.set_flag(&"tongue_lamp")
+	await _go("bell_tower", "from_top")
+	world.player.reset_state(_ft(34, 13))
+	await _frames(60)
+	await _shot("hatch_closed")
+	world.room.get_node("hatch").interact(world.player)
+	await _frames(10)
+	await _shot("hatch_hint")

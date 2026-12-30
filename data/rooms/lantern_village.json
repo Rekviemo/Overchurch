@@ -96,6 +96,12 @@
    "y": 18
   },
   {
+   "type": "spawn",
+   "id": "from_lamphouse",
+   "x": 67,
+   "y": 18
+  },
+  {
    "type": "trigger",
    "id": "arrival",
    "x": 6,
@@ -345,6 +351,16 @@
    "prompt": "prompt_enter",
    "prop": "res://assets/sprites/props/common/gate.png",
    "then_room": "lower_galleries",
+   "then_spawn": "from_village"
+  },
+  {
+   "type": "use",
+   "id": "to_lamphouse",
+   "x": 67,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "lamp_1",
    "then_spawn": "from_village"
   },
   {

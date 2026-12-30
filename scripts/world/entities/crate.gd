@@ -62,7 +62,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var pr := rect()
 	var feet: Vector2 = p.position
-	if feet.y < pr.end.y - 6.0 or feet.y > pr.end.y + 6.0:
+	# Толкать можно и с приступка в одну клетку (у стен стоят приступки, чтобы ящик не зажать).
+	if feet.y < pr.end.y - 20.0 or feet.y > pr.end.y + 6.0:
 		return
 	var half: float = p.body_size.x * 0.5
 	var touching := (dir > 0.0 and absf(feet.x + half - pr.position.x) < 3.0) \

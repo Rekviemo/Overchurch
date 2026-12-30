@@ -278,6 +278,31 @@
    "target_spawn": "from_tower"
   },
   {
+   "type": "relic_door",
+   "id": "hatch",
+   "x": 37,
+   "y": 2,
+   "w": 2,
+   "h": 12,
+   "relic": "tongue",
+   "need": [
+    "tongue_lamp",
+    "tongue_drains",
+    "tongue_weights"
+   ],
+   "hint": "tongue_door_hint",
+   "seen_flag": "saw_tongue_door",
+   "open_if": "seal_order_broken"
+  },
+  {
+   "type": "scripture",
+   "id": "hatch_order",
+   "x": 33,
+   "y": 13,
+   "scripture": "scr_bell_hatch",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
    "type": "prop",
    "id": "gear_1",
    "x": 36,

@@ -5,6 +5,9 @@ extends RoomEntity
 ## x,y — клетка у пола (верх платформы на уровне ног в этой клетке).
 ## loop — ездит туда-обратно всегда; ride — стоит, пока на неё не встанут,
 ## довозит до другого конца и ждёт; вернётся, когда путник сойдёт.
+## weight — противовес: стоит в B, пока выполнено "at_b_if" (например, ящик на плите
+## по другую сторону весов), иначе едет в A.
+## ride + "on_if" — без условия (противовес не на месте) снизу не поедет.
 ## Платформа односторонняя: на неё запрыгивают снизу и спрыгивают вниз+прыжок.
 
 var _body: AnimatableBody2D
@@ -29,6 +32,8 @@ func setup() -> void:
 	var ty := int(data.get("to_y", data.get("y", 0)))
 	_b = WorldConst.tile_feet(tx, ty) - position
 	_dir = 1.0 if _mode == "loop" else 0.0
+	if _mode == "weight" and Game.check_condition(String(data.get("at_b_if", "x_never"))):
+		_t = 1.0
 
 	_body = AnimatableBody2D.new()
 	_body.collision_layer = WorldConst.LAYER_WORLD
@@ -43,6 +48,7 @@ func setup() -> void:
 	col.position = Vector2(0, 3)
 	_body.add_child(col)
 	add_child(_body)
+	_body.position = _a.lerp(_b, _ease(_t))
 
 	# Датчик «на платформе стоят».
 	var sensor := Area2D.new()
@@ -74,11 +80,20 @@ func _physics_process(delta: float) -> void:
 	var length := _a.distance_to(_b)
 	if length < 1.0:
 		return
+	if _mode == "weight":
+		var want := 1.0 if Game.check_condition(String(data.get("at_b_if", ""))) else 0.0
+		if absf(want - _t) > 0.001:
+			_t = move_toward(_t, want, _speed * delta / length)
+			_body.position = _a.lerp(_b, _ease(_t))
+			queue_redraw()
+		return
 	if _wait > 0.0:
 		_wait -= delta
 		return
+	if data.has("on_if"):
+		queue_redraw()
 	if _mode == "ride" and _dir == 0.0:
-		if _rider and not _need_reboard:
+		if _rider and not _need_reboard and (_t > 0.0 or Game.check_condition(String(data.get("on_if", "")))):
 			_dir = 1.0 if _t <= 0.0 else -1.0
 		elif not _rider and _t >= 1.0:
 			_dir = -1.0   # пустой подъёмник возвращается домой (в точку A)
@@ -105,3 +120,7 @@ func _draw() -> void:
 	# Цепи вверх — читается как подъёмник.
 	draw_line(p + Vector2(-w * 0.4, 0), p + Vector2(-w * 0.4, -400), Color(0.35, 0.33, 0.3, 0.6), 1.0)
 	draw_line(p + Vector2(w * 0.4, 0), p + Vector2(w * 0.4, -400), Color(0.35, 0.33, 0.3, 0.6), 1.0)
+	if data.has("on_if"):
+		# Огонёк противовеса: горит, когда подъёмник может ехать.
+		var on := Game.check_condition(String(data["on_if"]))
+		draw_circle(p + Vector2(0, 3), 2.5, Color("#ffd27a") if on else Color("#3a3036"))

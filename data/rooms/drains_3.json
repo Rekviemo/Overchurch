@@ -85,6 +85,23 @@
    "y": 18
   },
   {
+   "type": "spawn",
+   "id": "from_sluice",
+   "x": 22,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_sluice",
+   "x": 22,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "drains_sluice",
+   "then_spawn": "from_drains3",
+   "if": "hookman_defeated"
+  },
+  {
    "type": "gate",
    "id": "arena_gate",
    "x": 6,

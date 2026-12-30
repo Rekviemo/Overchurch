@@ -94,6 +94,7 @@ save({
   {"type": "spawn", "id": "from_court", "x": 86, "y": F},
   {"type": "spawn", "id": "from_galleries", "x": 62, "y": F},
   {"type": "spawn", "id": "from_cisterns", "x": 52, "y": F},
+  {"type": "spawn", "id": "from_lamphouse", "x": 67, "y": F},
   {"type": "trigger", "id": "arrival", "x": 6, "y": F, "w": 4, "h": 4, "dialogue": "part1_01_village_arrival"},
   # Тесса в мастерской: разные разговоры по этапам части.
   npc("tessa_workshop_a", 14, "part1_02_tessa_workshop", "!knows_tower_path !" + BROKEN, TESSA),
@@ -130,6 +131,9 @@ save({
   # Спуск в Нижние галереи (комнаты делает тред механик).
   {"type": "use", "id": "to_galleries", "x": 62, "y": F, "prompt": "prompt_enter", "prop": S + "props/common/gate.png",
    "then_room": "lower_galleries", "then_spawn": "from_village"},
+  # Дом фонарщиков: подвал под посёлком (головоломки с лучом, язык колокола).
+  {"type": "use", "id": "to_lamphouse", "x": 67, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
+   "then_room": "lamp_1", "then_spawn": "from_village"},
   prop(70, LV + "house.png", z=-2),
   npc("villager_old", 75, "part1_bark_old", "!seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
   npc("villager_old_after", 75, "part3_08_bark_old_after", "seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),

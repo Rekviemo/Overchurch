@@ -2,6 +2,7 @@ extends RoomEntity
 ## Твёрдая преграда, исчезающая по условию.
 ## {"type":"gate","x":..,"y":..,"w":клеток,"h":клеток,"open_if":"seal:order"}
 ## "style":"phase"? — плита «до/после» вместо решётки (см. _draw_phase).
+## "blocks_beam":true? — закрытая гасит луч фонаря (light_beam).
 ## "solve_flag":"name"? — при первом открытии ставит флаг и дальше открыта всегда.
 ## x,y — ЛЕВАЯ ВЕРХНЯЯ клетка. Так печати и способности открывают новые
 ## маршруты в уже посещённых комнатах (GDD §4.3, §8.3).
@@ -30,7 +31,18 @@ func setup() -> void:
 	_body.add_child(col)
 	add_child(_body)
 	Game.flags_changed.connect(_refresh)
+	if bool(data.get("blocks_beam", false)):
+		add_to_group("beam_gates")
 	_refresh()
+
+
+## Для light_beam: закрытая сплошная заслонка ("blocks_beam": true) гасит луч.
+func blocks_cell(c: Vector2i) -> bool:
+	if _open:
+		return false
+	var x0 := int(data.get("x", 0))
+	var y0 := int(data.get("y", 0))
+	return c.x >= x0 and c.x < x0 + int(data.get("w", 1)) and c.y >= y0 and c.y < y0 + int(data.get("h", 3))
 
 
 func _refresh() -> void:

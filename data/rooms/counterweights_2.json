@@ -89,6 +89,23 @@
    "y": 18
   },
   {
+   "type": "spawn",
+   "id": "from_scales",
+   "x": 44,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_scales",
+   "x": 44,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "cw_scales",
+   "then_spawn": "from_cw2",
+   "if": "ringers_defeated"
+  },
+  {
    "type": "gate",
    "id": "arena_gate",
    "x": 7,

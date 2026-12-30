@@ -10,6 +10,7 @@ var _water: Node
 func setup() -> void:
 	_w = float(int(data.get("w", 4))) * T
 	_body = AnimatableBody2D.new()
+	_body.sync_to_physics = false
 	_body.collision_layer = WorldConst.LAYER_WORLD
 	_body.collision_mask = 0
 	var sh := RectangleShape2D.new()

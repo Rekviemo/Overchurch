@@ -128,6 +128,9 @@ def drains_3():
     entities = [
         {"type": "spawn", "id": "from_drains2", "x": 3, "y": 18},
         {"type": "spawn", "id": "from_deep", "x": 35, "y": 18},
+        {"type": "spawn", "id": "from_sluice", "x": 22, "y": 18},
+        {"type": "use", "id": "to_sluice", "x": 22, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "drains_sluice", "then_spawn": "from_drains3", "if": "hookman_defeated"},
         {"type": "gate", "id": "arena_gate", "x": 6, "y": 11, "w": 1, "h": 8, "open_if": "!hookman_fight"},
         {"type": "boss_hookman", "id": "hookman", "x": 28, "y": 18, "flag": "hookman", "hp": 24,
          "speaker": "hookman", "sprite": "res://assets/sprites/enemies/hookman/hookman.json",
@@ -204,6 +207,9 @@ def counterweights_2():
     entities = [
         {"type": "spawn", "id": "from_shaft", "x": 3, "y": 18},
         {"type": "spawn", "id": "from_tower", "x": 56, "y": 18},
+        {"type": "spawn", "id": "from_scales", "x": 44, "y": 18},
+        {"type": "use", "id": "to_scales", "x": 44, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "cw_scales", "then_spawn": "from_cw2", "if": "ringers_defeated"},
         {"type": "gate", "id": "arena_gate", "x": 7, "y": 11, "w": 1, "h": 8, "open_if": "!ringers_fight"},
         {"type": "gate", "id": "tower_gate", "x": 52, "y": 11, "w": 1, "h": 8, "open_if": "ringers_defeated"},
         {"type": "boss_ringers", "id": "ringers", "x": 34, "y": 18, "x2": 24, "flag": "ringers", "hp": 28,

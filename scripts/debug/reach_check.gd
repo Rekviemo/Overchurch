@@ -36,13 +36,18 @@ const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nav
 	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2"]
 const PART4 := ["the_exit", "wasteland_end", "final_trial", "exit_steps_1", "exit_steps_2", "city_1", "city_2", "city_3"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
-const PART1_DASH := ["drains_1", "drains_2", "drains_3"]
+const PART1_DASH := ["drains_1", "drains_2", "drains_3", "drains_sluice"]
 
 ## Флаги, которые стоят к моменту, когда игрок идёт дальше (сюжет внутри комнаты).
 const PRESET := {
 	"galleries_deep": ["knows_tower_path"],   # Ведран в этой же комнате рассказывает о пути
 	"counterweights_2": ["ringers_defeated"], # решётка к колокольне открывается победой над звонарями
 	"drains_3": ["hookman_defeated"],
+	# Головоломки части I: двери решены (саму головоломку проходит бот playtest relics1).
+	"lamp_1": ["lamp1_solved"],
+	"lamp_2": ["lamp2_shutter", "lamp2_solved"],
+	"lamp_3": ["lamp3_solved"],
+	"bell_tower": ["tongue_lamp", "tongue_drains", "tongue_weights"],
 	"bindery_3": ["binder_defeated"],
 	"chapel_2": ["pendulum_defeated"],
 	"exit_steps_2": ["threshold_defeated"],

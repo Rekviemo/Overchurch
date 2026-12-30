@@ -302,6 +302,11 @@ def bell_tower():
         {"type": "scripture", "id": "notes", "x": 14, "y": 13, "scripture": "scr_cipher_bell_notes", "prop": LECTERN},
         {"type": "pickup", "id": "vessel", "x": 4, "y": 13, "max_health": 1, "message": "toast_health_up"},
         {"type": "door", "id": "to_top", "x": 41, "y": 13, "target_room": "bell_top", "target_spawn": "from_tower"},
+        # Люк к Колоколу: три языка малых колоколов (Дом фонарщиков, шлюз, весовая).
+        {"type": "relic_door", "id": "hatch", "x": 37, "y": 2, "w": 2, "h": 12, "relic": "tongue",
+         "need": ["tongue_lamp", "tongue_drains", "tongue_weights"], "hint": "tongue_door_hint",
+         "seen_flag": "saw_tongue_door", "open_if": "seal_order_broken"},
+        {"type": "scripture", "id": "hatch_order", "x": 33, "y": 13, "scripture": "scr_bell_hatch", "prop": LECTERN},
         gear("gear_1", 36, 58), gear("gear_2", 8, 40, big=False), gear("gear_3", 30, 92, big=False),
         gear("gear_4", 12, 24),
         {"type": "pickup", "id": "hollow_wax", "x": 44, "y": 43, "wax_max": 3, "message": "toast_wax_up"},

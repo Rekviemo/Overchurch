@@ -1,0 +1,168 @@
+{
+ "id": "lamp_1",
+ "status": "draft",
+ "note": "Дом фонарщиков, сени. Луч из стены: верхнее зеркало вниз, нижнее вправо; ящик на полу гасит луч — столкнуть в яму. Приёмник открывает дверь.",
+ "location": "lamphouse",
+ "map_pos": [
+  -6,
+  4
+ ],
+ "background": "#0d0c10",
+ "tileset": "res://assets/sprites/tiles/lantern_village/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/lantern_village/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.35
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/lower_galleries/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.6
+  }
+ ],
+ "map": [
+  "################################################",
+  "################################################",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##............======..........................##",
+  "##............................................##",
+  "##............................................##",
+  "##............................................##",
+  "##...........========.........................##",
+  "##..............................................",
+  "##..............................................",
+  "##..............................................",
+  "##..............................................",
+  "#######.........................................",
+  "################################....############",
+  "################################....############",
+  "################################################",
+  "################################################"
+ ],
+ "exits": {
+  "right": {
+   "room": "lamp_2",
+   "spawn": "from_lamp1"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_village",
+   "x": 4,
+   "y": 17
+  },
+  {
+   "type": "spawn",
+   "id": "from_lamp2",
+   "x": 44,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_village",
+   "x": 3,
+   "y": 17,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "lantern_village",
+   "then_spawn": "from_lamphouse"
+  },
+  {
+   "type": "inspect",
+   "id": "lamp_rules",
+   "x": 8,
+   "y": 18,
+   "inspect": "insp_lamp_rules"
+  },
+  {
+   "type": "light_beam",
+   "id": "lamp",
+   "x": 3,
+   "y": 7,
+   "dir": "right"
+  },
+  {
+   "type": "mirror",
+   "id": "m_top",
+   "x": 16,
+   "y": 7,
+   "slant": "/"
+  },
+  {
+   "type": "mirror",
+   "id": "m_low",
+   "x": 16,
+   "y": 17,
+   "slant": "/"
+  },
+  {
+   "type": "crate",
+   "id": "crate",
+   "x": 26,
+   "y": 18
+  },
+  {
+   "type": "beam_target",
+   "id": "eye",
+   "x": 41,
+   "y": 17,
+   "flag": "lamp1_lit",
+   "mode": "latch"
+  },
+  {
+   "type": "gate",
+   "id": "door",
+   "x": 44,
+   "y": 14,
+   "w": 1,
+   "h": 5,
+   "open_if": "lamp1_lit",
+   "solve_flag": "lamp1_solved"
+  },
+  {
+   "type": "scripture",
+   "id": "lamp_ledger",
+   "x": 18,
+   "y": 8,
+   "scripture": "scr_lamp_ledger",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "prop",
+   "id": "crate_a",
+   "x": 38,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/crate.png"
+  },
+  {
+   "type": "prop",
+   "id": "barrel",
+   "x": 10,
+   "y": 18,
+   "prop": "res://assets/sprites/props/lantern_village/barrel.png"
+  },
+  {
+   "type": "prop",
+   "id": "lantern",
+   "x": 24,
+   "y": 4,
+   "sprite": "res://assets/sprites/props/lantern_village/lantern_small.json",
+   "oy": -10,
+   "chain": 40
+  }
+ ]
+}

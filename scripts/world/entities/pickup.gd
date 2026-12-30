@@ -50,6 +50,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var y := -U * 0.6 + sin(_t * 3.0) * 3.0
+	if data.has("relic"):
+		RelicIcon.draw_icon(self, String(data["relic"]), Vector2(0, y), true)
+		return
 	var pts := PackedVector2Array([Vector2(0, y - 7), Vector2(6, y), Vector2(0, y + 7), Vector2(-6, y)])
 	draw_circle(Vector2(0, y), 10, Color(1.0, 0.85, 0.45, 0.18))
 	draw_colored_polygon(pts, Color("#e6c46e"))

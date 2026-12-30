@@ -64,6 +64,7 @@ const ENTITY_SCRIPTS := {
 	"echo_stone": preload("res://scripts/world/entities/echo_stone.gd"),
 	"water": preload("res://scripts/world/entities/water.gd"),
 	"float_plank": preload("res://scripts/world/entities/float_plank.gd"),
+	"relic_door": preload("res://scripts/world/entities/relic_door.gd"),
 	"ambush": preload("res://scripts/world/entities/ambush.gd"),
 	"final_trial": preload("res://scripts/world/entities/final_trial.gd"),
 	"acolyte": preload("res://scripts/world/entities/enemy_foe.gd"),

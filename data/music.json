@@ -31,6 +31,11 @@
   "lyria_threshold": "res://assets/audio/music/Lyria - Threshold.mp3"
  },
  "rooms": {
+  "lamp_1": "mystery",
+  "lamp_2": "mystery",
+  "lamp_3": "mystery",
+  "drains_sluice": "lower_galleries",
+  "cw_scales": "bell_climb",
   "wasteland": "none",
   "church_evening": "none",
   "church_morning": "none",
