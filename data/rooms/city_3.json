@@ -80,7 +80,7 @@
    "x": 33,
    "y": 18,
    "flag": "nameless",
-   "hp": 34,
+   "hp": 44,
    "speaker": "nameless",
    "sprite": "res://assets/sprites/enemies/nameless/nameless.json",
    "arena": [

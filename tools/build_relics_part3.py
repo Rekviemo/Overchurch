@@ -41,45 +41,36 @@ def phase(id_, x, y, w, h, hour):
 
 # ================================================================ Водовод
 def aq_anchors():
-    """Водовод: пропасть с шипами, закладки для Нити держат только в свой час.
-    Циферблат-луна на берегу правит ближними закладками, циферблат-глаз на островке —
-    дальними. Последняя закладка к гире требует обоих (луна на девяти, глаз на трёх):
-    кто перешёл по короткой «трёхчасовой» дороге, вернётся за луной."""
-    r = Room(64, 30)
-    r.box(12, 25, 52, 25, "^")           # шипы по дну
-    r.box(28, 16, 35, 17)                # островок (ноги 15)
-    r.box(52, 10, 61, 11)                # верхний уступ с гирей (ноги 9)
-    r.box(2, 21, 10, 21)                 # берег-полка (ноги 20)
-    r.plat(5, 10, 16)
+    """Водовод: колодец в три яруса, на каждый следующий — только Нитью, а закладки
+    держат лишь в свой час. Луна (внизу) правит закладками к первому ярусу, глаз (на
+    первом ярусе) — ко второму. Последняя закладка к гире требует обоих: луна на
+    девяти, глаз на трёх. «Короткие» закладки (луна 3, глаз 6) уводят не туда."""
+    r = Room(48, 46)
+    r.box(13, 30, 34, 31)                # первый ярус (ноги 29)
+    r.box(22, 18, 31, 19)                # второй ярус (ноги 17)
+    r.box(4, 6, 15, 7)                   # верхний уступ с гирей (ноги 5)
     ents = [
-        {"type": "spawn", "id": "from_aq1", "x": 4, "y": 25},
-        {"type": "use", "id": "to_aq1", "x": 3, "y": 25, "prompt": "prompt_enter", "prop": GATE,
+        {"type": "spawn", "id": "from_aq1", "x": 5, "y": 41},
+        {"type": "use", "id": "to_aq1", "x": 3, "y": 41, "prompt": "prompt_enter", "prop": GATE,
          "then_room": "aqueduct_1", "then_spawn": "from_anchors"},
-        {"type": "spawn", "id": "from_ledge", "x": 59, "y": 9},
-        {"type": "use", "id": "ledge_out", "x": 60, "y": 9, "prompt": "prompt_enter", "prop": GATE,
+        {"type": "spawn", "id": "from_ledge", "x": 10, "y": 5},
+        {"type": "use", "id": "ledge_out", "x": 12, "y": 5, "prompt": "prompt_enter", "prop": GATE,
          "then_room": "aqueduct_1", "then_spawn": "from_anchors"},
-        {"type": "spawn", "id": "from_floor_e", "x": 57, "y": 25},
-        {"type": "use", "id": "floor_out", "x": 59, "y": 25, "prompt": "prompt_enter", "prop": GATE,
-         "then_room": "aqueduct_1", "then_spawn": "from_anchors"},
-        {"type": "dial", "id": "d_moon", "x": 8, "y": 20, "icon": "moon", "start": 0,
+        {"type": "dial", "id": "d_moon", "x": 8, "y": 41, "icon": "moon", "start": 0,
          "hours": {"3": "aq1_h3", "9": "aq1_h9"}},
-        {"type": "dial", "id": "d_eye", "x": 31, "y": 15, "icon": "eye", "start": 0,
+        {"type": "dial", "id": "d_eye", "x": 31, "y": 29, "icon": "eye", "start": 0,
          "hours": {"3": "aq2_h3", "6": "aq2_h6"}},
-        # Ближние: луна на трёх — одна закладка; луна на девяти — две, выше.
-        {"type": "anchor", "id": "a_short", "x": 18, "y": 12, "on_if": "aq1_h3", "hint": [[3, 1]]},
-        {"type": "anchor", "id": "a_high1", "x": 14, "y": 7, "on_if": "aq1_h9", "hint": [[9, 1]]},
-        {"type": "anchor", "id": "a_high2", "x": 24, "y": 6, "on_if": "aq1_h9", "hint": [[9, 1]]},
-        # Дальние: глаз на шести — вниз к правому берегу; луна 9 и глаз 3 — к гире.
-        {"type": "anchor", "id": "b_low", "x": 44, "y": 12, "on_if": "aq2_h6", "hint": [[6, 2]]},
-        {"type": "anchor", "id": "b_high", "x": 45, "y": 5, "on_if": "aq1_h9 aq2_h3", "hint": [[9, 1], [3, 2]]},
-        # Обратно с правого берега на островок — всегда.
-        {"type": "anchor", "id": "back", "x": 40, "y": 14},
-        sign("aq_note", 6, 20, "insp_aq_anchors"),
-        weight("weight", 56, 9, "weight_aqueduct"),
+        {"type": "anchor", "id": "a_moon3", "x": 39, "y": 25, "on_if": "aq1_h3", "hint": [[3, 1]]},
+        {"type": "anchor", "id": "a_moon9", "x": 10, "y": 25, "on_if": "aq1_h9", "hint": [[9, 1]]},
+        {"type": "anchor", "id": "a_eye6", "x": 12, "y": 13, "on_if": "aq2_h6", "hint": [[6, 2]]},
+        {"type": "anchor", "id": "a_eye3", "x": 35, "y": 13, "on_if": "aq2_h3", "hint": [[3, 2]]},
+        {"type": "anchor", "id": "a_last", "x": 16, "y": 2, "on_if": "aq1_h9 aq2_h3", "hint": [[9, 1], [3, 2]]},
+        sign("aq_note", 11, 41, "insp_aq_anchors"),
+        weight("weight", 6, 5, "weight_aqueduct"),
     ]
     save("aq_anchors", r, "aqueduct", [-12, -2], {}, ents,
-         "Водовод: часовые закладки для Нити над шипами. Луна (берег) 3 — короткая дорога, 9 — верхняя; глаз "
-         "(островок) 6 — к правому берегу, 3 + луна 9 — к гире. Выходы с уступа и с правого берега — в Акведук.",
+         "Водовод: три яруса, на каждый — Нитью по часовым закладкам. Луна (пол) 3/9, глаз (первый ярус) 6/3; "
+         "к гире — луна 9 и глаз 3. Выход с верхнего уступа — в Акведук.",
          background="#141619", parallax=ARCHIVE_BG)
 
 

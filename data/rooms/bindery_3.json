@@ -115,7 +115,7 @@
    "x": 26,
    "y": 18,
    "flag": "binder",
-   "hp": 26,
+   "hp": 34,
    "speaker": "binder",
    "sprite": "res://assets/sprites/enemies/binder/binder.json",
    "arena": [

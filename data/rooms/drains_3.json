@@ -116,7 +116,7 @@
    "x": 28,
    "y": 18,
    "flag": "hookman",
-   "hp": 24,
+   "hp": 32,
    "speaker": "hookman",
    "sprite": "res://assets/sprites/enemies/hookman/hookman.json",
    "arena": [

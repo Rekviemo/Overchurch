@@ -102,7 +102,7 @@
    "x": 28,
    "y": 18,
    "flag": "threshold",
-   "hp": 30,
+   "hp": 40,
    "speaker": "threshold",
    "sprite": "res://assets/sprites/hero/hero.json",
    "arena": [

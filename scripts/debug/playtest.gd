@@ -1926,13 +1926,27 @@ func sc_relics3() -> void:
 	await _go("aq_anchors", "from_aq1")
 	var p := world.player
 	await _set_hour("d_moon", 3)
-	var short: Node = world.room.get_node("a_short")
-	var high: Node = world.room.get_node("a_high1")
-	var last: Node = world.room.get_node("b_high")
+	var short: Node = world.room.get_node("a_moon3")
+	var high: Node = world.room.get_node("a_moon9")
+	var last: Node = world.room.get_node("a_last")
 	_check(short.pull_point() != Vector2.INF and high.pull_point() == Vector2.INF, "водовод: луна на трёх — короткая закладка держит, верхняя нет")
 	await _set_hour("d_moon", 9)
 	await _set_hour("d_eye", 3)
 	_check(short.pull_point() == Vector2.INF and high.pull_point() != Vector2.INF and last.pull_point() != Vector2.INF, "водовод: луна 9 и глаз 3 — дорога к гире")
+	for st in [[6, 41, 1, 29, 1], [33, 29, 1, 17, -1], [24, 17, -1, 5, -1]]:
+		p.reset_state(_ft(st[0], st[1]))
+		p.facing = st[2]
+		await _frames(10)
+		_hold("move_right" if st[4] > 0 else "move_left")
+		await _press("thread", 2)
+		await _frames(70)
+		_release_all()
+		await _frames(20)
+		_check(_cell(p.position).y <= st[3] + 1 and p.is_on_floor(), "водовод: Нитью с (%d,%d) на ярус %d (%s)" % [st[0], st[1], st[3], _cell(p.position)])
+	_hold("move_left")
+	await _frames(60)
+	_release_all()
+	_check(Game.has_flag(&"weight_aqueduct"), "водовод: гиря взята")
 	await _shot("relic_aq")
 
 	# --- Часовня трёх часов: подъём прыжками.
@@ -2009,3 +2023,4 @@ func sc_relics3() -> void:
 	await _go("chapel_2", "from_chapel")
 	await _frames(120)
 	_check(world.room.get_node("loft_door")._opened, "часовня: дверь на хоры открылась тремя гирями")
+
