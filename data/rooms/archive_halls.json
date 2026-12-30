@@ -150,6 +150,22 @@
    "y": 35
   },
   {
+   "type": "spawn",
+   "id": "from_forgotten",
+   "x": 112,
+   "y": 64
+  },
+  {
+   "type": "use",
+   "id": "to_forgotten",
+   "x": 112,
+   "y": 64,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "forgotten_1",
+   "then_spawn": "from_halls"
+  },
+  {
    "type": "rest_point",
    "id": "bench",
    "x": 10,

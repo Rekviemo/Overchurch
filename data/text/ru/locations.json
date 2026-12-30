@@ -106,5 +106,9 @@
   "lamphouse": {
     "name": "Дом фонарщиков",
     "subtitle": ""
+  },
+  "forgotten": {
+    "name": "Забытые комнаты",
+    "subtitle": ""
   }
 }

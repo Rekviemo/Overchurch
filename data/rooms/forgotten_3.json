@@ -1,0 +1,156 @@
+{
+ "id": "forgotten_3",
+ "status": "draft",
+ "note": "Забытые комнаты, «Указатель»: циферблаты луна 4, глаз 9 (часы прежних комнат), ключ 7 (записка).",
+ "location": "forgotten",
+ "map_pos": [
+  13,
+  6
+ ],
+ "background": "#0f0e14",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "alpha": 0.6
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "alpha": 0.8
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/temple_hall/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10
+  }
+ ],
+ "map": [
+  "########################################",
+  "########################################",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "##....................................##",
+  "......................................##",
+  "..........................##############",
+  "....................======##############",
+  "..........................##############",
+  "..........................##############",
+  "########################################",
+  "########################################",
+  "########################################",
+  "########################################"
+ ],
+ "exits": {
+  "left": {
+   "room": "forgotten_2",
+   "spawn": "from_forgotten3"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_forgotten2",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "dial",
+   "id": "d_moon",
+   "x": 27,
+   "y": 14,
+   "flag": "fg3_moon",
+   "target": 4,
+   "start": 0,
+   "icon": "moon"
+  },
+  {
+   "type": "dial",
+   "id": "d_eye",
+   "x": 29,
+   "y": 14,
+   "flag": "fg3_eye",
+   "target": 9,
+   "start": 0,
+   "icon": "eye"
+  },
+  {
+   "type": "dial",
+   "id": "d_key",
+   "x": 31,
+   "y": 14,
+   "flag": "fg3_key",
+   "target": 7,
+   "start": 0,
+   "icon": "key"
+  },
+  {
+   "type": "scripture",
+   "id": "closing_note",
+   "x": 10,
+   "y": 18,
+   "scripture": "scr_forgotten_closing",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  },
+  {
+   "type": "inspect",
+   "id": "index_note",
+   "x": 24,
+   "y": 15,
+   "inspect": "insp_forgotten_index"
+  },
+  {
+   "type": "gate",
+   "id": "case",
+   "x": 33,
+   "y": 10,
+   "w": 1,
+   "h": 5,
+   "open_if": "fg3_moon fg3_eye fg3_key",
+   "solve_flag": "forgotten3_solved"
+  },
+  {
+   "type": "pickup",
+   "id": "index",
+   "x": 35,
+   "y": 14,
+   "flag": "index_forgotten",
+   "relic": "index",
+   "message": "toast_index_forgotten"
+  },
+  {
+   "type": "prop",
+   "id": "books",
+   "x": 16,
+   "y": 18,
+   "prop": "res://assets/sprites/props/temple_hall/books.png"
+  }
+ ]
+}

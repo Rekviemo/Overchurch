@@ -312,6 +312,9 @@ def bindery_2():
         {"type": "door", "id": "to_stacks", "x": 4, "y": 13, "target_room": "stacks_1", "target_spawn": "from_bindery"},
         {"type": "anchor", "id": "sb_2", "x": 10, "y": 10},
         {"type": "spawn", "id": "from_press", "x": 4, "y": 64},
+        {"type": "spawn", "id": "from_pages", "x": 37, "y": 52},
+        {"type": "use", "id": "to_pages", "x": 37, "y": 52, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "bindery_pages", "then_spawn": "from_bindery"},
         {"type": "spawn", "id": "from_arena", "x": 43, "y": 11},
         {"type": "lift", "id": "drift", "x": 16, "y": 54, "to_x": 32, "w": 3, "mode": "loop", "speed": 2.4, "wait": 0.6},
         {"type": "rest_point", "id": "bench", "x": 41, "y": 52, "prop": PEW},
@@ -347,6 +350,12 @@ def bindery_3():
         {"type": "use", "id": "to_halls", "x": 36, "y": 18, "prompt": "prompt_enter",
          "prop": GATE,
          "then_room": "archive_halls", "then_spawn": "from_heart", "if": "binder_defeated"},
+        # Дверь Сердца Архива: три индекса (Подшивочная, Певческая, Забытые комнаты).
+        {"type": "relic_door", "id": "heart_door", "x": 37, "y": 2, "w": 2, "h": 17, "relic": "index",
+         "need": ["index_pages", "index_choir", "index_forgotten"], "hint": "index_door_hint",
+         "seen_flag": "saw_index_door", "open_if": "seal_memory_broken"},
+        {"type": "scripture", "id": "heart_order", "x": 35, "y": 18, "scripture": "scr_heart_door", "prop": LECTERN,
+         "if": "binder_defeated"},
     ]
     save("bindery_3", r, "bindery", [13, 3],
          {"left": {"room": "bindery_2", "spawn": "from_arena"},

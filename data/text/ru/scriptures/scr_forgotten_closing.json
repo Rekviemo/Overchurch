@@ -1,0 +1,13 @@
+{
+  "id": "scr_forgotten_closing",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Записка",
+  "text": "Эти комнаты велено забыть. Забываю.\nДверь заперли в семь — я видел, ключ повернули, и пробило семь.\nЧасы в соседних комнатах я остановил сам. Пусть хоть они помнят.",
+  "location": "forgotten",
+  "tags": [
+    "expansion",
+    "part2",
+    "relics"
+  ]
+}

@@ -1768,3 +1768,136 @@ func sc_hatch_shot() -> void:
 	world.room.get_node("hatch").interact(world.player)
 	await _frames(10)
 	await _shot("hatch_hint")
+
+
+# ------------------------------------------------------------------ реликвии, часть II
+
+func _call_at(x: int, y: int) -> void:
+	var p := world.player
+	p.reset_state(_ft(x, y))
+	await _frames(8)
+	await _press("call", 2)
+	await _frames(30)
+
+
+func sc_relics2() -> void:
+	Game.grant_ability(&"dash")
+	Game.grant_ability(&"bell_call")
+	# --- Подшивочная: циферблаты по обрывкам.
+	await _go("bindery_pages", "from_bindery")
+	var p := world.player
+	var want := {"d_fish": 1, "d_candle": 2, "d_key": 3, "d_bell": 4}
+	for d in want:
+		var n: Node = world.room.get_node(d)
+		var guard := 0
+		while n.hour() != want[d] and guard < 13:
+			n.advance()
+			guard += 1
+	await _frames(10)
+	_check(Game.has_flag(&"pages_solved"), "подшивка: страницы по порядку — решётка открыта")
+	# Полая кладка с третьим обрывком рушится Зовом с карниза.
+	world.room.get_node("candles").interact(p)
+	_check(Game.wax == Game.wax_max, "подшивка: свечник дал воск (%d)" % Game.wax)
+	await _call_at(42, 11)
+	_check(world.room.get_node_or_null("page_c") != null and not _wall_at(44, 9), "подшивка: кладка рухнула от Зова")
+	# Подъём к верхней полке прыжками.
+	p.reset_state(_ft(10, 25))
+	await _frames(10)
+	await _leap(0, 20)
+	var c1 := _cell(p.position)
+	p.reset_state(_ft(13, 19))
+	await _frames(10)
+	await _leap(1, 20, 0)
+	var c2 := _cell(p.position)
+	p.reset_state(_ft(22, 13))
+	await _frames(10)
+	await _leap(1, 20, 2)
+	_check(c1.y <= 20 and c2.y <= 14 and _cell(p.position).y <= 8, "подшивка: полки берутся прыжками (%s %s %s)" % [c1, c2, _cell(p.position)])
+	await _shot("relic_pages")
+
+	# --- Певческая: мелодия.
+	await _go("copyists_choir", "from_quarter")
+	p = world.player
+	world.room.get_node("box").interact(p)
+	await _frames(60 * 4)
+	# Колокольчик берётся мечом.
+	p.reset_state(_ft(10, 19))
+	p.facing = 1
+	await _frames(10)
+	await _press("attack", 2)
+	await _frames(30)
+	var heard: Array = world.room.get_node("hymn")._heard
+	_check(heard.size() == 1 and int(heard[0]) == 0, "певческая: удар мечом звонит колокольчик (%s)" % [heard])
+	for n in [2, 4, 1, 3, 2]:
+		world.room.get_node("b%d" % n).ring()
+	_check(not Game.has_flag(&"choir_hymn"), "певческая: чужая мелодия не открывает")
+	for n in [4, 1, 3, 0, 2]:
+		world.room.get_node("b%d" % n).ring()
+	await _frames(10)
+	_check(Game.has_flag(&"choir_solved"), "певческая: мелодия шкатулки открыла шкаф")
+	await _shot("relic_choir")
+
+	# --- Забытые комнаты, 1: три колокольчика разом.
+	await _go("forgotten_1", "from_halls")
+	p = world.player
+	world.room.get_node("candles").interact(p)
+	await _call_at(36, 12)
+	await _call_at(23, 12)
+	_check(Game.has_flag(&"fg_bad"), "немая: красный разбужен — дверь заперта")
+	world.room.get_node("reset").interact(p)
+	world.room.get_node("candles").interact(p)
+	await _call_at(12, 10)
+	await _call_at(26, 18)
+	await _call_at(42, 12)
+	await _frames(5)
+	_check(Game.has_flag(&"forgotten1_solved"), "немая: три медных звенят разом, красные молчат")
+	# Колокольчики снова немеют.
+	await _frames(60 * 11)
+	_check(not Game.has_flag(&"fg_a"), "немая: колокольчик онемел через 10 с")
+	await _shot("relic_mute")
+
+	# --- 2: ящики и яма.
+	await _go("forgotten_2", "from_forgotten1")
+	p = world.player
+	world.room.get_node("candles").interact(p)
+	await _call_at(17, 13)
+	_check(not _wall_at(15, 8), "перестановка: кладка у полки рухнула")
+	var ca: Node2D = world.room.get_node("crate_a")
+	var cb: Node2D = world.room.get_node("crate_b")
+	var cc: Node2D = world.room.get_node("crate_c")
+	await _push(cb, 1, func(): return cb.position.y > 19.5 * 16)
+	_check(cb.position.y > 19.5 * 16, "перестановка: первый ящик ушёл в яму")
+	await _push(ca, 1, func(): return Game.has_flag(&"fg2_b"), 1500)
+	print("  ca=", ca.position / 16, " cb=", cb.position / 16, " p=", p.position / 16)
+	_check(Game.has_flag(&"fg2_b"), "перестановка: второй ящик прошёл по яме на дальнюю плиту")
+	# Третий ящик: перепрыгнуть его в нише и столкнуть с полки.
+	p.reset_state(_ft(20, 13))
+	await _frames(10)
+	await _leap(-1, 20, 2)
+	_check(_cell(p.position).y <= 11, "перестановка: на полке (%s)" % _cell(p.position))
+	await _push(cc, 1, func(): return cc.position.y > 17.5 * 16, 900)
+	_check(cc.position.y > 17.5 * 16, "перестановка: ящик с полки упал вниз (%.1f)" % (cc.position.y / 16))
+	await _push(cc, 1, func(): return Game.has_flag(&"fg2_a"), 1500)
+	_check(Game.has_flag(&"forgotten2_solved"), "перестановка: обе плиты — дверь открыта")
+	await _shot("relic_shift")
+
+	# --- 3: часы.
+	await _go("forgotten_3", "from_forgotten2")
+	p = world.player
+	var times := {"d_moon": 4, "d_eye": 9, "d_key": 7}
+	for d in times:
+		var n: Node = world.room.get_node(d)
+		while n.hour() != times[d]:
+			n.advance()
+	await _frames(10)
+	_check(Game.has_flag(&"forgotten3_solved"), "указатель: часы выставлены — шкаф открыт")
+	for f in ["index_pages", "index_choir", "index_forgotten"]:
+		Game.set_flag(StringName(f))
+	Game.set_flag(&"binder_defeated")
+	await _go("bindery_3", "from_loft")
+	await _frames(120)
+	_check(world.room.get_node("heart_door")._opened, "переплётная: дверь Сердца открылась тремя индексами")
+
+
+func _wall_at(x: int, y: int) -> bool:
+	return world.room.is_solid_at(Vector2((x + 0.5) * 16, (y + 0.5) * 16))

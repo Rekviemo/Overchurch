@@ -61,6 +61,10 @@ save({
   {"type": "spawn", "id": "from_halls", "x": 55, "y": F},
   {"type": "use", "id": "to_halls", "x": 57, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "archive_halls", "then_spawn": "from_quarter"},
+  # Певческая переписчиков (головоломка «на слух», индекс для двери Сердца Архива).
+  {"type": "spawn", "id": "from_choir", "x": 50, "y": F},
+  {"type": "use", "id": "to_choir", "x": 50, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
+   "then_room": "copyists_choir", "then_spawn": "from_quarter"},
   {"type": "inspect", "id": "desk", "x": 12, "y": F, "inspect": "copyists_desk", "prop": CQ + "copy_desk.png"},
   {"type": "prop", "x": 15, "y": F, "prop": CQ + "stool.png"},
   {"type": "rest_point", "id": "bench", "x": 19, "y": F, "prop": CQ + "scroll_basket.png"},

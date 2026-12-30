@@ -138,6 +138,32 @@
    "then_room": "archive_halls",
    "then_spawn": "from_heart",
    "if": "binder_defeated"
+  },
+  {
+   "type": "relic_door",
+   "id": "heart_door",
+   "x": 37,
+   "y": 2,
+   "w": 2,
+   "h": 17,
+   "relic": "index",
+   "need": [
+    "index_pages",
+    "index_choir",
+    "index_forgotten"
+   ],
+   "hint": "index_door_hint",
+   "seen_flag": "saw_index_door",
+   "open_if": "seal_memory_broken"
+  },
+  {
+   "type": "scripture",
+   "id": "heart_order",
+   "x": 35,
+   "y": 18,
+   "scripture": "scr_heart_door",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png",
+   "if": "binder_defeated"
   }
  ]
 }

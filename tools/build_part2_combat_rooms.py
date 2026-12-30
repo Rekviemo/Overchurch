@@ -9,7 +9,7 @@ import sys
 import pathlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from build_part1_combat_rooms import Room, save, walker, wisp, LECTERN, PEW  # noqa: E402
+from build_part1_combat_rooms import Room, save, walker, wisp, LECTERN, PEW, GATE  # noqa: E402
 
 ARCHIVE_BG = [
     {"texture": "res://assets/sprites/backgrounds/temple_hall/far.png", "scroll": [0.0, 0.0], "alpha": 0.6},
@@ -79,6 +79,10 @@ def archive_halls():
         {"type": "spawn", "id": "from_quarter", "x": 22, "y": 13},
         {"type": "spawn", "id": "from_reading", "x": 34, "y": 13},
         {"type": "spawn", "id": "from_heart", "x": 115, "y": 35},
+        # Забытые комнаты: крыло головоломок (индекс для двери Сердца Архива).
+        {"type": "spawn", "id": "from_forgotten", "x": 112, "y": 64},
+        {"type": "use", "id": "to_forgotten", "x": 112, "y": 64, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "forgotten_1", "then_spawn": "from_halls"},
         {"type": "rest_point", "id": "bench", "x": 10, "y": 13, "prop": PEW},
         {"type": "door", "id": "to_quarter", "x": 20, "y": 13, "target_room": "copyists_quarter", "target_spawn": "from_halls"},
         {"type": "door", "id": "to_reading", "x": 32, "y": 13, "target_room": "reading_rooms", "target_spawn": "from_halls"},

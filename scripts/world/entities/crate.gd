@@ -23,7 +23,7 @@ func setup() -> void:
 	body.collision_layer = WorldConst.LAYER_WORLD
 	body.collision_mask = WorldConst.LAYER_WORLD
 	var sh := RectangleShape2D.new()
-	sh.size = size - Vector2(0.5, 0.5)
+	sh.size = size - Vector2(0.5, 0.0)   # по высоте ровно: ящик в яме вровень с полом
 	var col := CollisionShape2D.new()
 	col.shape = sh
 	col.position = Vector2(0, -size.y * 0.5)
@@ -70,7 +70,14 @@ func _physics_process(delta: float) -> void:
 			or (dir < 0.0 and absf(feet.x - half - pr.end.x) < 3.0)
 	if not touching:
 		return
-	if not _move(Vector2(dir * PUSH_SPEED * U * delta, 0)):
+	var step := Vector2(dir * PUSH_SPEED * U * delta, 0)
+	if body.test_move(body.global_transform, step):
+		# Уступ в пару пикселей (ящик в яме чуть ниже пола) — переступаем.
+		var up := Vector2(0, -3.0)
+		if not body.test_move(body.global_transform, up) \
+				and not body.test_move(body.global_transform.translated(up), step):
+			position += up
+	if not _move(step):
 		if _push_snd <= 0.0:
 			_push_snd = 0.35
 			Audio.play_sfx_id("door_creak", -16.0, 1.6)

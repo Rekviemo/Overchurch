@@ -153,6 +153,22 @@
   },
   {
    "type": "spawn",
+   "id": "from_pages",
+   "x": 37,
+   "y": 52
+  },
+  {
+   "type": "use",
+   "id": "to_pages",
+   "x": 37,
+   "y": 52,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "bindery_pages",
+   "then_spawn": "from_bindery"
+  },
+  {
+   "type": "spawn",
    "id": "from_arena",
    "x": 43,
    "y": 11

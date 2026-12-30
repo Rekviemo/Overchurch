@@ -1,7 +1,8 @@
 extends InteractableEntity
 ## Циферблат для головоломок: удар или кнопка — стрелка на час вперёд.
-## {"type":"dial","x":..,"y":..,"flag":"dial_a","target":3,"start":0,"oy":-40?}
+## {"type":"dial","x":..,"y":..,"flag":"dial_a","target":3,"start":0,"oy":-40?,"icon":"key"?}
 ## Флаг стоит, пока стрелка показывает target (0..11; 0 = двенадцать).
+## "fixed": true — остановленные часы-подсказка (не крутятся, без флага).
 ## Нужное время подсказывают писания и надписи. Решётка с "solve_flag" запомнит решение.
 
 var _flag: StringName
@@ -14,6 +15,9 @@ func setup() -> void:
 	prompt_key = "prompt_interact"
 	_flag = StringName(String(data.get("flag", entity_id())))
 	_hour = int(data.get("start", 0)) % 12
+	if bool(data.get("fixed", false)):
+		# Остановленные часы — только подсказка: не крутятся, флага не ставят.
+		return
 	super.setup()
 	_hit = Area2D.new()
 	_hit.collision_layer = WorldConst.LAYER_ENEMIES
@@ -55,7 +59,8 @@ func interact(_player: Player) -> void:
 
 
 func take_hit(_amount: int, _from_pos: Vector2) -> void:
-	advance()
+	if not bool(data.get("fixed", false)):
+		advance()
 
 
 func is_armored() -> bool:
@@ -81,3 +86,36 @@ func _draw() -> void:
 	var a := (_hour - _spin * 5.0) * TAU / 12.0 - PI * 0.5
 	draw_line(c, c + Vector2(cos(a), sin(a)) * 10.0, Color("#1d1c22"), 2.0)
 	draw_circle(c, 2.0, Color("#a8813a"))
+	if data.has("icon"):
+		_draw_icon(String(data["icon"]), c + Vector2(0, -26))
+
+
+## Значок над циферблатом (подшивка страниц: ключ, колокол, свеча, рыба…).
+func _draw_icon(kind: String, at: Vector2) -> void:
+	var ink := Color("#d8c8a0")
+	draw_rect(Rect2(at - Vector2(9, 8), Vector2(18, 16)), Color("#2a2420"))
+	draw_rect(Rect2(at - Vector2(9, 8), Vector2(18, 16)), Color("#8a7346"), false, 1.0)
+	match kind:
+		"key":
+			draw_arc(at + Vector2(-3, 0), 3.0, 0, TAU, 10, ink, 1.0)
+			draw_line(at + Vector2(0, 0), at + Vector2(6, 0), ink, 1.0)
+			draw_line(at + Vector2(5, 0), at + Vector2(5, 3), ink, 1.0)
+			draw_line(at + Vector2(3, 0), at + Vector2(3, 2), ink, 1.0)
+		"bell":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-2, -5), at + Vector2(2, -5), at + Vector2(5, 3), at + Vector2(-5, 3)]), ink)
+			draw_circle(at + Vector2(0, 5), 1.2, ink)
+		"candle":
+			draw_rect(Rect2(at + Vector2(-2, -1), Vector2(4, 7)), ink)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -7), at + Vector2(2, -3), at + Vector2(0, -2), at + Vector2(-2, -3)]), Color("#ffd27a"))
+		"fish":
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-5, 0), at + Vector2(0, -3), at + Vector2(4, 0), at + Vector2(0, 3)]), ink)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(4, 0), at + Vector2(7, -3), at + Vector2(7, 3)]), ink)
+		"eye":
+			draw_arc(at, 5.0, PI * 0.15, PI * 0.85, 8, ink, 1.0)
+			draw_arc(at, 5.0, PI * 1.15, PI * 1.85, 8, ink, 1.0)
+			draw_circle(at, 1.6, ink)
+		"moon":
+			draw_circle(at, 5.0, ink)
+			draw_circle(at + Vector2(2, -1), 4.5, Color("#2a2420"))
+		_:
+			draw_string(Fonts.title(), at + Vector2(-8, 4), kind, HORIZONTAL_ALIGNMENT_CENTER, 16, 10, ink)

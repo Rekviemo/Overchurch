@@ -83,6 +83,22 @@
    "then_spawn": "from_quarter"
   },
   {
+   "type": "spawn",
+   "id": "from_choir",
+   "x": 50,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_choir",
+   "x": 50,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "copyists_choir",
+   "then_spawn": "from_quarter"
+  },
+  {
    "type": "inspect",
    "id": "desk",
    "x": 12,

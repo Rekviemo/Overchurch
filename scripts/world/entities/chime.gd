@@ -2,13 +2,16 @@ extends RoomEntity
 ## Немой колокольчик (способность «Колокольный зов», печать Порядка).
 ## Мечом его не разбудить: от удара он лишь глухо стукнет. Зов заставляет его
 ## звенеть — ставится флаг (открывает решётки: "open_if": "<flag>").
-## {"type":"chime","x":..,"y":..,"flag":"chime_deep","hang":3? (клеток цепи)}
+## {"type":"chime","x":..,"y":..,"flag":"chime_deep","hang":3? (клеток цепи),"bad":false?}
+## "ring_time":сек? — звенит и снова немеет (флаг снимается).
+## "bad" — красная медь: его будить нельзя (условие решётки с "!флаг"), сброс — reset_lever.
 
 var _flag: StringName
 var _hit: Area2D
 var _swing := 0.0
 var _t := 0.0
 var _ring := 0.0
+var _left := 0.0
 
 
 func setup() -> void:
@@ -44,6 +47,7 @@ func take_hit(_amount: int, _from_pos: Vector2) -> void:
 func bell_call(_from: Vector2) -> void:
 	_swing = 1.0
 	_ring = 1.6
+	_left = float(data.get("ring_time", 0.0))
 	if not Game.has_flag(_flag):
 		Game.set_flag(_flag)
 		Audio.play_sfx_id("bell_toll", -4.0)
@@ -54,6 +58,11 @@ func bell_call(_from: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# "ring_time": звенит столько секунд и снова немеет (несколько колокольчиков — разом).
+	if data.has("ring_time") and Game.has_flag(_flag):
+		_left -= delta
+		if _left <= 0.0:
+			Game.set_flag(_flag, false)
 	_swing = maxf(_swing - delta * 0.6, 0.0)
 	_ring = maxf(_ring - delta, 0.0)
 	queue_redraw()
@@ -70,6 +79,9 @@ func _draw() -> void:
 		draw_line(Vector2(0, top.y), Vector2(0, top.y + 2), Color("#4a4440"), 1.0)
 	var awake := Game.has_flag(_flag)
 	var body := Color("#b89b5e") if awake else Color("#6b6358")
+	if bool(data.get("bad", false)):
+		# «Чужой» колокольчик: красная медь. Разбудишь — головоломку сбрасывать.
+		body = Color("#d0503a") if awake else Color("#6b3a32")
 	var c := pivot + (b - pivot).rotated(ang)
 	var pts := PackedVector2Array([
 		c + Vector2(-4, -8).rotated(ang), c + Vector2(4, -8).rotated(ang),
