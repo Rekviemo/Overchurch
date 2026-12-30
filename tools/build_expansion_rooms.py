@@ -49,6 +49,9 @@ def drains_1():
     r.box(46, 14, 46, 18, "B")
     r.box(40, 19, 45, 19)                # карниз перед стеной (ноги y=18)
     r.plat(36, 39, 22)                   # ступень с полки к карнизу
+    # Поручение Гаша: бочонок за полой кладкой внизу слева (после печати Порядка галереи съехали).
+    r.box(2, 37, 7, 37)
+    r.box(7, 38, 7, 41, "B")
     entities = [
         {"type": "spawn", "id": "from_galleries", "x": 7, "y": 9},
         {"type": "spawn", "id": "from_drains2", "x": 56, "y": 41},
@@ -61,6 +64,7 @@ def drains_1():
         drowned("drowned_3", 52, 41, lurk=False),
         wisp("wisp_1", 18, 21),
         {"type": "pickup", "id": "drain_wax", "x": 53, "y": 18, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "pickup", "id": "barrel_drains1", "x": 4, "y": 41, "icon": "barrel", "item": "gash_barrel", "message": "toast_barrel", "reach_with": "dash,bell_call", "if": "seal:order"},
         fungus("f1", 4, 9), fungus("f2", 12, 41), fungus("f3", 31, 35), fungus("f4", 44, 25),
         prop("rubble_1", 22, 41, "rubble.png"),
         prop("cage", 30, 30, "cage.png", chain=40),
@@ -69,7 +73,8 @@ def drains_1():
          {"right": {"room": "drains_2", "spawn": "from_drains1"}}, entities,
          "Сток: спуск из Нижних галерей по уступам, внизу утопленники в воде, столб и полка со скамьёй. "
          "Тайник за треснувшей стеной справа вверху (воск).",
-         background=DRAIN_DARK, tileset=GAL_TILES, parallax=DRAIN_BG, ledge_tile="ledge_broken")
+         background=DRAIN_DARK, tileset=GAL_TILES, parallax=DRAIN_BG, ledge_tile="ledge_broken",
+         hollow=[[7, y] for y in range(38, 42)])
 
 
 def drains_2():
@@ -92,6 +97,7 @@ def drains_2():
     r.box(63, 2, 70, 12)
     r.clear(64, 7, 69, 10)
     r.box(63, 7, 63, 10, "B")
+    r.plat(71, 75, 6)                    # полка в колодце между сводами (бочонок Гаша, Нитью)
     entities = [
         {"type": "spawn", "id": "from_drains1", "x": 3, "y": 18},
         {"type": "spawn", "id": "from_drains3", "x": 96, "y": 18},
@@ -105,6 +111,8 @@ def drains_2():
         wisp("wisp_1", 48, 7),
         wisp("wisp_2", 70, 12),
         {"type": "pickup", "id": "hollow_wax", "x": 67, "y": 10, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "anchor", "id": "a_shaft", "x": 73, "y": 2},
+        {"type": "pickup", "id": "barrel_drains2", "x": 73, "y": 5, "icon": "barrel", "item": "gash_barrel", "message": "toast_barrel", "reach_with": "dash,bell_call,thread", "if": "seal:order"},
         fungus("f1", 6, 18), fungus("f2", 33, 18), fungus("f3", 60, 10), fungus("f4", 92, 18),
         prop("rubble_1", 45, 18, "rubble.png"),
         prop("statue", 86, 18, "broken_statue.png", z=-1),
@@ -125,6 +133,7 @@ def drains_3():
     r.plat(10, 14, 12)
     r.plat(26, 30, 12)
     r.box(34, 2, 37, 8)                  # шлюзовой затвор
+    r.plat(4, 8, 6)                      # полка под сводом (бочонок Гаша)
     entities = [
         {"type": "spawn", "id": "from_drains2", "x": 3, "y": 18},
         {"type": "spawn", "id": "from_deep", "x": 35, "y": 18},
@@ -142,6 +151,7 @@ def drains_3():
         {"type": "use", "id": "to_deep", "x": 36, "y": 18, "prompt": "prompt_enter", "prop": GATE,
          "then_room": "galleries_deep", "then_spawn": "from_drains", "if": "hookman_defeated"},
         prop("chain_l", 12, 11, "cage.png", chain=10),
+        {"type": "pickup", "id": "barrel_drains3", "x": 6, "y": 5, "icon": "barrel", "item": "gash_barrel", "message": "toast_barrel", "reach_with": "dash", "if": "seal:order"},
     ]
     save("drains_3", r, "drains", [6, 5],
          {"left": {"room": "drains_2", "spawn": "from_drains3"}}, entities,
@@ -420,6 +430,7 @@ def stacks_2():
         {"type": "anchor", "id": "g_5", "x": 64, "y": 8},
         floater("pages_1", 40, 12), floater("pages_2", 62, 12, hp=3),
         {"type": "pickup", "id": "reader_wax", "x": 72, "y": 18, "wax_max": 3, "message": "toast_wax_up"},
+        {"type": "pickup", "id": "miron_book", "x": 57, "y": 13, "icon": "book", "item": "miron_book", "message": "toast_miron_book", "reach_with": "dash,bell_call,thread", "if": "q_miron_noema"},
         {"type": "scripture", "id": "last_reader", "x": 74, "y": 18, "scripture": "scr_last_reader", "prop": LECTERN},
         {"type": "use", "id": "to_reading", "x": 77, "y": 18, "prompt": "prompt_enter", "prop": GATE,
          "then_room": "reading_rooms", "then_spawn": "from_halls"},

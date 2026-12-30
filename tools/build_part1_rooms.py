@@ -120,7 +120,7 @@ save({
   prop(48, LV + "lantern_small.json", oy=-130, chain=250),
   npc("villager_woman", 31, "part1_bark_woman", sprite=S + "npc/villager_woman/villager_woman.json"),
   insp("well", 43, "village_well"),
-  npc("villager_child", 46, "part1_bark_child", sprite=S + "npc/villager_child/villager_child.json"),
+  npc("villager_child", 46, "q_child_bells", sprite=S + "npc/villager_child/villager_child.json"),
   # Цистерны: до Колокола обычный путь, после — обрушен; новый проход открывается с поиском воды.
   {"type": "use", "id": "to_cisterns", "x": 52, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "cistern_halls", "then_spawn": "from_village", "if": "!" + BROKEN},
@@ -135,8 +135,8 @@ save({
   {"type": "use", "id": "to_lamphouse", "x": 67, "y": F, "prompt": "prompt_enter", "prop": S + "props/church/door_closed.png",
    "then_room": "lamp_1", "then_spawn": "from_village"},
   prop(70, LV + "house.png", z=-2),
-  npc("villager_old", 75, "part1_bark_old", "!seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
-  npc("villager_old_after", 75, "part3_08_bark_old_after", "seal_time_broken", sprite=S + "npc/villager_old/villager_old.json"),
+  # Старик: одна реплика на все части (перемены после печатей + поручение «Брат»).
+  npc("villager_old", 75, "q_old_brother", sprite=S + "npc/villager_old/villager_old.json"),
   prop(78, LV + "crate.png"), prop(79, LV + "barrel.png"),
   prop(82, LV + "lantern_big.json", oy=-110, chain=270),
  ]})

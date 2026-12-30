@@ -211,6 +211,16 @@
    "y": 5
   },
   {
+   "type": "pickup",
+   "id": "bub_galleries",
+   "x": 33,
+   "y": 7,
+   "icon": "bubenets",
+   "item": "bubenets",
+   "message": "toast_bubenets",
+   "reach_with": "-"
+  },
+  {
    "type": "prop",
    "id": "fungus_6",
    "x": 10,

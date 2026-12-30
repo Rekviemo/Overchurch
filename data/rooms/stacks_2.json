@@ -142,6 +142,17 @@
    "message": "toast_wax_up"
   },
   {
+   "type": "pickup",
+   "id": "miron_book",
+   "x": 57,
+   "y": 13,
+   "icon": "book",
+   "item": "miron_book",
+   "message": "toast_miron_book",
+   "reach_with": "dash,bell_call,thread",
+   "if": "q_miron_noema"
+  },
+  {
    "type": "scripture",
    "id": "last_reader",
    "x": 74,

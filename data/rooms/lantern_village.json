@@ -301,7 +301,7 @@
    "id": "villager_child",
    "x": 46,
    "y": 18,
-   "dialogue": "part1_bark_child",
+   "dialogue": "q_child_bells",
    "sprite": "res://assets/sprites/npc/villager_child/villager_child.json"
   },
   {
@@ -375,17 +375,7 @@
    "id": "villager_old",
    "x": 75,
    "y": 18,
-   "dialogue": "part1_bark_old",
-   "if": "!seal_time_broken",
-   "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
-  },
-  {
-   "type": "npc",
-   "id": "villager_old_after",
-   "x": 75,
-   "y": 18,
-   "dialogue": "part3_08_bark_old_after",
-   "if": "seal_time_broken",
+   "dialogue": "q_old_brother",
    "sprite": "res://assets/sprites/npc/villager_old/villager_old.json"
   },
   {

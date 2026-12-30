@@ -48,6 +48,7 @@ def aq_anchors():
     r = Room(48, 46)
     r.box(13, 30, 34, 31)                # первый ярус (ноги 29)
     r.box(22, 18, 31, 19)                # второй ярус (ноги 17)
+    r.plat(3, 10, 17)                    # полка за «глазом на шести»: семя (поручение Ивель)
     r.box(4, 6, 15, 7)                   # верхний уступ с гирей (ноги 5)
     ents = [
         {"type": "spawn", "id": "from_aq1", "x": 5, "y": 41},
@@ -67,6 +68,7 @@ def aq_anchors():
         {"type": "anchor", "id": "a_last", "x": 16, "y": 2, "on_if": "aq1_h9 aq2_h3", "hint": [[9, 1], [3, 2]]},
         sign("aq_note", 11, 41, "insp_aq_anchors"),
         weight("weight", 6, 5, "weight_aqueduct"),
+        {"type": "pickup", "id": "seed_aq", "x": 6, "y": 16, "icon": "seed", "item": "ivel_seed", "message": "toast_seed", "reach_with": "dash,bell_call,thread", "if": "seal:time", "reach_flags": "aq2_h6"},
     ]
     save("aq_anchors", r, "aqueduct", [-12, -2], {}, ents,
          "Водовод: три яруса, на каждый — Нитью по часовым закладкам. Луна (пол) 3/9, глаз (первый ярус) 6/3; "
@@ -128,11 +130,13 @@ def orangery_1():
     r.box(20, 12, 34, 18)                # грядка-стена посередине: обход поверху
     r.plat(14, 19, 13)
     r.plat(35, 40, 13)
+    r.plat(23, 31, 6)                    # подвесная полка над грядкой: семя (поручение Ивель)
     ents = [
         {"type": "spawn", "id": "from_gardens", "x": 3, "y": 18},
         {"type": "spawn", "id": "from_orangery2", "x": 52, "y": 18},
         {"type": "use", "id": "to_gardens", "x": 4, "y": 18, "prompt": "prompt_enter", "prop": DOOR,
          "then_room": "still_gardens", "then_spawn": "from_orangery"},
+        {"type": "pickup", "id": "seed_orangery1", "x": 27, "y": 5, "icon": "seed", "item": "ivel_seed", "message": "toast_seed", "reach_with": "dash,bell_call,thread,echo", "if": "seal:time"},
         {"type": "echo_stone", "id": "stone", "x": 8, "y": 18},
         {"type": "weight_plate", "id": "plate", "x": 12, "y": 18, "flag": "or1_plate", "w": 2},
         {"type": "gate", "id": "door", "x": 50, "y": 13, "w": 1, "h": 6, "open_if": "or1_plate", "solve_flag": "orangery1_solved"},
@@ -159,8 +163,11 @@ def orangery_2():
     r.box(51, 15, 53, 25)                # стена ниши с гирей
     r.clear(51, 21, 53, 25)
     r.box(54, 25, 55, 25)
+    r.plat(3, 9, 8)                      # полка под стеклом слева: семя, Нитью с подъёмника
     ents = [
         {"type": "spawn", "id": "from_orangery1", "x": 3, "y": 24},
+        {"type": "anchor", "id": "a_glass", "x": 12, "y": 3},
+        {"type": "pickup", "id": "seed_orangery2", "x": 5, "y": 7, "icon": "seed", "item": "ivel_seed", "message": "toast_seed", "reach_with": "dash,bell_call,thread,echo", "if": "seal:time"},
         {"type": "echo_stone", "id": "stone", "x": 8, "y": 25},
         {"type": "weight_plate", "id": "plate_lift", "x": 15, "y": 25, "flag": "or2_lift", "w": 2},
         {"type": "lift", "id": "lift", "x": 21, "y": 25, "w": 3, "to_y": 12, "mode": "ride", "speed": 3.5,

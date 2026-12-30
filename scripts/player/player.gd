@@ -223,7 +223,7 @@ func _physics_process(delta: float) -> void:
 		input_x = 0.0
 		want_jump = false
 		want_attack = false
-		if _heal_t >= HEAL_TIME:
+		if _heal_t >= _heal_time():
 			_heal_t = 0.0
 			Game.add_wax(-Game.WAX_HEAL)
 			Game.heal(1)
@@ -562,7 +562,7 @@ func _update_swing(delta: float) -> void:
 			# Воск — только за настоящее попадание по живому (не стена, не неуязвимый).
 			var hp_after: Variant = target.get("hp")
 			if hp_before is int and hp_after is int and int(hp_after) < int(hp_before) and not col.has_meta("breakable"):
-				Game.gain_wax(1)
+				Game.gain_wax(2 if Game.has_flag(&"perk_beads") else 1)
 			pogo = true
 			_hit_feedback(target, col)
 		elif col.has_meta("pogo"):
@@ -749,7 +749,7 @@ func _draw() -> void:
 		draw_line(chest + Vector2(0, 1), tgt, Color(0.62, 0.2, 0.24, 0.5), 1.0)
 	if _heal_t > 0.0:
 		# Воск собирается к груди: капли тянутся внутрь, огонёк растёт.
-		var k := _heal_t / HEAL_TIME
+		var k := _heal_t / _heal_time()
 		var c := Vector2(0, -body_size.y * 0.55)
 		for i in 6:
 			var ang := i * TAU / 6.0 + _heal_t * 3.0
@@ -786,6 +786,11 @@ func _draw_placeholder() -> void:
 ## Ближайшая закладка в пределах нити и прямой видимости (Vector2.INF — нет).
 ## Те, что впереди по взгляду, предпочтительнее.
 var _thread_pick: Node = null
+
+
+## Фитиль Гаша (поручение) ускоряет лечение.
+func _heal_time() -> float:
+	return HEAL_TIME * (0.55 if Game.has_flag(&"perk_wick") else 1.0)
 
 
 func thread_target() -> Vector2:

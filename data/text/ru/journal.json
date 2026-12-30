@@ -48,6 +48,24 @@
   {"id": "g_weight_orangery", "when": "saw_weight_door", "done": "weight_orangery", "room": "orangery_1",
    "title": "Гиря у садовника", "text": "Оранжерея — из Тихих садов, за деревьями."},
   {"id": "g_exit", "when": "exit_revealed", "done": ["ending_exit_chosen", "ending_keeper_chosen", "ending_liberation_chosen", "ending_last_page_chosen"], "room": "the_exit",
-   "title": "Дверь", "text": "Ведран нашёл край. За Вечным нефом — та самая дверь."}
+   "title": "Дверь", "text": "Ведран нашёл край. За Вечным нефом — та самая дверь."},
+  {"id": "g_q_bells", "when": "q_bub_started !q_bub_done", "done": "item:bubenets>=5", "room": "lower_galleries",
+   "title": "Пять бубенцов", "text": "Ребёнок привязал бубенцы к стенам, а стены уехали. Бубенцы звенят, когда рядом. Слушать в Нижних галереях, у фонарщиков, в шлюзе."},
+  {"id": "g_q_bells_back", "when": "item:bubenets>=5 !q_bub_done", "done": "q_bub_done", "room": "lantern_village",
+   "title": "Бубенцы — домой", "text": "Все пять звенят в кармане. Отнести ребёнку на площадь посёлка."},
+  {"id": "g_q_gash", "when": "q_gash_started !q_gash_done", "done": "item:gash_barrel>=3", "room": "drains_1",
+   "title": "Бочонки Гаша", "text": "Погреб Гаша съехал вместе с галереями. Три бочонка масла укатились в Сток, до самого шлюза."},
+  {"id": "g_q_gash_back", "when": "item:gash_barrel>=3 !q_gash_done", "done": "q_gash_done", "room": "lantern_village",
+   "title": "Масло — Гашу", "text": "Все три бочонка. Гаш обещал фитиль. Бесплатно."},
+  {"id": "g_q_miron", "when": "q_miron_asked !q_miron_noema", "done": "q_miron_noema", "room": "copyists_quarter",
+   "title": "Брат старика", "text": "Брат старика, Мирон, ушёл в Архив переписчиком и не писал. Спросить о нём у переписчиков."},
+  {"id": "g_q_miron_find", "when": "q_miron_noema !q_miron_done", "done": "item:miron_pen item:miron_book", "room": "stacks_2",
+   "title": "Перо и книга", "text": "Перо Мирона — на верхней полке певческой. Сам он ушёл с книгой в Стеллажи."},
+  {"id": "g_q_miron_back", "when": "item:miron_pen item:miron_book !q_miron_done", "done": "q_miron_done", "room": "lantern_village",
+   "title": "Отнести старику", "text": "Перо и книга Мирона. Старик сидит у фонаря в посёлке."},
+  {"id": "g_q_seeds", "when": "q_seed_started !q_seed_done", "done": "item:ivel_seed>=3", "room": "orangery_1",
+   "title": "Семена для Ивель", "text": "Ивель ждёт весны, а семян нет. Когда-то сажали в оранжерее; вода в водоводе тоже носила всякое."},
+  {"id": "g_q_seeds_back", "when": "q_seed_started item:ivel_seed>=3 !q_seed_done", "done": "q_seed_done", "room": "still_gardens",
+   "title": "Семена — в сад", "text": "Три семени. Ивель в Неподвижных садах."}
  ]
 }

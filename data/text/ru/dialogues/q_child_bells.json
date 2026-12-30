@@ -1,0 +1,27 @@
+{
+  "id": "q_child_bells",
+  "status": "draft",
+  "note": "Ребёнок на площади. Поручение «Бубенцы»: пять бубенцов по Храму, награда — неслышный бубенец (perk_listen). Старые реплики про потолок и крышу сохранены.",
+  "lines": [
+    {"speaker": "villager_child", "text": "Дзинь. Слышишь? Это не я. Это он сам.", "if_flag": "q_bub_done", "end": true},
+    {"speaker": "villager_child", "text": "Ты сверху. У тебя карманы большие?", "if_not_flag": "q_bub_started"},
+    {"speaker": "traveler", "text": "Смотря для чего.", "if_not_flag": "q_bub_started"},
+    {"speaker": "villager_child", "text": "Для бубенцов. У меня было пять. Я их к стенам привязал, чтобы слышать, где стены.", "if_not_flag": "q_bub_started"},
+    {"speaker": "villager_child", "text": "А стены уехали. С бубенцами.", "if_not_flag": "q_bub_started"},
+    {"speaker": "traveler_thought", "text": "Где-то в Храме звенят пять бубенцов. Уже кое-что.", "if_not_flag": "q_bub_started", "set_flag": "q_bub_started"},
+    {"speaker": "villager_child", "text": "Найдёшь — неси. Они звенят, когда близко. Только не топай.", "if_not_flag": "q_bub_started", "end": true},
+    {"speaker": "", "text": "", "if": "item:bubenets>=5", "goto": "give"},
+    {"speaker": "villager_child", "text": "Принёс? Мало. Их пять, я считал.", "if": "item:bubenets", "end": true},
+    {"speaker": "villager_child", "text": "Поменялось всё! Теперь из нашего дома можно попасть прямо на крышу Подворья! Это лучший день!", "if_flag": "seal_order_broken", "end": true},
+    {"speaker": "villager_child", "text": "А правда, что сверху потолок такой высокий, что его не видно?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Правда.", "goto": "yes"}, {"text": "Неправда.", "goto": "no"}]},
+    {"speaker": "villager_child", "text": "Врёшь. Так не бывает.", "label": "yes", "end": true},
+    {"speaker": "villager_child", "text": "Я так и знал. Взрослые всегда сочиняют.", "label": "no", "end": true},
+    {"speaker": "villager_child", "text": "Пять! Дай посчитаю.", "label": "give"},
+    {"speaker": "", "text": "Он раскладывает бубенцы на ладони и трогает каждый пальцем, будто проверяет, тёплые ли."},
+    {"speaker": "villager_child", "text": "Этот от фонарщиков. Этот мокрый — значит, из шлюза. А этот вообще не помню откуда."},
+    {"speaker": "villager_child", "text": "На. Шестой. Самый маленький, его не слышно."},
+    {"speaker": "traveler", "text": "Зачем мне бубенец, которого не слышно?"},
+    {"speaker": "villager_child", "text": "Он не звенит. Он слушает. Привяжи — и услышишь, где спрятано.", "set_flag": ["q_bub_done", "perk_listen"], "events": [{"type": "take_all", "id": "bubenets"}, {"type": "toast", "key": "perk_listen_toast"}], "end": true}
+  ]
+}

@@ -2024,3 +2024,135 @@ func sc_relics3() -> void:
 	await _frames(120)
 	_check(world.room.get_node("loft_door")._opened, "часовня: дверь на хоры открылась тремя гирями")
 
+
+
+# ---------------------------------------------------------------- поручения жителей
+
+## Встать, Нить в сторону dir с удержанием хода, проверить, что встал на ряд ног feet.
+func _thread_hop(x: int, y: int, dir: int, feet: int, what: String) -> void:
+	var p := world.player
+	p.reset_state(_ft(x, y))
+	p.facing = dir
+	await _frames(10)
+	_hold("move_right" if dir > 0 else "move_left")
+	await _press("thread", 2)
+	await _frames(70)
+	_release_all()
+	await _frames(30)
+	_check(_cell(p.position).y <= feet + 1 and p.is_on_floor(), "%s (%s)" % [what, _cell(p.position)])
+
+var _talk_pick := ""
+
+
+func _on_talk_line(_line: Dictionary, choices: Array) -> void:
+	var pick := 0
+	for i in choices.size():
+		if _talk_pick != "" and String(choices[i].get("text", "")).contains(_talk_pick):
+			pick = i
+	await get_tree().process_frame
+	if Dialogue.is_active():
+		Dialogue.advance(pick)
+
+
+## Разговор целиком: на выборе берёт вариант, где есть текст pick (иначе первый).
+func _talk(id: String, pick: String = "") -> void:
+	_talk_pick = pick
+	Dialogue.line_shown.connect(_on_talk_line)
+	Dialogue.start(id)
+	var guard := 0
+	while Dialogue.is_active() and guard < 60 * 30:
+		await _frames(1)
+		guard += 1
+	Dialogue.line_shown.disconnect(_on_talk_line)
+	await _frames(2)
+
+
+## Взять предмет поручения: встать на его место.
+func _grab(room_id: String, spawn: String, pid: String) -> void:
+	await _go(room_id, spawn)
+	var n: Node = world.room.get_node_or_null(pid)
+	if n == null or not n.visible:
+		_check(false, "%s: предмет %s на месте" % [room_id, pid])
+		return
+	world.player.reset_state((n as Node2D).position + Vector2(-3 * 16, 0))
+	await _frames(20)
+	await _shot("quest_" + pid)
+	world.player.reset_state((n as Node2D).position)
+	await _frames(20)
+	_check(world.room.get_node_or_null(pid) == null, "%s: %s подобран" % [room_id, pid])
+
+
+func sc_quests() -> void:
+	for a in [&"dash", &"bell_call", &"thread"]:
+		Game.grant_ability(a)
+	await _go("lantern_village", "from_galleries")
+	# --- Ребёнок: пять бубенцов.
+	await _talk("q_child_bells")
+	_check(Game.has_flag(&"q_bub_started"), "ребёнок: поручение взято")
+	await _grab("lower_galleries", "from_village", "bub_galleries")
+	await _go("lamp_1", "from_village")
+	await _thread_hop(30, 17, 1, 7, "фонарщики: Нитью с пола на высокий уступ")
+	_hold("move_right")
+	await _frames(40)
+	_release_all()
+	_check(world.room.get_node_or_null("bub_lamp1") == null, "фонарщики: бубенец на уступе подобран")
+	await _grab("lamp_2", "from_lamp1", "bub_lamp2")
+	await _go("lamp_3", "from_lamp2")
+	var cup: Node = world.room.get_node("cupboard")
+	Game.set_flag(&"lamp3_red", false)
+	await _frames(30)
+	_check(not bool(cup.get("_open")), "фонарная: шкафчик закрыт, пока красный глаз тёмен")
+	Game.set_flag(&"lamp3_red")
+	await _frames(2)
+	_check(bool(cup.get("_open")), "фонарная: красный глаз открывает шкафчик")
+	await _grab("lamp_3", "from_lamp2", "bub_lamp3")
+	await _go("drains_sluice", "from_drains3")
+	Game.set_flag(&"sluice_top")
+	Game.set_flag(&"sluice_shut")
+	await _frames(30)
+	await _thread_hop(36, 7, 1, 7, "шлюз: Нитью с карниза языка на дальний карниз")
+	_hold("move_right")
+	await _frames(60)
+	_release_all()
+	_check(world.room.get_node_or_null("bub_sluice") == null, "шлюз: бубенец на дальнем карнизе подобран")
+	_check(Game.item_count(&"bubenets") == 5, "бубенцов пять (%d)" % Game.item_count(&"bubenets"))
+	await _go("lantern_village", "from_galleries")
+	await _talk("q_child_bells")
+	_check(Game.has_flag(&"perk_listen") and Game.item_count(&"bubenets") == 0, "ребёнок: бубенцы отданы, «Ухо» получено")
+
+	# --- Гаш: три бочонка (после печати Порядка).
+	Game.break_seal(&"order")
+	Game.set_flag(&"seal_order_broken")
+	await _talk("part1_10_gash_after", "найду")
+	_check(Game.has_flag(&"q_gash_started"), "Гаш: поручение взято")
+	await _grab("drains_1", "from_galleries", "barrel_drains1")
+	await _grab("drains_2", "from_drains1", "barrel_drains2")
+	await _grab("drains_3", "from_drains2", "barrel_drains3")
+	await _go("lantern_village", "from_galleries")
+	await _talk("part1_10_gash_after")
+	_check(Game.has_flag(&"perk_wick") and world.player.call("_heal_time") < 0.6, "Гаш: фитиль, лечение быстрее")
+
+	# --- Старик и Ноэма: брат Мирон.
+	await _talk("q_old_brother")
+	_check(Game.has_flag(&"q_miron_asked"), "старик: рассказал о брате")
+	await _talk("part2_02_noema", "Мирон")
+	_check(Game.has_flag(&"q_miron_noema"), "Ноэма: рассказала, где перо и книга")
+	await _grab("copyists_choir", "from_quarter", "miron_pen")
+	await _grab("stacks_2", "from_stacks1", "miron_book")
+	await _talk("q_old_brother")
+	_check(Game.has_flag(&"perk_beads") and not Game.has_item(&"miron_book"), "старик: чётки получены")
+
+	# --- Ивель: семена (после печати Времени).
+	Game.break_seal(&"time")
+	Game.set_flag(&"seal_time_broken")
+	await _talk("part3_05_ivel_autumn")
+	_check(Game.has_flag(&"q_seed_started"), "Ивель: просит семена")
+	await _grab("orangery_1", "from_gardens", "seed_orangery1")
+	await _grab("orangery_2", "from_orangery1", "seed_orangery2")
+	await _grab("aq_anchors", "from_aq1", "seed_aq")
+	var hp := Game.max_health
+	await _talk("part3_05_ivel_autumn")
+	_check(Game.max_health == hp + 1 and Game.has_flag(&"q_seed_done"), "Ивель: яблоко, +1 к здоровью")
+	await _talk("part3_05_ivel_autumn")
+	_check(Game.max_health == hp + 1, "Ивель: повторный разговор награду не даёт")
+

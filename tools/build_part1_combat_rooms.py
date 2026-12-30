@@ -173,6 +173,8 @@ def lower_galleries():
         {"type": "pickup", "id": "hollow_vessel", "x": 57, "y": 31, "max_health": 1, "message": "toast_health_up"},
         {"type": "scripture", "id": "quarry_tally", "x": 53, "y": 31, "scripture": "scr_quarry_tally", "prop": LECTERN},
         wisp("wisp_1", 34, 5),
+        # Поручение ребёнка: бубенец на верхних мостках, рядом со свечным огоньком.
+        {"type": "pickup", "id": "bub_galleries", "x": 33, "y": 7, "icon": "bubenets", "item": "bubenets", "message": "toast_bubenets", "reach_with": "-"},
         fungus("fungus_6", 10, 13), fungus("fungus_7", 42, 13),
         {"type": "gate", "id": "order_gate", "x": 80, "y": 14, "w": 2, "h": 4, "open_if": "seal:order"},
         {"type": "door", "id": "upper_passage", "x": 76, "y": 17, "target_room": "galleries_deep",

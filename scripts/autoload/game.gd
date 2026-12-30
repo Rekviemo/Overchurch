@@ -263,7 +263,7 @@ func has_flag(flag: StringName) -> bool:
 	return bool(flags.get(flag, false))
 
 
-## Условия: "flag", "!flag", "ability:x", "!ability:x", "item:x", "seal:order". Пустая строка — истина.
+## Условия: "flag", "!flag", "ability:x", "!ability:x", "item:x", "item:x>=3", "seal:order". Пустая строка — истина.
 ## Несколько условий через пробел или запятую — все должны выполняться.
 func check_condition(cond: String) -> bool:
 	for part in cond.replace(",", " ").split(" ", false):
@@ -273,7 +273,13 @@ func check_condition(cond: String) -> bool:
 		if p.begins_with("ability:"):
 			ok = has_ability(StringName(p.substr(8)))
 		elif p.begins_with("item:"):
-			ok = has_item(StringName(p.substr(5)))
+			# item:x — есть хоть один; item:x>=3 — не меньше трёх.
+			var it := p.substr(5)
+			if it.contains(">="):
+				var kv := it.split(">=")
+				ok = item_count(StringName(kv[0])) >= int(kv[1])
+			else:
+				ok = has_item(StringName(it))
 		elif p.begins_with("seal:"):
 			ok = is_seal_broken(StringName(p.substr(5)))
 		else:
@@ -335,6 +341,10 @@ func take_item(id: StringName, count: int = 1) -> void:
 
 func has_item(id: StringName) -> bool:
 	return int(inventory.get(id, 0)) > 0
+
+
+func item_count(id: StringName) -> int:
+	return int(inventory.get(id, 0))
 
 
 func set_ui_hidden(value: bool) -> void:

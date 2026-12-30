@@ -237,6 +237,18 @@ func _do_event(ev: Dictionary) -> void:
 			Game.give_item(StringName(str(ev.get("id", ""))))
 		"take_item":
 			Game.take_item(StringName(str(ev.get("id", ""))))
+		"take_all":
+			var tid := StringName(str(ev.get("id", "")))
+			Game.take_item(tid, Game.item_count(tid))
+		"max_health_up":
+			Game.set_max_health(Game.max_health + int(ev.get("n", 1)))
+			_reward_toast("reward_health")
+		"wax_max_up":
+			Game.wax_max += int(ev.get("n", 3))
+			Game.set_wax(Game.wax_max)
+			_reward_toast("reward_wax")
+		"toast":
+			_reward_toast(str(ev.get("key", "")))
 		"break_seal":
 			Game.break_seal(StringName(str(ev.get("id", ""))))
 		"hide_ui":
@@ -256,6 +268,12 @@ func _do_event(ev: Dictionary) -> void:
 			await Screen.backdrop(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
 		_:
 			event_fired.emit(ev)
+
+
+func _reward_toast(key: String) -> void:
+	var w: Node = get_tree().get_first_node_in_group("world")
+	if w and w.has_method("toast"):
+		w.call("toast", ui(key), 4.0)
 
 
 func _label_index(label: String) -> int:

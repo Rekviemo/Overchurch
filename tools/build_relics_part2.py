@@ -88,12 +88,14 @@ def copyists_choir():
     r.plat(38, 44, 16)
     r.box(2, 9, 10, 10)                  # верхняя галерея слева (ноги 8)
     r.plat(12, 16, 11)
+    r.plat(40, 45, 6)                    # полка под сводом: перо Мирона (поручение старика)
     ents = [
         {"type": "spawn", "id": "from_quarter", "x": 42, "y": 25},
         {"type": "use", "id": "to_quarter", "x": 44, "y": 25, "prompt": "prompt_enter",
          "prop": "res://assets/sprites/props/church/door_closed.png",
          "then_room": "copyists_quarter", "then_spawn": "from_choir"},
         {"type": "music_box", "id": "box", "x": 38, "y": 25, "melody": "hymn"},
+        {"type": "pickup", "id": "miron_pen", "x": 43, "y": 5, "icon": "book", "item": "miron_pen", "message": "toast_miron_pen", "reach_with": "dash,bell_call", "if": "q_miron_noema"},
         {"type": "melody", "id": "hymn", "x": 24, "y": 25, "sequence": [4, 1, 3, 0, 2], "flag": "choir_hymn"},
         {"type": "tone_bell", "id": "b0", "x": 11, "y": 19, "note": 0, "melody": "hymn", "hang": 1},
         {"type": "tone_bell", "id": "b1", "x": 33, "y": 9, "note": 1, "melody": "hymn", "hang": 1},

@@ -46,6 +46,7 @@ def lamp_1():
     r.plat(14, 19, 9)                    # площадка у верхнего зеркала
     r.box(32, 19, 35, 20)                # яма под ящик (2 в глубину)
     r.clear(32, 19, 35, 20)
+    r.box(36, 8, 45, 9)                  # высокий уступ с бубенцом (Нитью, после печати Памяти)
     ents = [
         {"type": "spawn", "id": "from_village", "x": 4, "y": 17},
         {"type": "spawn", "id": "from_lamp2", "x": 44, "y": 18},
@@ -58,6 +59,8 @@ def lamp_1():
         {"type": "crate", "id": "crate", "x": 26, "y": 18},
         {"type": "beam_target", "id": "eye", "x": 41, "y": 17, "flag": "lamp1_lit", "mode": "latch"},
         {"type": "gate", "id": "door", "x": 44, "y": 14, "w": 1, "h": 5, "open_if": "lamp1_lit", "solve_flag": "lamp1_solved"},
+        {"type": "anchor", "id": "a_ledge", "x": 33, "y": 3},
+        {"type": "pickup", "id": "bub_lamp1", "x": 42, "y": 7, "icon": "bubenets", "item": "bubenets", "message": "toast_bubenets", "reach_with": "dash,bell_call,thread"},
         {"type": "scripture", "id": "lamp_ledger", "x": 18, "y": 8, "scripture": "scr_lamp_ledger", "prop": LECTERN},
         prop("crate_a", 38, 18, LV + "crate.png"),
         prop("barrel", 10, 18, LV + "barrel.png"),
@@ -83,6 +86,7 @@ def lamp_2():
     r.box(47, 25, 53, 25)                # приступок справа
     r.plat(15, 25, 14)                   # полка главного зеркала (ноги 13)
     r.box(2, 13, 4, 13)                  # кронштейн фонаря
+    r.plat(35, 39, 11)                   # полка над подъёмником (бубенец)
     ents = [
         {"type": "spawn", "id": "from_lamp1", "x": 3, "y": 24},
         {"type": "spawn", "id": "from_lamp3", "x": 51, "y": 24},
@@ -99,6 +103,7 @@ def lamp_2():
         {"type": "lift", "id": "counter", "x": 32, "y": 25, "w": 4, "to_y": 16, "mode": "ride",
          "on_if": "lamp2_plate", "speed": 3.0},
         sign("glass_note", 44, 25, "insp_lamp_glass"),
+        {"type": "pickup", "id": "bub_lamp2", "x": 37, "y": 10, "icon": "bubenets", "item": "bubenets", "message": "toast_bubenets", "reach_with": "dash"},
         prop("bench", 46, 25, LV + "workbench.png"),
         {"type": "prop", "id": "lantern", "x": 28, "y": 4, "sprite": LV + "lantern_small.json", "oy": -10, "chain": 40},
     ]
@@ -128,6 +133,7 @@ def lamp_3():
     r.plat(36, 42, 20)                   # ступень с пола справа
     r.box(2, 7, 9, 8)                    # ниша с языком (ноги 6), за дверью
     r.plat(11, 15, 11)                   # уступ перед нишей
+    r.box(42, 3, 45, 3)                  # шкафчик над дальней площадкой: открыт, пока горит красный
     ents = [
         {"type": "spawn", "id": "from_lamp2", "x": 3, "y": 24},
         {"type": "light_beam", "id": "lamp_a", "x": 3, "y": 12, "dir": "right"},
@@ -146,6 +152,8 @@ def lamp_3():
         {"type": "gate", "id": "door", "x": 10, "y": 3, "w": 1, "h": 4, "open_if": "lamp3_a lamp3_b !lamp3_red",
          "solve_flag": "lamp3_solved"},
         tongue("tongue", 4, 6, "tongue_lamp"),
+        {"type": "gate", "id": "cupboard", "x": 42, "y": 4, "w": 1, "h": 4, "open_if": "lamp3_red"},
+        {"type": "pickup", "id": "bub_lamp3", "x": 44, "y": 7, "icon": "bubenets", "item": "bubenets", "message": "toast_bubenets", "reach_with": "dash"},
         {"type": "scripture", "id": "lamp_last", "x": 8, "y": 25, "scripture": "scr_lamp_last", "prop": LECTERN},
         sign("tower_note", 26, 14, "insp_lamp_tower"),
     ]
@@ -172,6 +180,7 @@ def drains_sluice():
     r.plat(34, 38, 31)                   # мостик посреди колодца
     r.box(31, 8, 37, 8)                  # карниз под сводом: язык
     r.box(20, 2, 26, 5)                  # свод с решётками (декор)
+    r.box(48, 8, 57, 9)                  # дальний карниз (бубенец): с карниза языка — Нитью
     ents = [
         {"type": "spawn", "id": "from_drains3", "x": 5, "y": 9},
         {"type": "use", "id": "to_drains3", "x": 3, "y": 9, "prompt": "prompt_enter", "prop": GATE,
@@ -183,6 +192,8 @@ def drains_sluice():
         {"type": "switch", "id": "valve_low", "x": 52, "y": 31, "flag": "sluice_shut", "mark": "▼"},
         sign("sluice_board", 7, 9, "insp_sluice_board"),
         tongue("tongue", 34, 7, "tongue_drains"),
+        {"type": "anchor", "id": "a_far", "x": 46, "y": 3},
+        {"type": "pickup", "id": "bub_sluice", "x": 55, "y": 7, "icon": "bubenets", "item": "bubenets", "message": "toast_bubenets", "reach_with": "dash,bell_call,thread"},
         fungus("f1", 4, 9), fungus("f2", 55, 31), fungus("f3", 8, 35),
         prop("cage", 23, 6, "cage.png", chain=30),
     ]

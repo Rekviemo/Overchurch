@@ -76,6 +76,9 @@ const ALLOW := {
 	"bindery_2|from_arena|door:to_stacks": "только Нитью, после печати Памяти",
 	"bindery_2|rest_bench|door:to_stacks": "только Нитью, после печати Памяти",
 	"bindery_2|from_pages|door:to_stacks": "только Нитью, после печати Памяти",
+	# Бубенец в шлюзе: с карниза языка (полная вода, доска) — Нитью. Воду поиск не знает,
+	# путь проходит бот playtest quests.
+	"drains_sluice|quest|bub_sluice": "вода и доска — проверяет playtest quests",
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
@@ -90,6 +93,7 @@ var _bad: Dictionary = {}       # клон -> true (ранен шипами/пр
 var _exit_hit: Dictionary = {}  # клон -> "exit:left" и т.п.
 var _lifts: Array = []          # [A, B, полуширина]
 var _switches: Array = []       # [точка, флаг]
+var _quest: Array = []          # предметы поручений: [id, точка, способности, точка появления]
 
 
 ## Подъёмник = две остановки (односторонние площадки) и переезд между ними.
@@ -148,6 +152,12 @@ func _ready() -> void:
 
 
 func _abilities_for(id: String) -> Array:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("abil="):
+			var r: Array = []
+			for x in a.substr(5).split(",", false):
+				r.append(StringName(x))
+			return r
 	if id in PART4:
 		return [&"dash", &"bell_call", &"thread", &"echo"]
 	if id in PART3:
@@ -173,6 +183,7 @@ func _check_room(id: String) -> void:
 	add_child(room)
 	_lifts.clear()
 	_switches.clear()
+	_quest.clear()
 	for c in room.get_children():
 		if id in BREAK_ON_PATH and String(c.name).begins_with("breakable_"):
 			c.queue_free()
@@ -188,6 +199,8 @@ func _check_room(id: String) -> void:
 			_add_echo_plank(dd)
 		elif ty == "switch":
 			_switches.append([WorldConst.tile_feet(int(dd["x"]), int(dd["y"])), StringName(String(dd.get("flag", "")))])
+		if ty == "pickup" and dd.has("reach_with"):
+			_quest.append([String(dd.get("id", c.name)), (c as Node2D).position, String(dd["reach_with"]), String(dd.get("reach_from", "")), String(dd.get("reach_flags", ""))])
 		if ty in REMOVE_TYPES:
 			c.queue_free()
 	await get_tree().physics_frame
@@ -213,8 +226,78 @@ func _check_room(id: String) -> void:
 				fail += 1
 				print("REACH FAIL %s: от %s не дойти до %s" % [id, sp, tg])
 		print("REACH %s от %s: %s" % [id, sp, ", ".join(PackedStringArray(reached.keys()))])
+	await _check_quest(id, spawns)
 	room.queue_free()
 	await get_tree().physics_frame
+
+
+## Предметы поручений: с их способностями дойти до каждого от первой (или заданной) точки появления.
+func _check_quest(id: String, spawns: Dictionary) -> void:
+	for q in _quest:
+		var qk := "%s|quest|%s" % [id, q[0]]
+		if ALLOW.has(qk):
+			ok += 1
+			print("REACH skip %s: %s" % [qk, ALLOW[qk]])
+			continue
+		for a in String(q[2]).split(",", false):
+			if a != "-":
+				Game.grant_ability(StringName(a))
+		if String(q[2]).contains("bell_call"):
+			for c in room.get_children():
+				if String(c.name).begins_with("breakable_"):
+					c.queue_free()
+			await get_tree().physics_frame
+		for f in String(q[4]).split(" ", false):
+			Game.set_flag(StringName(f))
+		var sp: String = q[3] if q[3] != "" else String(spawns.keys()[0])
+		var seen := await _explore_seen(spawns[sp])
+		var at: Vector2 = q[1]
+		var got := false
+		for k in seen:
+			var p := Vector2(k) * T
+			if absf(p.x - at.x) < 1.5 * T and at.y > p.y - 7.0 * T and at.y < p.y + 0.6 * T:
+				got = true
+				break
+		if got:
+			ok += 1
+			print("REACH %s: предмет %s достаётся (%s)" % [id, q[0], q[2]])
+		else:
+			fail += 1
+			print("REACH FAIL %s: от %s не достать предмет %s (%s)" % [id, sp, q[0], q[2]])
+
+
+## Поиск мест по всем состояниям переключателей (без учёта целей).
+func _explore_seen(start: Vector2) -> Dictionary:
+	var all := {}
+	var base := {}
+	for sw in _switches:
+		base[sw[1]] = PRESET.get(room.room_id, []).has(String(sw[1]))
+	var states: Array = [[base, [start]]]
+	var done := {}
+	var dummy := {}
+	while not states.is_empty():
+		var st: Array = states.pop_front()
+		var flags: Dictionary = st[0]
+		var key := str(flags)
+		if done.has(key):
+			continue
+		for f in flags:
+			Game.set_flag(f, bool(flags[f]))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var seen := await _explore_positions(st[1], dummy)
+		done[key] = true
+		all.merge(seen)
+		for sw in _switches:
+			var spos: Vector2 = sw[0]
+			for k in seen:
+				var p: Vector2 = Vector2(k) * T
+				if absf(p.x - spos.x) < 2.5 * T and p.y - spos.y > -T and p.y - spos.y < 6.0 * T:
+					var nf := flags.duplicate()
+					nf[sw[1]] = not bool(flags[sw[1]])
+					states.append([nf, [p]])
+					break
+	return all
 
 
 ## Цели комнаты: выходы по краям и двери (по положению ступней у двери).
