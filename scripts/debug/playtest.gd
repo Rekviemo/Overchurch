@@ -1479,3 +1479,58 @@ func sc_npc_look() -> void:
 				await _shot("npc_%s_%d" % [rid, k])
 				k += 1
 	_check(k > 0, "жители сняты: %d" % k)
+
+
+## Часовой ход: бот ставит три стопора, в окне заклинивания бьёт ядро.
+func sc_clockwork_watch() -> void:
+	await _go("chapel_2", "from_chapel")
+	var boss: Node2D = world.room.get_node_or_null("pendulum")
+	_check(boss != null, "Часовой ход на месте")
+	if boss == null:
+		return
+	Game.set_flag(&"pendulum_met")
+	world.player.position = Vector2(10 * WorldConst.TILE, world.player.position.y)
+	var seen := {}
+	var phases := {}
+	var jams := 0
+	var hurt := 0
+	var last := ""
+	for i in 60 * 300:
+		await _frames(1)
+		if Game.health < Game.max_health:
+			hurt += Game.max_health - Game.health
+			Game.set_health(Game.max_health)
+		if boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE:
+			break
+		if boss.stage != BossBase.Stage.FIGHT:
+			continue
+		var an: String = boss.A.keys()[boss.act]
+		phases[boss.phase] = true
+		var key := "%s_p%d" % [an, boss.phase]
+		if key != last:
+			last = key
+			if an == "JAM":
+				jams += 1
+			if not seen.has(key):
+				seen[key] = true
+				print("  t=%.1f %s hp=%d" % [i / 60.0, key, boss.hp])
+				await _frames(20)
+				await _shot("clockwork_" + key)
+		if an == "RUN" and i % 200 == 100:
+			for p in boss._pins:
+				p.take_hit(1, boss.global_position)
+				await _frames(30)
+		if an == "JAM" and i % 15 == 0:
+			boss.take_hit(1, boss.global_position)
+	print("  заклиниваний: %d, урона по путнику: %d" % [jams, hurt])
+	for k in 300:
+		if Dialogue.is_active():
+			Dialogue.advance(0)
+		await _frames(4)
+		if k > 60 and not Dialogue.is_active():
+			break
+	_check(boss.stage == BossBase.Stage.DEAD or boss.stage == BossBase.Stage.GONE, "Часовой ход остановлен")
+	_check(phases.has(3), "три фазы")
+	_check(jams >= 3, "нужно несколько заклиниваний (%d)" % jams)
+	await _frames(60)
+	await _shot("clockwork_stopped")

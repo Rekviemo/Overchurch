@@ -121,8 +121,8 @@
   "binder_bark_phase2": "Тут подтянем...",
   "binder_bark_phase3": "Сиди смирно!",
   "binder_bark_close": "Закрываю.",
-  "pendulum_bark_phase2": "Без четверти.",
-  "pendulum_bark_phase3": "Обратно!",
+  "pendulum_bark_phase2": "БОМ.",
+  "pendulum_bark_phase3": "Тик-так-тик— так.",
   "threshold_bark_phase2": "Почему?",
   "threshold_bark_phase3": "Все?",
   "nameless_bark_phase2": "Перекличка.",
@@ -153,5 +153,7 @@
   "slot_overwrite": "перезаписать",
   "toast_rested_slot": "Силы восстановлены. Сохранено в ячейку {slot}.",
   "toast_rested_nosave": "Силы восстановлены. Путь не сохранён.",
-  "difficulty_title": "Сложность"
+  "difficulty_title": "Сложность",
+  "pause_play_time": "В пути: {time}",
+  "clockwork_jammed": "Ход заклинило!"
 }

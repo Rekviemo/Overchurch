@@ -169,7 +169,8 @@ for ev, w in sorted(scene_events.items()):
             errors.append(f"событие сцены '{ev}' ({w}) никто не ловит")
 
 for u, w in waits.items():
-    if f'notify("{u}")' not in allcode and f"notify(\"{u}\")" not in allcode:
+    dyn = u.endswith("_done") and '+ "_done")' in allcode and f'"{u[:-5]}"' in allcode
+    if not dyn and f'notify("{u}")' not in allcode and f"notify(\"{u}\")" not in allcode:
         errors.append(f"wait until '{u}' ({w}): никто не зовёт Dialogue.notify")
 
 # --- достижимость

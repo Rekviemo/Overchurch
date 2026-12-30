@@ -66,7 +66,7 @@ const ALLOW := {
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
-	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap", "boss_nameless", "ambush",
+	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap", "boss_nameless", "ambush", "boss_clockwork",
 	"bell_warden", "final_trial", "lift", "switch"]
 
 var ok := 0

@@ -542,26 +542,29 @@ def chapel_1():
 
 
 def chapel_2():
-    """Часы: арена Маятника. После победы — дверь на хоры к Певчему."""
-    r = Room(40, 23)
-    r.clear(0, 14, 1, 18)
-    r.plat(3, 7, 13)
-    r.plat(33, 37, 13)
+    """Часы: арена Часового хода — машины во всю стену, которая держит время Храма.
+    После победы — дверь на хоры к Певчему."""
+    r = Room(56, 30)
+    r.clear(0, 21, 1, 25)
+    r.plat(7, 13, 21)                    # мостки со стопором слева (ноги y=20)
+    r.plat(43, 49, 21)                   # и справа
     entities = [
-        {"type": "spawn", "id": "from_chapel", "x": 3, "y": 18},
-        {"type": "spawn", "id": "from_loft", "x": 35, "y": 18},
-        {"type": "gate", "id": "arena_gate", "x": 2, "y": 11, "w": 1, "h": 8, "open_if": "!pendulum_fight"},
-        {"type": "boss_pendulum", "id": "pendulum", "x": 20, "y": 18, "flag": "pendulum", "hp": 24, "pivot_h": 15,
-         "speaker": "pendulum", "sprite": "res://assets/sprites/enemies/pendulum/pendulum.json",
-         "arena": [3, 37], "start_x": 6, "start_event": "boss_pendulum_start",
+        {"type": "spawn", "id": "from_chapel", "x": 3, "y": 25},
+        {"type": "spawn", "id": "from_loft", "x": 52, "y": 25},
+        {"type": "gate", "id": "arena_gate", "x": 2, "y": 18, "w": 1, "h": 8, "open_if": "!pendulum_fight"},
+        {"type": "boss_clockwork", "id": "pendulum", "x": 28, "y": 25, "flag": "pendulum", "hp": 42,
+         "speaker": "pendulum", "pins": [[-18, -6], [18, -6], [0, 0]],
+         "arena": [3, 52], "start_x": 8, "start_event": "boss_pendulum_start",
          "dialogue_before": "exp6_pendulum_before", "dialogue_after": "exp6_pendulum_after",
          "fade_event": "pendulum_stops"},
-        {"type": "use", "id": "to_loft", "x": 36, "y": 18, "prompt": "prompt_enter", "prop": NAVE_DOOR,
+        {"type": "use", "id": "to_loft", "x": 53, "y": 25, "prompt": "prompt_enter", "prop": NAVE_DOOR,
          "then_room": "singer_loft", "then_spawn": "from_nave", "if": "pendulum_defeated"},
     ]
-    save("chapel_2", r, "chapel", [-9, -5],
+    save("chapel_2", r, "chapel", [-9, -6],
          {"left": {"room": "chapel_1", "spawn": "from_arena"}}, entities,
-         "Часы: подбосс Маятник (ось над серединой, качается через всю арену). После победы дверь на хоры.",
+         "Часы: подбосс Часовой ход (машина во всю стену: маятник-лезвие, зубья из пола, молоты, стрелка). "
+         "Уязвим, только когда все три стопора (мостки слева и справа, пол под маятником) поставлены разом. "
+         "После победы дверь на хоры.",
          background="#18171d", parallax=ARCHIVE_BG)
 
 

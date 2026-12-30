@@ -7,6 +7,8 @@ var _menu: MenuList
 var _settings: SettingsPanel
 
 
+var _time: Label
+
 func _ready() -> void:
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -30,6 +32,12 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color("b89b5e"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
+	_time = Label.new()
+	_time.add_theme_font_override("font", Fonts.quote_bold())
+	_time.add_theme_font_size_override("font_size", 12)
+	_time.add_theme_color_override("font_color", Color("8a8270"))
+	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_time)
 	_menu = MenuList.new()
 	_menu.font = Fonts.quote_bold()
 	_menu.font_size = 16
@@ -70,6 +78,8 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	var m := int(Game.play_time / 60.0)
+	_time.text = Dialogue.ui("pause_play_time", {"time": "%d:%02d" % [m / 60, m % 60]})
 	_menu.selected = 0
 	_menu.set_items(_items())
 	_menu.visible = true

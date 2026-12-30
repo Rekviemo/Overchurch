@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cpp0gkavusgty"
+path="res://.godot/imported/Epopee du Voyageur.mp3-3542d9b96a5d180507b5ac5db28cbb13.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Epopee du Voyageur.mp3"
+dest_files=["res://.godot/imported/Epopee du Voyageur.mp3-3542d9b96a5d180507b5ac5db28cbb13.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
