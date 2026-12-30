@@ -190,6 +190,8 @@ func spawn(node: Node2D) -> void:
 
 ## Касание тела босса ранит, пока тело видно и уязвимо.
 func set_contact(on: bool) -> void:
+	if _contact == null:   # побеждённый босс (GONE): тела нет
+		return
 	_contact.set_deferred("collision_layer", WorldConst.LAYER_ENEMIES if on else 0)
 
 

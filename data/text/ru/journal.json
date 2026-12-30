@@ -39,6 +39,14 @@
    "title": "Тихие сады", "text": "За читальными залами Архива открылся проход в сады, где время стоит."},
   {"id": "g_singer", "when": "knows_last_singer", "done": "seal_time_broken", "room": "singer_loft",
    "title": "Последний певчий", "text": "Третья печать — песня. Певчий на хорах за Вечным нефом."},
+  {"id": "g_weights", "when": "saw_weight_door", "done": "weight_aqueduct weight_chapel weight_orangery", "room": "chapel_2",
+   "title": "Три гири", "text": "Дверь на хоры висит на трёх крюках. Гири с больших часов сняли и разнесли — так написано у двери."},
+  {"id": "g_weight_aq", "when": "saw_weight_door", "done": "weight_aqueduct", "room": "aq_anchors",
+   "title": "Гиря в водоводе", "text": "Водовод — из Акведука, дверь недалеко от входа из садов."},
+  {"id": "g_weight_chapel", "when": "saw_weight_door", "done": "weight_chapel", "room": "chapel_phases",
+   "title": "Гиря в часовне трёх часов", "text": "Часовня трёх часов — дверь в Часовне, у скамьи."},
+  {"id": "g_weight_orangery", "when": "saw_weight_door", "done": "weight_orangery", "room": "orangery_1",
+   "title": "Гиря у садовника", "text": "Оранжерея — из Тихих садов, за деревьями."},
   {"id": "g_exit", "when": "exit_revealed", "done": ["ending_exit_chosen", "ending_keeper_chosen", "ending_liberation_chosen", "ending_last_page_chosen"], "room": "the_exit",
    "title": "Дверь", "text": "Ведран нашёл край. За Вечным нефом — та самая дверь."}
  ]

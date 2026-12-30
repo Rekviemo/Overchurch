@@ -458,6 +458,10 @@ def aqueduct_1():
     entities = [
         {"type": "spawn", "id": "from_gardens", "x": 5, "y": 18},
         {"type": "spawn", "id": "from_aq2", "x": 95, "y": 18},
+        # Водовод: часовые закладки для Нити, гиря часов (хоры Певчего).
+        {"type": "spawn", "id": "from_anchors", "x": 16, "y": 18},
+        {"type": "use", "id": "to_anchors", "x": 16, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "aq_anchors", "then_spawn": "from_aq1"},
         {"type": "use", "id": "to_gardens", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": GARDEN_DOOR,
          "then_room": "still_gardens", "then_spawn": "from_gallery"},
         {"type": "rest_point", "id": "bench", "x": 10, "y": 18, "prop": PEW},
@@ -535,6 +539,10 @@ def chapel_1():
         {"type": "use", "id": "to_nave", "x": 3, "y": 18, "prompt": "prompt_enter", "prop": NAVE_DOOR,
          "then_room": "eternal_nave", "then_spawn": "from_loft"},
         {"type": "rest_point", "id": "bench", "x": 10, "y": 18, "prop": PEW},
+        # Часовня трёх часов: плиты по часам, гиря часов.
+        {"type": "spawn", "id": "from_phases", "x": 16, "y": 18},
+        {"type": "use", "id": "to_phases", "x": 16, "y": 18, "prompt": "prompt_enter", "prop": GATE,
+         "then_room": "chapel_phases", "then_spawn": "from_chapel"},
         {"type": "scripture", "id": "winders", "x": 14, "y": 18, "scripture": "scr_clock_winders", "prop": LECTERN},
         blade("b1", 20, 3, 13, 0.0),
         blade("b2", 34, 3, 13, 0.5),
@@ -572,6 +580,12 @@ def chapel_2():
          "arena": [3, 52], "start_x": 8, "start_event": "boss_pendulum_start",
          "dialogue_before": "exp6_pendulum_before", "dialogue_after": "exp6_pendulum_after",
          "fade_event": "pendulum_stops"},
+        # Хоры Певчего: три гири часов (Водовод, Часовня трёх часов, Оранжерея).
+        {"type": "relic_door", "id": "loft_door", "x": 50, "y": 2, "w": 2, "h": 24, "relic": "weight",
+         "need": ["weight_aqueduct", "weight_chapel", "weight_orangery"], "hint": "weight_door_hint",
+         "seen_flag": "saw_weight_door", "open_if": "seal_time_broken"},
+        {"type": "scripture", "id": "loft_order", "x": 47, "y": 25, "scripture": "scr_loft_door", "prop": LECTERN,
+         "if": "pendulum_defeated"},
         {"type": "use", "id": "to_loft", "x": 53, "y": 25, "prompt": "prompt_enter", "prop": NAVE_DOOR,
          "then_room": "singer_loft", "then_spawn": "from_nave", "if": "pendulum_defeated"},
     ]

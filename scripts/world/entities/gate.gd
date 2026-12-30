@@ -2,6 +2,7 @@ extends RoomEntity
 ## Твёрдая преграда, исчезающая по условию.
 ## {"type":"gate","x":..,"y":..,"w":клеток,"h":клеток,"open_if":"seal:order"}
 ## "style":"phase"? — плита «до/после» вместо решётки (см. _draw_phase).
+## "one_way":true? — снизу проходима (ступени фаз в часовне трёх часов).
 ## "blocks_beam":true? — закрытая гасит луч фонаря (light_beam).
 ## "solve_flag":"name"? — при первом открытии ставит флаг и дальше открыта всегда.
 ## x,y — ЛЕВАЯ ВЕРХНЯЯ клетка. Так печати и способности открывают новые
@@ -28,6 +29,10 @@ func setup() -> void:
 	var col := CollisionShape2D.new()
 	col.shape = shape
 	col.position = _size * 0.5
+	if bool(data.get("one_way", false)):
+		# Плита-ступень: снизу проходима, как деревянный уступ (вниз+прыжок — спрыгнуть).
+		col.one_way_collision = true
+		_body.add_to_group("one_way")
 	_body.add_child(col)
 	add_child(_body)
 	Game.flags_changed.connect(_refresh)

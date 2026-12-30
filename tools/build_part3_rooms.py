@@ -92,6 +92,10 @@ save({
  "entities": [
   {"type": "spawn", "id": "from_reading", "x": 6, "y": F},
   {"type": "spawn", "id": "from_gallery", "x": 66, "y": F},
+  {"type": "spawn", "id": "from_orangery", "x": 47, "y": F},
+  # Оранжерея: камень Отзвука, гиря часов для хоров Певчего.
+  {"type": "use", "id": "to_orangery", "x": 47, "y": F, "prompt": "prompt_enter", "prop": DOOR,
+   "then_room": "orangery_1", "then_spawn": "from_gardens"},
   {"type": "echo_bridge", "id": "garden_echo", "x": 41, "y": F, "dx": -3, "dy": -6, "w": 8},
   {"type": "pickup", "id": "garden_vessel", "x": 55, "y": 7, "max_health": 1, "message": "toast_health_up"},
   {"type": "use", "id": "to_reading", "x": 3, "y": F, "prompt": "prompt_enter", "prop": DOOR,

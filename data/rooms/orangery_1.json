@@ -1,0 +1,174 @@
+{
+ "id": "orangery_1",
+ "status": "draft",
+ "note": "Оранжерея, теплица: камень Отзвука у входа, плита рядом, решётка в другом конце за грядкой. Записать шаг на плиту — призрак держит её 12 с, пока путник идёт к решётке.",
+ "location": "orangery",
+ "map_pos": [
+  -10,
+  1
+ ],
+ "background": "#121118",
+ "tileset": "res://assets/sprites/tiles/temple_hall/tileset.json",
+ "parallax": [
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/far.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/far_after.png",
+   "scroll": [
+    0.0,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/mid.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/mid_after.png",
+   "scroll": [
+    0.3,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/near.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/near_after.png",
+   "scroll": [
+    0.85,
+    0.0
+   ],
+   "if": "seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/fg.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "!seal:time"
+  },
+  {
+   "texture": "res://assets/sprites/backgrounds/still_gardens/fg_after.png",
+   "scroll": [
+    1.25,
+    0.0
+   ],
+   "z": 10,
+   "if": "seal:time"
+  }
+ ],
+ "map": [
+  "########################################################",
+  "########################################################",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##....................................................##",
+  "##..................###############...................##",
+  "##............======###############======.............##",
+  "....................###############.....................",
+  "....................###############.....................",
+  "....................###############.....................",
+  "....................###############.....................",
+  "....................###############.....................",
+  "########################################################",
+  "########################################################",
+  "########################################################",
+  "########################################################"
+ ],
+ "exits": {
+  "right": {
+   "room": "orangery_2",
+   "spawn": "from_orangery1"
+  }
+ },
+ "entities": [
+  {
+   "type": "spawn",
+   "id": "from_gardens",
+   "x": 3,
+   "y": 18
+  },
+  {
+   "type": "spawn",
+   "id": "from_orangery2",
+   "x": 52,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_gardens",
+   "x": 4,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "still_gardens",
+   "then_spawn": "from_orangery"
+  },
+  {
+   "type": "echo_stone",
+   "id": "stone",
+   "x": 8,
+   "y": 18
+  },
+  {
+   "type": "weight_plate",
+   "id": "plate",
+   "x": 12,
+   "y": 18,
+   "flag": "or1_plate",
+   "w": 2
+  },
+  {
+   "type": "gate",
+   "id": "door",
+   "x": 50,
+   "y": 13,
+   "w": 1,
+   "h": 6,
+   "open_if": "or1_plate",
+   "solve_flag": "orangery1_solved"
+  },
+  {
+   "type": "inspect",
+   "id": "stone_note",
+   "x": 6,
+   "y": 18,
+   "inspect": "insp_echo_stone"
+  },
+  {
+   "type": "scripture",
+   "id": "gardener",
+   "x": 44,
+   "y": 18,
+   "scripture": "scr_orangery_gardener",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png"
+  }
+ ]
+}

@@ -31,6 +31,10 @@
   "lyria_threshold": "res://assets/audio/music/Lyria - Threshold.mp3"
  },
  "rooms": {
+  "aq_anchors": "mystery",
+  "chapel_phases": "mystery",
+  "orangery_1": "none",
+  "orangery_2": "none",
   "bindery_pages": "lyria_reading_rooms",
   "copyists_choir": "none",
   "forgotten_1": "mystery",

@@ -105,6 +105,22 @@
    "prop": "res://assets/sprites/props/temple_hall/pew.png"
   },
   {
+   "type": "spawn",
+   "id": "from_phases",
+   "x": 16,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_phases",
+   "x": 16,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "chapel_phases",
+   "then_spawn": "from_chapel"
+  },
+  {
    "type": "scripture",
    "id": "winders",
    "x": 14,

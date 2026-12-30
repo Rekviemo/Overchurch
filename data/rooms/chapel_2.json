@@ -136,6 +136,32 @@
    "fade_event": "pendulum_stops"
   },
   {
+   "type": "relic_door",
+   "id": "loft_door",
+   "x": 50,
+   "y": 2,
+   "w": 2,
+   "h": 24,
+   "relic": "weight",
+   "need": [
+    "weight_aqueduct",
+    "weight_chapel",
+    "weight_orangery"
+   ],
+   "hint": "weight_door_hint",
+   "seen_flag": "saw_weight_door",
+   "open_if": "seal_time_broken"
+  },
+  {
+   "type": "scripture",
+   "id": "loft_order",
+   "x": 47,
+   "y": 25,
+   "scripture": "scr_loft_door",
+   "prop": "res://assets/sprites/props/temple_hall/lectern.png",
+   "if": "pendulum_defeated"
+  },
+  {
    "type": "use",
    "id": "to_loft",
    "x": 53,

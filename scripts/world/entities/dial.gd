@@ -2,6 +2,7 @@ extends InteractableEntity
 ## Циферблат для головоломок: удар или кнопка — стрелка на час вперёд.
 ## {"type":"dial","x":..,"y":..,"flag":"dial_a","target":3,"start":0,"oy":-40?,"icon":"key"?}
 ## Флаг стоит, пока стрелка показывает target (0..11; 0 = двенадцать).
+## "hours":{"3":"флаг",…}? — флаг на каждый час; "group":"имя"? — общая стрелка у всех циферблатов группы.
 ## "fixed": true — остановленные часы-подсказка (не крутятся, без флага).
 ## Нужное время подсказывают писания и надписи. Решётка с "solve_flag" запомнит решение.
 
@@ -18,6 +19,14 @@ func setup() -> void:
 	if bool(data.get("fixed", false)):
 		# Остановленные часы — только подсказка: не крутятся, флага не ставят.
 		return
+	if data.has("group"):
+		add_to_group("dial_" + String(data["group"]))
+		# Общая стрелка: если такой циферблат уже стоит в комнате, берём его час.
+		if is_inside_tree():
+			for n in get_tree().get_nodes_in_group("dial_" + String(data["group"])):
+				if n != self:
+					_hour = n.hour()
+					break
 	super.setup()
 	_hit = Area2D.new()
 	_hit.collision_layer = WorldConst.LAYER_ENEMIES
@@ -47,10 +56,26 @@ func advance() -> void:
 	_spin = 0.2
 	Audio.play_sfx_id("door_knock", -6.0, 1.3)
 	_apply()
+	# Связанные циферблаты ("group"): одна стрелка на всех.
+	if data.has("group") and is_inside_tree():
+		for n in get_tree().get_nodes_in_group("dial_" + String(data["group"])):
+			if n != self:
+				n.set_hour(_hour)
+
+
+func set_hour(h: int) -> void:
+	_hour = h % 12
+	_spin = 0.2
+	_apply()
 
 
 func _apply() -> void:
-	Game.set_flag(_flag, _hour == int(data.get("target", 0)) % 12)
+	if data.has("target"):
+		Game.set_flag(_flag, _hour == int(data.get("target", 0)) % 12)
+	# "hours": {"3": "aq_h3", …} — флаг на каждый час (для воды, фаз, закладок).
+	var hours: Dictionary = data.get("hours", {})
+	for h in hours:
+		Game.set_flag(StringName(String(hours[h])), _hour == int(h) % 12)
 	queue_redraw()
 
 

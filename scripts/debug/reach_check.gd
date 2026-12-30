@@ -31,9 +31,9 @@ const T := WorldConst.TILE
 
 ## Способности к первому посещению (по ходу сюжета). Комнаты не из списка — без способностей.
 const PART2 := ["archive_stairs", "archive_halls", "archive_heart", "reading_rooms", "copyists_quarter",
-	"bindery_1", "bindery_2", "bindery_3"]
+	"bindery_1", "bindery_2", "bindery_3", "bindery_pages", "copyists_choir", "forgotten_1", "forgotten_2", "forgotten_3"]
 const PART3 := ["hourless_gallery", "still_gardens", "singer_loft", "eternal_nave", "stacks_1", "stacks_2",
-	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2"]
+	"aqueduct_1", "aqueduct_2", "chapel_1", "chapel_2", "aq_anchors", "chapel_phases", "orangery_1", "orangery_2"]
 const PART4 := ["the_exit", "wasteland_end", "final_trial", "exit_steps_1", "exit_steps_2", "city_1", "city_2", "city_3"]
 ## Расширение, часть I после рывка (Сточные ходы, Противовесы).
 const PART1_DASH := ["drains_1", "drains_2", "drains_3", "drains_sluice"]
@@ -48,8 +48,12 @@ const PRESET := {
 	"lamp_2": ["lamp2_shutter", "lamp2_solved"],
 	"lamp_3": ["lamp3_solved"],
 	"bell_tower": ["tongue_lamp", "tongue_drains", "tongue_weights"],
-	"bindery_3": ["binder_defeated"],
-	"chapel_2": ["pendulum_defeated"],
+	"bindery_3": ["binder_defeated", "index_pages", "index_choir", "index_forgotten"],
+	"forgotten_1": ["forgotten1_solved"],
+	"forgotten_2": ["forgotten2_solved"],
+	"aq_anchors": ["aq1_h9", "aq2_h3"],
+	"orangery_1": ["orangery1_solved"],
+	"chapel_2": ["pendulum_defeated", "weight_aqueduct", "weight_chapel", "weight_orangery"],
 	"exit_steps_2": ["threshold_defeated"],
 	"city_3": ["nameless_defeated"],
 }
@@ -64,6 +68,9 @@ const ECHO_ON_PATH := ["exit_steps_1"]
 
 ## Известные односторонние/сюжетные места: [комната, точка появления, цель] → причина.
 const ALLOW := {
+	# Часовня трёх часов: подъём меняет час по дороге (связанные циферблаты), поиск этого
+	# не умеет. Подъём целиком проходит бот playtest relics3.
+	"chapel_phases|from_chapel|use:top_out": "час меняется по дороге — проверяет playtest relics3",
 	# Дверь в Стеллажи — в нише, куда без Нити (печать Памяти) не попасть: так задумано.
 	"bindery_2|from_press|door:to_stacks": "только Нитью, после печати Памяти",
 	"bindery_2|from_arena|door:to_stacks": "только Нитью, после печати Памяти",
@@ -72,7 +79,7 @@ const ALLOW := {
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
 	"enemy_walker", "enemy_floater", "candle_wisp", "enemy_foe", "boss_archivist", "boss_singer", "boss_hookman", "boss_ringers", "boss_binder", "boss_pendulum", "boss_threshold", "pendulum_trap", "boss_nameless", "ambush", "boss_clockwork",
-	"bell_warden", "final_trial", "lift", "switch"]
+	"bell_warden", "final_trial", "lift", "switch", "dial"]
 
 var ok := 0
 var fail := 0
@@ -182,6 +189,10 @@ func _check_room(id: String) -> void:
 			_switches.append([WorldConst.tile_feet(int(dd["x"]), int(dd["y"])), StringName(String(dd.get("flag", "")))])
 		if ty in REMOVE_TYPES:
 			c.queue_free()
+	await get_tree().physics_frame
+	# Циферблаты при сборке комнаты ставят свои флаги — заданные флаги возвращаем.
+	for f in PRESET.get(id, []):
+		Game.set_flag(StringName(f))
 	await get_tree().physics_frame
 	var targets := _targets()
 	var spawns: Dictionary = room.spawns

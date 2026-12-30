@@ -88,6 +88,22 @@
    "y": 18
   },
   {
+   "type": "spawn",
+   "id": "from_anchors",
+   "x": 16,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_anchors",
+   "x": 16,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/common/gate.png",
+   "then_room": "aq_anchors",
+   "then_spawn": "from_aq1"
+  },
+  {
    "type": "use",
    "id": "to_gardens",
    "x": 3,

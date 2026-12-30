@@ -89,9 +89,11 @@ for rid, d in rooms.items():
     for e in d.get("entities", []):
         t = e.get("type")
         w = f"room {rid}/{e.get('id', t)}"
-        for k in ("if", "open_if", "lock_if"):
+        for k in ("if", "open_if", "lock_if", "on_if", "at_b_if"):
             if k in e:
                 cond(e[k], w)
+        for fl in (e.get("hours") or {}).values():
+            set_flags.add(str(fl))
         for k in ("flag", "solve_flag", "set_flag", "seen_flag"):
             if k in e and not t.startswith("boss_") and t != "ambush":
                 set_flags.add(str(e[k]))

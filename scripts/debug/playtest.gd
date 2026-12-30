@@ -1606,17 +1606,22 @@ func _push(crate: Node2D, dir: int, until: Callable, max_frames: int = 900, step
 
 
 ## Прыжок с разбега: держать направление, прыжок держать hold кадров, ждать приземления.
-func _leap(dir: int, hold: int = 18, run: int = 0) -> void:
+func _leap(dir: int, hold: int = 18, run: int = 0, steer: int = -1) -> void:
 	var p := world.player
 	var a := "move_right" if dir > 0 else ("move_left" if dir < 0 else "")
 	if a != "":
 		_hold(a)
 	await _frames(run)
 	Input.action_press("jump")
-	await _frames(hold)
+	for i in hold:
+		await _frames(1)
+		if steer >= 0 and i == steer and a != "":
+			Input.action_release(a)
 	Input.action_release("jump")
 	for i in 120:
 		await _frames(1)
+		if steer >= 0 and i + hold == steer and a != "":
+			Input.action_release(a)
 		if p.is_on_floor():
 			break
 	_release_all()
@@ -1901,3 +1906,106 @@ func sc_relics2() -> void:
 
 func _wall_at(x: int, y: int) -> bool:
 	return world.room.is_solid_at(Vector2((x + 0.5) * 16, (y + 0.5) * 16))
+
+
+# ------------------------------------------------------------------ реликвии, часть III
+
+func _set_hour(dial_id: String, h: int) -> void:
+	var n: Node = world.room.get_node(dial_id)
+	var guard := 0
+	while n.hour() != h and guard < 13:
+		n.advance()
+		guard += 1
+	await _frames(4)
+
+
+func sc_relics3() -> void:
+	for a in [&"dash", &"bell_call", &"thread"]:
+		Game.grant_ability(a)
+	# --- Водовод: часы правят закладками.
+	await _go("aq_anchors", "from_aq1")
+	var p := world.player
+	await _set_hour("d_moon", 3)
+	var short: Node = world.room.get_node("a_short")
+	var high: Node = world.room.get_node("a_high1")
+	var last: Node = world.room.get_node("b_high")
+	_check(short.pull_point() != Vector2.INF and high.pull_point() == Vector2.INF, "водовод: луна на трёх — короткая закладка держит, верхняя нет")
+	await _set_hour("d_moon", 9)
+	await _set_hour("d_eye", 3)
+	_check(short.pull_point() == Vector2.INF and high.pull_point() != Vector2.INF and last.pull_point() != Vector2.INF, "водовод: луна 9 и глаз 3 — дорога к гире")
+	await _shot("relic_aq")
+
+	# --- Часовня трёх часов: подъём прыжками.
+	await _go("chapel_phases", "from_chapel")
+	p = world.player
+	await _set_hour("d_floor", 4)
+	var steps := [[11, 41, 1, 36], [17, 36, 1, 31], [22, 31, 1, 27]]
+	for st in steps:
+		p.reset_state(_ft(st[0], st[1]))
+		await _frames(8)
+		await _leap(st[2], 20, 3, 14)
+		_check(_cell(p.position).y <= st[3], "часовня (4 часа): прыжок с (%d,%d) до ряда %d (%s)" % [st[0], st[1], st[3], _cell(p.position)])
+	await _set_hour("d_mid", 8)
+	_check(world.room.get_node("d_floor").hour() == 8 and world.room.get_node("d_right").hour() == 8, "часовня: циферблаты связаны")
+	for st in [[31, 27, 1, 22], [35, 22, 1, 18], [38, 18, 1, 15]]:
+		p.reset_state(_ft(st[0], st[1]))
+		await _frames(8)
+		await _leap(st[2], 20, 3, 14)
+		_check(_cell(p.position).y <= st[3], "часовня (8 часов): прыжок с (%d,%d) до ряда %d (%s)" % [st[0], st[1], st[3], _cell(p.position)])
+	await _set_hour("d_right", 0)
+	for st in [[41, 15, -1, 11], [32, 11, -1, 9], [24, 9, -1, 8], [15, 8, -1, 7]]:
+		p.reset_state(_ft(st[0], st[1]))
+		await _frames(8)
+		await _leap(st[2], 20, 3)
+		_check(_cell(p.position).y <= st[3], "часовня (12 часов): прыжок с (%d,%d) до ряда %d (%s)" % [st[0], st[1], st[3], _cell(p.position)])
+	_hold("move_left")
+	await _frames(40)
+	_release_all()
+	_check(Game.has_flag(&"weight_chapel"), "часовня: гиря взята")
+	await _shot("relic_phases")
+
+	# --- Оранжерея: камень Отзвука.
+	await _go("orangery_1", "from_gardens")
+	p = world.player
+	var stone: Node = world.room.get_node("stone")
+	stone.interact(p)
+	await _frames(10)
+	p.reset_state(_ft(12, 18))
+	await _frames(60 * 6)
+	p.reset_state(_ft(46, 18))
+	await _frames(60)
+	_check(Game.has_flag(&"or1_plate") and Game.has_flag(&"orangery1_solved"), "теплица: призрак держит плиту, решётка открыта")
+	await _shot("relic_greenhouse")
+
+	await _go("orangery_2", "from_orangery1")
+	p = world.player
+	stone = world.room.get_node("stone")
+	stone.interact(p)
+	await _frames(10)
+	p.reset_state(_ft(15, 25))
+	await _frames(60 * 6 + 20)
+	_check(Game.has_flag(&"or2_lift"), "оранжерея: призрак на плите подъёмника")
+	p.reset_state(_ft(21, 25))
+	await _frames(60 * 4)
+	_check(_cell(p.position).y <= 13, "оранжерея: подъёмник поднял (%s)" % _cell(p.position))
+	await _leap(1, 20, 4)
+	_check(_cell(p.position).y <= 13 and p.position.x > 27 * 16, "оранжерея: на балконе (%s)" % _cell(p.position))
+	var cr: Node2D = world.room.get_node("crate")
+	await _push(cr, -1, func(): return cr.position.y > 24.5 * 16, 1500)
+	await _frames(30)
+	_check(Game.has_flag(&"or2_heavy"), "оранжерея: ящик упал на тяжёлую плиту")
+	p.reset_state(_ft(8, 25))
+	await _frames(70)
+	stone.interact(p)
+	await _frames(10)
+	p.reset_state(_ft(34, 25))
+	await _frames(60 * 6 + 20)
+	p.reset_state(_ft(44, 25))
+	await _frames(30)
+	_check(Game.has_flag(&"orangery2_solved"), "оранжерея: призрак на второй плите — решётка к гире открыта")
+	await _shot("relic_orangery")
+	for f in ["weight_aqueduct", "weight_chapel", "weight_orangery", "pendulum_defeated"]:
+		Game.set_flag(StringName(f))
+	await _go("chapel_2", "from_chapel")
+	await _frames(120)
+	_check(world.room.get_node("loft_door")._opened, "часовня: дверь на хоры открылась тремя гирями")

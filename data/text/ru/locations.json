@@ -110,5 +110,9 @@
   "forgotten": {
     "name": "Забытые комнаты",
     "subtitle": ""
+  },
+  "orangery": {
+    "name": "Оранжерея",
+    "subtitle": ""
   }
 }

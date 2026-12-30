@@ -116,6 +116,22 @@
    "y": 18
   },
   {
+   "type": "spawn",
+   "id": "from_orangery",
+   "x": 47,
+   "y": 18
+  },
+  {
+   "type": "use",
+   "id": "to_orangery",
+   "x": 47,
+   "y": 18,
+   "prompt": "prompt_enter",
+   "prop": "res://assets/sprites/props/church/door_closed.png",
+   "then_room": "orangery_1",
+   "then_spawn": "from_gardens"
+  },
+  {
    "type": "echo_bridge",
    "id": "garden_echo",
    "x": 41,
