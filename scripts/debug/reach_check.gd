@@ -75,6 +75,7 @@ const ALLOW := {
 	"bindery_2|from_press|door:to_stacks": "только Нитью, после печати Памяти",
 	"bindery_2|from_arena|door:to_stacks": "только Нитью, после печати Памяти",
 	"bindery_2|rest_bench|door:to_stacks": "только Нитью, после печати Памяти",
+	"bindery_2|from_pages|door:to_stacks": "только Нитью, после печати Памяти",
 }
 
 const REMOVE_TYPES := ["trigger", "npc", "pickup", "acolyte", "scribe", "bell_bearer", "drowned",
