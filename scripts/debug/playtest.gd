@@ -1534,3 +1534,49 @@ func sc_clockwork_watch() -> void:
 	_check(jams >= 3, "нужно несколько заклиниваний (%d)" % jams)
 	await _frames(60)
 	await _shot("clockwork_stopped")
+
+
+## Механики головоломок в тестовой комнате: ящик на плиту, зеркало, циферблат,
+## мелодия, призрак Отзвука на плите, вода по вентилю.
+func sc_puzzles() -> void:
+	await _go("test_puzzles", "default")
+	var p := world.player
+	var crate: Node2D = world.room.get_node("crate_a")
+	_hold("move_right")
+	for i in 600:
+		await _frames(1)
+		if Game.has_flag(&"t_plate"):
+			break
+	_release_all()
+	_check(Game.has_flag(&"t_plate"), "ящик дотолкан до плиты (x=%.0f)" % crate.position.x)
+	await _shot("pz_crate")
+	await _frames(10)
+	_check(not Game.has_flag(&"t_lit"), "луч сначала мимо")
+	world.room.get_node("mir").turn()
+	await _frames(5)
+	_check(Game.has_flag(&"t_lit"), "зеркало повернули — приёмник горит")
+	await _shot("pz_beam")
+	var dial: Node = world.room.get_node("dial")
+	for i in 3:
+		dial.advance()
+	_check(Game.has_flag(&"t_dial"), "циферблат на трёх")
+	for n in [1, 2, 0, 1]:
+		world.room.get_node("tb%d" % n).ring()
+	_check(Game.has_flag(&"t_melody"), "мелодия сыграна")
+	var stone: Node = world.room.get_node("stone")
+	p.position = Vector2(54 * 16 + 8, p.position.y)
+	await _frames(5)
+	stone.interact(p)
+	await _frames(20)
+	p.position = Vector2(57 * 16, p.position.y)
+	await _frames(60 * 6)
+	_check(stone.state == 2, "призрак пошёл")
+	p.position = Vector2(40 * 16, p.position.y)
+	await _frames(60)
+	_check(Game.has_flag(&"t_plate_b"), "призрак держит плиту без путника")
+	await _shot("pz_ghost")
+	Game.set_flag(&"t_valve")
+	await _frames(240)
+	var water: Node = world.room.get_node("pool")
+	_check(absf(water.level - 17 * 16) < 2.0, "вода поднялась (%.0f)" % water.level)
+	await _shot("pz_water")

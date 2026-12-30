@@ -155,5 +155,8 @@
   "toast_rested_nosave": "Силы восстановлены. Путь не сохранён.",
   "difficulty_title": "Сложность",
   "pause_play_time": "В пути: {time}",
-  "clockwork_jammed": "Ход заклинило!"
+  "clockwork_jammed": "Ход заклинило!",
+  "prompt_turn": "Повернуть",
+  "prompt_echo_stone": "Коснуться камня",
+  "echo_stone_silent": "Камень холодный. Ничего не отзывается."
 }
