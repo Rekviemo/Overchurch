@@ -6,7 +6,7 @@ extends Node
 ##   Dialogue.scripture("scr_blank_morning") — писание (text учитывает after_seal)
 ##   Dialogue.item("bread"), Dialogue.location("wasteland")
 ##
-## События реплик (events) sfx, play_music/stop_music, give_item/take_item, hide_ui/show_ui, wait, fade
+## События реплик (events) sfx, play_music/stop_music, give_item/take_item, break_seal, hide_ui/show_ui, wait, fade
 ## выполняются здесь. Остальные (camera, scene и неизвестные) уходят в сигнал event_fired —
 ## их обрабатывает текущая сцена. Сцена сообщает об окончании своего действия через notify("имя"),
 ## что продолжает событие wait {"until": "имя"}.
@@ -38,6 +38,7 @@ var _run: int = 0  # номер запуска: защищает от устар
 
 func _ready() -> void:
 	reload()
+	Game.flag_changed.connect(_on_flag_changed)
 
 
 func reload() -> void:
@@ -86,6 +87,32 @@ func scripture(id: String) -> Dictionary:
 			if after.has(str(seal)):
 				data["text"] = after[str(seal)]
 	return data
+
+
+## id всех писаний категории (по файлам data/text/<язык>/scriptures/).
+func scriptures_in_category(category: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := "%s/%s/scriptures" % [TEXT_ROOT, locale]
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".json"):
+			continue
+		var d := _read_json(dir.path_join(f))
+		if str(d.get("category", "")) == category and not str(d.get("id", "")).begins_with("test_"):
+			out.append(str(d.get("id", f.get_basename())))
+	return out
+
+
+## Флаг found_all_blank_pages, когда прочитаны все «пустые писания» (нужен секретной концовке).
+func _on_flag_changed(flag: StringName, _value: Variant) -> void:
+	if not str(flag).begins_with("read_") or Game.has_flag(&"found_all_blank_pages"):
+		return
+	var blanks := scriptures_in_category("blank")
+	if blanks.is_empty():
+		return
+	for id in blanks:
+		if not Game.has_flag(StringName("read_" + id)):
+			return
+	Game.set_flag(&"found_all_blank_pages")
 
 
 func has_inspect(id: String) -> bool:
@@ -210,6 +237,20 @@ func _do_event(ev: Dictionary) -> void:
 			Game.give_item(StringName(str(ev.get("id", ""))))
 		"take_item":
 			Game.take_item(StringName(str(ev.get("id", ""))))
+		"take_all":
+			var tid := StringName(str(ev.get("id", "")))
+			Game.take_item(tid, Game.item_count(tid))
+		"max_health_up":
+			Game.set_max_health(Game.max_health + int(ev.get("n", 1)))
+			_reward_toast("reward_health")
+		"wax_max_up":
+			Game.wax_max += int(ev.get("n", 3))
+			Game.set_wax(Game.wax_max)
+			_reward_toast("reward_wax")
+		"toast":
+			_reward_toast(str(ev.get("key", "")))
+		"break_seal":
+			Game.break_seal(StringName(str(ev.get("id", ""))))
 		"hide_ui":
 			Game.set_ui_hidden(true)
 		"show_ui":
@@ -223,9 +264,16 @@ func _do_event(ev: Dictionary) -> void:
 				while got != want:
 					got = await scene_notified
 		"fade":
-			await Screen.fade(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
+			# Под окном диалога: реплики после затемнения должны быть видны.
+			await Screen.backdrop(str(ev.get("to", "black")), float(ev.get("seconds", 1.0)))
 		_:
 			event_fired.emit(ev)
+
+
+func _reward_toast(key: String) -> void:
+	var w: Node = get_tree().get_first_node_in_group("world")
+	if w and w.has_method("toast"):
+		w.call("toast", ui(key), 4.0)
 
 
 func _label_index(label: String) -> int:

@@ -1,0 +1,14 @@
+{
+  "id": "part2_05_vedran_archive",
+  "status": "draft",
+  "note": "Ведран в Архиве: он нашёл запись о себе.",
+  "lines": [
+    {"speaker": "vedran", "text": "А. Сверху. Не смотри на меня так."},
+    {"speaker": "vedran", "text": "Я нашёл свою книгу. Да, ту самую, которую нельзя читать. Я прочёл."},
+    {"speaker": "", "text": "", "choices": [{"text": "Что там?", "goto": "what"}, {"text": "Не рассказывай, если не хочешь.", "goto": "nope", "set_flag": "respected_vedran"}]},
+    {"speaker": "vedran", "text": "Неважно.", "label": "what"},
+    {"speaker": "vedran", "text": "...Там написано то, чего я не помню. Значит, либо книга лжёт, либо я.", "goto": "next"},
+    {"speaker": "vedran", "text": "Спасибо. Ты первый, кто мне это говорит.", "label": "nope"},
+    {"speaker": "vedran", "text": "Архивариус где-то в сердце Архива. Разбей вторую печать — и посмотрим, кто из нас лжёт, я или бумага.", "label": "next", "set_flag": "vedran_archive_talk"}
+  ]
+}

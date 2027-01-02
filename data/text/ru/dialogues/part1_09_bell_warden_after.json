@@ -1,0 +1,16 @@
+{
+  "id": "part1_09_bell_warden_after",
+  "status": "draft",
+  "note": "После победы над Хранителем. Герой разбивает Колокол — разрушение первой печати.",
+  "lines": [
+    {"speaker": "bell_warden", "text": "...Тишина."},
+    {"speaker": "bell_warden", "text": "Я забыл, какая она."},
+    {"speaker": "bell_warden", "text": "Ты спросил, могу ли я остановиться. Никто никогда не спрашивал.", "if_flag": "asked_warden_stop"},
+    {"speaker": "bell_warden", "text": "Скажи им внизу... что я не хотел звонить так громко.", "set_flag": "warden_last_words"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "bell_warden_fades"}, {"type": "wait", "seconds": 2}]},
+    {"speaker": "traveler_thought", "text": "Колокол огромный. По краю трещина, тонкая, как волос. Будто он давно ждал."},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "bell_break"}, {"type": "break_seal", "id": "order"}], "set_flag": "seal_order_broken"},
+    {"speaker": "traveler_thought", "text": "Тишина. Настоящая."},
+    {"speaker": "traveler_thought", "text": "...А потом — далеко внизу что-то с грохотом сдвигается."}
+  ]
+}

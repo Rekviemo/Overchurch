@@ -1,0 +1,26 @@
+{
+  "id": "part1_10_gash_after",
+  "status": "draft",
+  "note": "Гаш после разрушения Колокола. Первый раз — сцена о пропавшей воде, потом поручение «Бочонки» (три в Стоке, награда — фитиль, perk_wick).",
+  "lines": [
+    {"speaker": "gash", "text": "Ушла! Вода ушла! Цистерны пустые, а за ними стена, которой вчера не было!", "if_not_flag": "gash_after_seen"},
+    {"speaker": "gash", "text": "Полвздоха, я говорил! Полвздоха он опаздывал, а теперь вовсе молчит!", "if_not_flag": "gash_after_seen"},
+    {"speaker": "gash", "text": "Сверху, ты ведь ходишь везде. Ты не видел, куда она делась? Не мог же целый водоём просто... уйти?", "if_not_flag": "gash_after_seen", "set_flag": "gash_after_seen"},
+    {"speaker": "", "text": "", "choices": [{"text": "Я найду её.", "goto": "find", "set_flag": "told_gash_will_find"}, {"text": "Не знаю.", "goto": "dunno"}], "if_not_flag": "q_gash_started"},
+    {"speaker": "gash", "text": "Фитиль не трогай, он сальный. Шучу. Трогай.", "if_flag": "q_gash_done", "end": true},
+    {"speaker": "", "text": "", "if": "item:gash_barrel>=3", "goto": "give"},
+    {"speaker": "gash", "text": "Бочонки, сверху. В Стоке, внизу, где мокро. Я бы сам сходил, но там мокро.", "if": "q_gash_started !item:gash_barrel", "end": true},
+    {"speaker": "gash", "text": "Мой! Вот вмятина — я его уронил, ещё при деде. Где остальные?", "if": "q_gash_started", "end": true},
+    {"speaker": "gash", "text": "Найди. Я тебе масла дам. Бесплатно. Я никому не даю бесплатно, запомни этот день.", "label": "find", "goto": "cellar"},
+    {"speaker": "gash", "text": "Никто не знает. Вот это меня и пугает.", "label": "dunno"},
+    {"speaker": "gash", "text": "И ещё. Погреб мой... уехал. Вместе с галереями.", "label": "cellar"},
+    {"speaker": "gash", "text": "Три бочонка масла. Три! Они теперь где-то в Стоке. Я слышал, как они катились."},
+    {"speaker": "traveler", "text": "Слышал?"},
+    {"speaker": "gash", "text": "Всю ночь. Бум. Бум. Бум.", "set_flag": "q_gash_started"},
+    {"speaker": "gash", "text": "Принесёшь — дам фитиль. Хороший. Свеча с ним загорается раньше, чем ты о ней подумаешь.", "end": true},
+    {"speaker": "gash", "text": "Мои! Все три! Вот вмятина — это я уронил, при деде ещё.", "label": "give"},
+    {"speaker": "", "text": "Гаш ставит бочонки в ряд и стучит по каждому костяшкой. Звук ему нравится."},
+    {"speaker": "gash", "text": "Держи. Фитиль Гаша. Бесплатно."},
+    {"speaker": "gash", "text": "Второй раз в жизни бесплатно. Ты меня разоришь.", "set_flag": ["q_gash_done", "perk_wick"], "events": [{"type": "take_all", "id": "gash_barrel"}, {"type": "toast", "key": "perk_wick_toast"}], "end": true}
+  ]
+}

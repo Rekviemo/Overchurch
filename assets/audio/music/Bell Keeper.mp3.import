@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cick1wcieyw7"
+path="res://.godot/imported/Bell Keeper.mp3-8f7a3fc3e5b594463ae2621b82c68e83.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Bell Keeper.mp3"
+dest_files=["res://.godot/imported/Bell Keeper.mp3-8f7a3fc3e5b594463ae2621b82c68e83.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://y8u58kcflf3t"
+path="res://.godot/imported/Bell Tower Climb.mp3-d78fb1b379d8127551c24b61e83d2c89.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Bell Tower Climb.mp3"
+dest_files=["res://.godot/imported/Bell Tower Climb.mp3-d78fb1b379d8127551c24b61e83d2c89.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

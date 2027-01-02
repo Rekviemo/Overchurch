@@ -1,0 +1,14 @@
+{
+  "id": "scr_blank_dust",
+  "status": "draft",
+  "category": "blank",
+  "title": "Запылённая книга",
+  "text": "Пустые страницы.",
+  "location": "singer_loft",
+  "tags": [
+    "part3"
+  ],
+  "after_seal": {
+    "time": "Страницы покрыты пылью. Сдуешь её — проступает строка: «Он дождался конца песни»."
+  }
+}

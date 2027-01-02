@@ -1,0 +1,21 @@
+{
+  "tile_size": 16,
+  "columns": 8,
+  "tiles": {
+    "wood_fill_0": 0,
+    "wood_top_0": 1,
+    "wood_fill_1": 2,
+    "wood_top_1": 3,
+    "wood_fill_2": 4,
+    "wood_top_2": 5
+  },
+  "collision": {
+    "wood_fill_0": true,
+    "wood_top_0": true,
+    "wood_fill_1": true,
+    "wood_top_1": true,
+    "wood_fill_2": true,
+    "wood_top_2": true
+  },
+  "one_way": []
+}

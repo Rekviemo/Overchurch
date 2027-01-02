@@ -1,0 +1,50 @@
+{
+  "id": "exp8_nameless_before",
+  "status": "draft",
+  "note": "Расширение, область 8. Ратуша Затворённого города, перед боем с Безымянным (фонарщик без лица, делает обход).",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Посреди зала человек с фонарём. Ходит от стены к стене. Как по улице."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Поздно уже."
+    },
+    {
+      "speaker": "traveler",
+      "text": "Я из цистерн."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Оттуда не ходят. Как звать?"
+    },
+    {
+      "speaker": "traveler",
+      "text": "Никак."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Он поднимает фонарь к самому лицу. Светить там не на что."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Ну вот. И меня никак."
+    },
+    {
+      "speaker": "nameless",
+      "text": "Обход у меня. Чужих — за ворота."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_nameless_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

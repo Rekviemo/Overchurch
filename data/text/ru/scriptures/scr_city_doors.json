@@ -1,0 +1,12 @@
+{
+  "id": "scr_city_doors",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Дверь",
+  "text": "Мелом на двери: «Дома. Не стучать». Ниже другой рукой: «Стучали. Не открыли».\nЕщё ниже — только черта.",
+  "location": "sealed_city",
+  "tags": [
+    "expansion",
+    "secret"
+  ]
+}

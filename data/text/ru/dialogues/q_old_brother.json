@@ -1,0 +1,27 @@
+{
+  "id": "q_old_brother",
+  "status": "draft",
+  "note": "Старик у фонаря. Поручение «Брат»: Мирон ушёл в Архив переписчиком; Ноэма говорит, где его перо и книга. Награда — чётки (perk_beads). Реплики о переменах после печатей сохранены.",
+  "lines": [
+    {"speaker": "villager_old", "text": "Читаю по странице в день. Чтобы надолго хватило.", "if_flag": "q_miron_done", "end": true},
+    {"speaker": "", "text": "", "if": "item:miron_pen item:miron_book", "goto": "give"},
+    {"speaker": "villager_old", "text": "Я тут семьдесят лет. Ни разу не видел, чтобы что-то менялось.", "if_not_flag": ["seal_order_broken", "seal_time_broken"]},
+    {"speaker": "villager_old", "text": "Это хорошо, сынок. Это очень хорошо.", "if_not_flag": ["seal_order_broken", "seal_time_broken"]},
+    {"speaker": "villager_old", "text": "Семьдесят лет ничего не менялось... А теперь я не узнаю свою улицу.", "if_flag": "seal_order_broken", "if_not_flag": "seal_time_broken"},
+    {"speaker": "villager_old", "text": "Колено болит. Раньше болело тоже, а теперь — по-другому. Будто к погоде.", "if_flag": "seal_time_broken"},
+    {"speaker": "villager_old", "text": "Какая у нас погода, сынок? Никогда не было погоды.", "if_flag": "seal_time_broken"},
+    {"speaker": "villager_old", "text": "Ну что, нашёл Мирона? Рыжий такой. Хотя теперь, наверно, уже нет.", "if_flag": "q_miron_asked", "if_not_flag": "q_miron_noema", "end": true},
+    {"speaker": "villager_old", "text": "Осталось от него что? Неси что найдёшь. Хоть пуговицу.", "if_flag": "q_miron_noema", "end": true},
+    {"speaker": "villager_old", "text": "Ты ведь везде ходишь, сынок."},
+    {"speaker": "villager_old", "text": "Брат у меня был. Мирон. Ушёл наверх, в Архив, переписчиком."},
+    {"speaker": "traveler", "text": "Давно?"},
+    {"speaker": "villager_old", "text": "Я тогда ещё бегал. Он обещал писать."},
+    {"speaker": "villager_old", "text": "Ни одного письма. Может, у них там бумаги нет.", "set_flag": "q_miron_asked", "end": true},
+    {"speaker": "traveler", "text": "Это его.", "label": "give"},
+    {"speaker": "", "text": "Старик долго держит перо. Потом открывает книгу и читает первую строку, шевеля губами."},
+    {"speaker": "villager_old", "text": "«Брату. Если дойдёт»."},
+    {"speaker": "villager_old", "text": "Дошло."},
+    {"speaker": "villager_old", "text": "Возьми. Чётки его. Оставил, когда уходил, — сказал, наверху не понадобятся."},
+    {"speaker": "", "text": "Дерево гладкое от пальцев. Тринадцать бусин, одна треснула.", "set_flag": ["q_miron_done", "perk_beads"], "events": [{"type": "take_all", "id": "miron_pen"}, {"type": "take_all", "id": "miron_book"}, {"type": "toast", "key": "perk_beads_toast"}], "end": true}
+  ]
+}

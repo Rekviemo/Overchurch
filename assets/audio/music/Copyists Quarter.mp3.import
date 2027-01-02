@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b83e8hwk2ll3a"
+path="res://.godot/imported/Copyists Quarter.mp3-dcf3b3a010d4c83c06687f3b94c2b718.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Copyists Quarter.mp3"
+dest_files=["res://.godot/imported/Copyists Quarter.mp3-dcf3b3a010d4c83c06687f3b94c2b718.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

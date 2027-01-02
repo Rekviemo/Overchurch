@@ -1,0 +1,29 @@
+{
+  "id": "exp6_pendulum_after",
+  "status": "draft",
+  "note": "После боя с Часовым ходом. Открыта дверь на хоры.",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Ход дёргается ещё раз. Шестерня проворачивается на зуб — и всё."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "pendulum_stops"
+        }
+      ]
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Тихо. Непривычно тихо. Я и не замечал, что тикало."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Дверь на хоры открыта."
+    }
+  ]
+}

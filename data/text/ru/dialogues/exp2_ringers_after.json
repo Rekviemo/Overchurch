@@ -1,0 +1,41 @@
+{
+  "id": "exp2_ringers_after",
+  "status": "draft",
+  "note": "После боя со звонарями. Решётка в колокольню открыта.",
+  "lines": [
+    {
+      "speaker": "ringer_younger",
+      "text": "Сбились."
+    },
+    {
+      "speaker": "ringer_elder",
+      "text": "Ты сбился."
+    },
+    {
+      "speaker": "ringer_younger",
+      "text": "Оба. Первый раз за... сколько?"
+    },
+    {
+      "speaker": "ringer_elder",
+      "text": "Я удары считал. Не годы."
+    },
+    {
+      "speaker": "ringer_younger",
+      "text": "Иди наверх. Там третий. Он не сбивается."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "ringers_fade"
+        }
+      ]
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Они садятся на пол спиной к спине. Колокола у них на плечах ещё гудят, тише и тише."
+    }
+  ]
+}

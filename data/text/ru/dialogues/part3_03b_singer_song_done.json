@@ -1,0 +1,34 @@
+{
+  "id": "part3_03b_singer_song_done",
+  "status": "draft",
+  "note": "Путник дослушал последнюю песню Певчего (выстоял её, не прерывая). Запускает boss_singer после испытания.",
+  "lines": [
+    {
+      "speaker": "singer",
+      "text": "...Вот и всё. Слышишь? Это не тишина. Это время пошло."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "break_seal",
+          "id": "time"
+        },
+        {
+          "type": "scene",
+          "id": "time_break"
+        }
+      ],
+      "set_flag": "seal_time_broken"
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "На перилах впервые ложится пыль. Тонкая, едва заметная."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Где-то внизу падает лист."
+    }
+  ]
+}

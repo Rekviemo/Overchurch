@@ -1,0 +1,9 @@
+{
+  "id": "part1_bark_woman",
+  "status": "draft",
+  "note": "Жительница у верёвок с бельём. Короткая реплика, меняется после разрушения Колокола.",
+  "lines": [
+    {"speaker": "villager_woman", "text": "Вода ушла. Ты знаешь, куда ушла вода?", "if_flag": "seal_order_broken", "end": true},
+    {"speaker": "villager_woman", "text": "Ты сверху? Смотри, не наследи. Тут вчера мыли."}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "scr_court_gallery",
+  "status": "draft",
+  "category": "chronicle",
+  "title": "Галерея",
+  "text": "Сюда поднимались звонить к службе. Верёвку срезали давно, крюк остался.\nНа перилах вырезано: «Видно всё. Никто не смотрит вверх».",
+  "location": "church_court",
+  "tags": [
+    "expansion",
+    "secret"
+  ]
+}

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://4senijs8pgc3"
+path="res://.godot/imported/The Song of Noricums Sun.mp3-9843330d88cce752decc2421d1727a41.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/The Song of Noricums Sun.mp3"
+dest_files=["res://.godot/imported/The Song of Noricums Sun.mp3-9843330d88cce752decc2421d1727a41.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

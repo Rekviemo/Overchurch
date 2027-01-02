@@ -21,10 +21,15 @@ func setup() -> void:
 	_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	_prompt.add_theme_constant_override("outline_size", 3)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.size = Vector2(U * 4, 14)
-	_prompt.position = Vector2(-U * 2, -zone_size.y - 16)
+	_prompt.size = Vector2(U * 6, 14)
+	_prompt.position = Vector2(-U * 3, -zone_size.y - 16)
 	_prompt.visible = false
 	add_child(_prompt)
+
+
+## Ведёт в другую комнату: такие проходы открываются ещё и стрелкой вверх/вниз.
+func is_passage() -> bool:
+	return false
 
 
 func _process(_delta: float) -> void:
@@ -32,6 +37,11 @@ func _process(_delta: float) -> void:
 		var p := get_tree().get_first_node_in_group("player") as Player
 		_prompt.visible = _player_inside and p != null and p.get_current_interactable() == self \
 				and not Game.is_input_locked()
+		if _prompt.visible:
+			# Подсказка с клавишей: «Войти [C]» — видно, что нажимать.
+			var t: String = "%s [%s]" % [Dialogue.ui(String(data.get("prompt", prompt_key))), Game.key_name(&"interact")]
+			if _prompt.text != t:
+				_prompt.text = t
 
 
 func _on_body_entered(body: Node) -> void:

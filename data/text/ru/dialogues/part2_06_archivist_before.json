@@ -1,0 +1,22 @@
+{
+  "id": "part2_06_archivist_before",
+  "status": "draft",
+  "note": "Сердце Архива. Разговор с Безликим архивариусом перед боем.",
+  "lines": [
+    {"speaker": "archivist", "text": "Ещё один читатель."},
+    {"speaker": "archivist", "text": "Я знаю тебя. Пустошь. Хлеб. Колокол. Ты лежишь на полке номер... я помню номер. Я помню все номера."},
+    {"speaker": "archivist", "text": "Кроме своего."},
+    {"speaker": "traveler", "text": "Ты держишь их память."},
+    {"speaker": "archivist", "text": "Я держу то, что они не смогли нести. Матери, забывшие мёртвых детей. Дети, забывшие трусость отцов. Города, забывшие, что когда-то были снаружи."},
+    {"speaker": "archivist", "text": "Если ты разобьёшь меня, всё вернётся к ним. Всё. Даже то, что они выбросили нарочно."},
+    {"speaker": "archivist", "text": "Ты хочешь этого?"},
+    {"speaker": "", "text": "", "choices": [{"text": "Они имеют право знать.", "goto": "right", "set_flag": "archivist_answer_right"}, {"text": "Я хочу выбраться. Остальное — их дело.", "goto": "exit", "set_flag": "archivist_answer_exit"}, {"text": "А ты сам хочешь вспомнить?", "goto": "self", "set_flag": "archivist_asked"}]},
+    {"speaker": "archivist", "text": "Право. Да. Право тяжелее любой книги.", "label": "right", "goto": "fight"},
+    {"speaker": "archivist", "text": "Честно. Хорошо. Честность я тоже храню.", "label": "exit", "goto": "fight"},
+    {"speaker": "archivist", "text": "...", "label": "self"},
+    {"speaker": "archivist", "text": "Никто ещё не спрашивал, чего хочу я."},
+    {"speaker": "archivist", "text": "Я не знаю. Чтобы хотеть, надо помнить, кем ты был."},
+    {"speaker": "archivist", "text": "Начнём. Я буду защищаться. Не потому, что хочу. Потому что так записано.", "label": "fight"},
+    {"speaker": "", "text": "", "events": [{"type": "scene", "id": "boss_archivist_start"}]}
+  ]
+}

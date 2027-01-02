@@ -1,0 +1,38 @@
+{
+  "id": "exp1_hookman_before",
+  "status": "draft",
+  "note": "Расширение, область 1. Шлюз в Сточных ходах, перед боем с Багорщиком.",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Вода здесь стоит. А цепь по дну ползёт."
+    },
+    {
+      "speaker": "hookman",
+      "text": "Тихо. Не плескай."
+    },
+    {
+      "speaker": "hookman",
+      "text": "Упал? Все падают."
+    },
+    {
+      "speaker": "traveler",
+      "text": "Я сам спустился."
+    },
+    {
+      "speaker": "hookman",
+      "text": "Сам... Ну, сам так сам. Достану."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_hookman_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

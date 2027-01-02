@@ -1,0 +1,34 @@
+{
+  "id": "exp6_pendulum_before",
+  "status": "draft",
+  "note": "Расширение, область 6. Часы в Часовне, перед боем с Часовым ходом (машина, не говорит).",
+  "lines": [
+    {
+      "speaker": "traveler_thought",
+      "text": "Вся стена — механизм. Шестерни, циферблат. Стрелок нет."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Маятник с лезвием ходит над полом. Каждый удар — как шаг."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Внизу три стопора. Рычаги откинуты. Заводчики так останавливали ход, наверное."
+    },
+    {
+      "speaker": "traveler_thought",
+      "text": "Дверь на хоры — по ту сторону маятника."
+    },
+    {
+      "speaker": "",
+      "text": "",
+      "events": [
+        {
+          "type": "scene",
+          "id": "boss_pendulum_start"
+        }
+      ],
+      "end": true
+    }
+  ]
+}

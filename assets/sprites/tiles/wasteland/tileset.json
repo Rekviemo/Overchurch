@@ -1,0 +1,27 @@
+{
+  "tile_size": 16,
+  "columns": 8,
+  "tiles": {
+    "ground_fill_0": 0,
+    "ground_top_0": 1,
+    "ground_fill_1": 2,
+    "ground_top_1": 3,
+    "ground_fill_2": 4,
+    "ground_top_2": 5,
+    "ground_top_left": 6,
+    "ground_top_right": 7,
+    "path_top": 8
+  },
+  "collision": {
+    "ground_fill_0": true,
+    "ground_top_0": true,
+    "ground_fill_1": true,
+    "ground_top_1": true,
+    "ground_fill_2": true,
+    "ground_top_2": true,
+    "ground_top_left": true,
+    "ground_top_right": true,
+    "path_top": true
+  },
+  "one_way": []
+}

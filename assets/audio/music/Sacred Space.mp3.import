@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://k48lxsfxvgo0"
+path="res://.godot/imported/Sacred Space.mp3-7c443dfeb8b8196a33625c24d4add529.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/music/Sacred Space.mp3"
+dest_files=["res://.godot/imported/Sacred Space.mp3-7c443dfeb8b8196a33625c24d4add529.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
